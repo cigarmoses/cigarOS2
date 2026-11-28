@@ -5,8 +5,9 @@
     "pk.eyJ1IjoiY2lnYXJzb2NpYWwiLCJhIjoiY21ianl5bHd1MGxicTJqcHdhb3dpZ3ZwNCJ9.ijIrVkm0sLmv9xApK1zxBw";
 
   const SHOPS_URLS = ["/shops/shops.json", "/data/shops/shops.json"];
-  const DEFAULT_CENTER = [-80.1918, 25.7617];
-  const DEFAULT_ZOOM = 6.4;
+  const DEFAULT_CENTER = [-98.5, 39.5];
+  const DEFAULT_ZOOM = 3.5;
+  const USA_BOUNDS = [[-125, 24], [-66.5, 49.5]];
   const DEFAULT_SHOP_ICON = "/uxui/darkmode/darkmodeshops.png";
   const FAVORITES_KEY = "cigaros.favoriteShops";
 
@@ -395,10 +396,10 @@
       style: "mapbox://styles/mapbox/light-v11",
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
-      pitch: 62,
-      bearing: -18,
+      pitch: 0,
+      bearing: 0,
       antialias: true,
-      attributionControl: false
+      attributionControl: true
     });
 
     map.on("load", () => {
@@ -406,7 +407,7 @@
       add3DBuildings();
       addClusterLayers();
       addShopMarkers();
-      fitToShops();
+      fitToUSA(0);
 
       map.on("zoom", updateMarkerVisibility);
       map.on("moveend", updateMarkerVisibility);
@@ -506,7 +507,7 @@
       data: toGeoJson(shops),
       cluster: true,
       clusterMaxZoom: 8,
-      clusterRadius: 52
+      clusterRadius: 46
     });
 
     map.addLayer({
@@ -518,10 +519,19 @@
       paint: {
         "circle-color": "#ff3b30",
         "circle-radius": ["step", ["get", "point_count"], 18, 10, 24, 40, 32],
-        "circle-opacity": 0.88,
-        "circle-stroke-width": 4,
+        "circle-opacity": 0.96,
+        "circle-stroke-width": 2,
         "circle-stroke-color": "rgba(255,255,255,.88)"
       }
+    });
+
+    map.addLayer({
+      id: "shop-unclustered",
+      type: "circle",
+      source: "shops",
+      filter: ["!", ["has", "point_count"]],
+      maxzoom: 9,
+      paint: { "circle-color": "#ff3b30", "circle-radius": 6, "circle-stroke-width": 1.5, "circle-stroke-color": "#ffffff" }
     });
 
     map.addLayer({
@@ -537,6 +547,22 @@
       },
       paint: { "text-color": "#ffffff" }
     });
+
+    map.on("click", "shop-clusters", (event) => {
+      const feature = event.features?.[0];
+      if (!feature) return;
+      map.getSource("shops").getClusterExpansionZoom(feature.properties.cluster_id, (error, zoom) => {
+        if (!error) map.easeTo({ center: feature.geometry.coordinates, zoom, pitch: 0, duration: 450 });
+      });
+    });
+    map.on("click", "shop-unclustered", (event) => {
+      const shop = shops[event.features?.[0]?.properties?.index];
+      if (shop) setActiveShop(shop, markers[shops.indexOf(shop)]?.getElement());
+    });
+    for (const layer of ["shop-clusters", "shop-unclustered"]) {
+      map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
+    }
   }
 
   function addShopMarkers() {
@@ -562,7 +588,7 @@
 
   function updateMarkerVisibility() {
     const zoom = map.getZoom();
-    const showPins = zoom >= 5.5 || currentFilter === "favorites";
+    const showPins = zoom >= 9 || currentFilter === "favorites";
 
     markers.forEach((marker, index) => {
       const el = marker.getElement();
@@ -575,6 +601,7 @@
       const showClusters = currentFilter !== "favorites";
       map.setLayoutProperty("shop-clusters", "visibility", showClusters ? "visible" : "none");
       map.setLayoutProperty("shop-cluster-count", "visibility", showClusters ? "visible" : "none");
+      map.setLayoutProperty("shop-unclustered", "visibility", showClusters ? "visible" : "none");
     }
   }
 
@@ -777,6 +804,10 @@
     };
   }
 
+  function fitToUSA(duration = 650) {
+    map.fitBounds(USA_BOUNDS, { padding: { top: 132, bottom: 48, left: 24, right: 24 }, pitch: 0, bearing: 0, duration });
+  }
+
   function fitToShops(list = shops) {
     if (!list.length) return;
 
@@ -800,7 +831,7 @@
       const favs = shops.filter(isFavorite);
       fitToShops(favs.length ? favs : shops);
     } else {
-      fitToShops(shops);
+      fitToUSA();
     }
 
     updateMarkerVisibility();
@@ -825,6 +856,11 @@
   }
 
   function wireUI() {
+    $("#mapUSABtn")?.addEventListener("click", () => {
+      const card = $("#shopCard");
+      if (card) card.hidden = true;
+      fitToUSA();
+    });
     $("#mapLocateBtn")?.addEventListener("click", () => {
       if (!navigator.geolocation) return;
 
@@ -880,5 +916,7 @@
 
   init().catch((err) => {
     console.error("[map.js] init failed:", err);
+    const notice = $("#mapNotice");
+    if (notice) { notice.hidden = false; notice.textContent = "Map unavailable in this browser. Try opening in Safari or a browser with WebGL enabled."; }
   });
 })();
