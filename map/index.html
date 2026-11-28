@@ -7,7 +7,7 @@
 
   <link rel="stylesheet" href="/css/type.css" />
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/map/map.css?v=32" />
+  <link rel="stylesheet" href="/map/map.css?v=33" />
 </head>
 
 <body class="map-page">
@@ -19,9 +19,12 @@
       <div class="map-title">Map</div>
     </div>
 
-    <button id="mapLocateBtn" class="map-glass-btn" type="button" aria-label="Locate me">
-      <span>⌖</span>
-    </button>
+    <div class="map-actions">
+      <button id="mapUSABtn" class="map-glass-btn map-usa-btn" type="button" aria-label="Return to USA map">USA</button>
+      <button id="mapLocateBtn" class="map-glass-btn" type="button" aria-label="Locate me">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10.4 20 4l-6.4 16-2.1-7.5L4 10.4Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
   </div>
 
   <div class="map-filter-pill">
@@ -29,6 +32,8 @@
     <button class="map-filter" type="button" data-layer="events">Events</button>
     <button class="map-filter" type="button" data-layer="favorites">Favorites</button>
   </div>
+
+  <div id="mapNotice" class="map-notice" hidden role="status"></div>
 
   <section id="shopCard" class="map-shop-card" hidden>
     <div class="map-card-handle"></div>
@@ -52,6 +57,6 @@
   </section>
 
   <script src="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.js"></script>
-  <script src="/map/map.js?v=32"></script>
+  <script src="/map/map.js?v=33"></script>
 </body>
 </html>
