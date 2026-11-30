@@ -420,7 +420,39 @@
     if(f)return Number(f[1]||0)+Number(f[2])/Number(f[3]);
     const n=Number(text);return Number.isFinite(n)?n:null;
   }
-  function bandArt(r){return normalizeAssetPath(getField(r,['band_art_img','band_art_image','band_img','band_image']));}
+  // HUB band artwork takes precedence. Exact, audited legacy paths and line aliases
+  // cover existing artwork which has not yet been linked in the HUB.
+  const BAND_PATH_ALIASES={
+    '/img/bandart/aladino/bandaladinonaturalcorojo.svg':'/img/bandart/aladino/bandaladinocorojo.svg',
+    '/img/bandart/cohiba/bandcohibapurodominicano.svg':'/img/bandart/cohiba/bandcohibapurodominicana.svg',
+    '/img/bandart/southerndraw/bandroseofsharon.svg':'/img/bandart/southerndraw/bandsoutherndrawroseofsharon.svg'
+  };
+  const ACID_SERIES_ART={
+    acid20:'Acid 20',opulence3:'Opulence 3',acidblue2:'Blue',acidgold2:'Gold',acidgreen2:'Green',acidpurple2:'Purple',acidredcameroon2:'Red Cameroon',acidsubculture2:'Subculture',acidartekeo2:'Kuba Arte Keo #2'
+  };
+  function bandArt(r){
+    const explicit=normalizeAssetPath(getField(r,['band_art_img','band_art_image','band_img','band_image']));
+    if(explicit)return BAND_PATH_ALIASES[explicit]||explicit;
+    const brand=normalizeLoose(resolveBrandVal(r)),line=normalizeLoose(resolveLine(r)),name=normalizeLoose(resolveName(r));
+    if(brand==='plasencia' && (line==='year of the tiger'||name.includes('year of the tiger')))return '/img/bandart/plasencia/bandplasenciayrofthetiger.svg';
+    if(brand==='plasencia' && (line==='trifulo'||name.includes('trifulo')))return '/img/bandart/plasencia/bandtrifulo.svg';
+    if(brand==='perdomo' && line==='legacy connecticut')return '/img/bandart/perdomo/bandperdomolegacyconnecticut.svg';
+    if(brand==='ave maria' && (!line||line==='ave maria'))return '/img/bandart/avemariabandavemaria.svg';
+    if(brand==='acid'){
+      const icon=normalizeAssetPath(resolveLineImage(r));
+      const file=icon.split('/').pop().replace(/\.svg$/i,'');
+      if(Object.prototype.hasOwnProperty.call(ACID_SERIES_ART,file))return icon;
+    }
+    return '';
+  }
+  function bandGroupLabel(art,rows){
+    if(!art)return 'No band art';
+    if(rows.some(r=>normalizeLoose(resolveBrandVal(r))==='acid')){
+      const file=art.split('/').pop().replace(/\.svg$/i,'');
+      if(ACID_SERIES_ART[file])return ACID_SERIES_ART[file];
+    }
+    return [...new Set(rows.map(resolveLine).filter(Boolean))].join(', ')||resolveName(rows[0])||'Band art';
+  }
   function strengthRank(value){
     const key=String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(?:to|and)\b/g,'').replace(/[^a-z]/g,'');
     const ranks={mild:0,mellow:0,light:0,mildmedium:1,mellowmedium:1,lightmedium:1,medium:2,mediumfull:3,full:4};
@@ -1326,8 +1358,8 @@
       const groups=new Map();for(const r of state.rowsAll){const art=bandArt(r);if(!groups.has(art))groups.set(art,[]);groups.get(art).push(r);}
       const grid=document.createElement('div');grid.className='band-art-grid';dialog.append(grid);
       for(const [art,rows] of groups){const button=document.createElement('button');button.type='button';button.dataset.band=art;button.setAttribute('aria-pressed',String(state.bandSelection.has(art)));
-        const names=[...new Set(rows.map(resolveLine).filter(Boolean))].join(', '),label=art?(names||'Band art'):'No band art';
-        if(art){const img=document.createElement('img');img.src=art;img.alt='';img.onerror=()=>{img.hidden=true;};button.append(img);}
+        const label=bandGroupLabel(art,rows);
+        if(art){const img=document.createElement('img');img.src=art;img.alt='';img.loading='lazy';img.onerror=()=>{img.hidden=true;};button.append(img);}
         const text=document.createElement('span');text.textContent=label+' ('+rows.length+')';button.append(text);grid.append(button);
         button.addEventListener('click',()=>{state.bandSelection.has(art)?state.bandSelection.delete(art):state.bandSelection.add(art);button.setAttribute('aria-pressed',String(state.bandSelection.has(art)));applyAll();});
       }
