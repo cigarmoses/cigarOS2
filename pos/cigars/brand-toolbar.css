@@ -12,9 +12,9 @@
 .brand-choice-dialog button[aria-pressed=true]{background:#57a87530;border-color:#72b78d}
 .brand-choice-dialog .sort-choice{display:block;width:100%;margin:8px 0;text-align:left}
 .brand-choice-dialog .choice-close{margin-top:18px;width:100%;background:#79ba8d30}
-.band-art-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-.band-art-grid button{display:flex;flex-direction:column;align-items:center;gap:10px;overflow-wrap:anywhere;font-size:13px}
-.band-art-grid img{width:100%;height:65px;object-fit:contain}
+.band-art-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+.band-art-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:100%;box-sizing:border-box;gap:10px;padding:12px 10px;overflow-wrap:anywhere;font-size:15px;font-weight:600;min-height:118px}
+.band-art-grid img{display:block;width:100%;height:clamp(80px,24vw,106px);object-fit:contain}.band-art-grid img[hidden]{display:none}
 html[data-theme=light] .brand-choice-dialog{background:#fff;color:#10131b}
 html[data-theme=light] .brand-controls .pill-btn{color:#626674}
 .brand-page button:focus-visible{outline:3px solid #5f9ddd;outline-offset:3px}
