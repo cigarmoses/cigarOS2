@@ -38,7 +38,9 @@
   }
 
   function num(v) {
-    const n = Number(String(v ?? "").replace(/[^0-9.-]/g, ""));
+    const raw = String(v ?? "").trim();
+    if (!raw) return null;
+    const n = Number(raw);
     return Number.isFinite(n) ? n : null;
   }
 
@@ -130,7 +132,7 @@
   }
 
   function shopKey(shop) {
-    return keyify(shop.logoKey || shop.slug || shop.Slug || shop.slug_id || shopName(shop));
+    return keyify(shop.slug || shop.Slug || shop.slug_id || shop.logoKey || shopName(shop));
   }
 
   function logoKeys(shop) {
@@ -155,13 +157,19 @@
   }
 
   function isFavorite(shop) {
-    return getFavorites().includes(shopKey(shop));
+    const favs = getFavorites();
+    const key = shopKey(shop);
+    const legacy = keyify(shop.logoKey);
+    return favs.includes(key) || (legacy && legacy !== key && favs.includes(legacy) && shops.filter(s => keyify(s.logoKey) === legacy).length === 1);
   }
 
   function toggleFavorite(shop) {
     const key = shopKey(shop);
     const favs = getFavorites();
-    const next = favs.includes(key) ? favs.filter((x) => x !== key) : [...favs, key];
+    const legacy = keyify(shop.logoKey);
+    const uniqueLegacy = legacy && shops.filter(s => keyify(s.logoKey) === legacy).length === 1;
+    const without = favs.filter(x => x !== key && !(uniqueLegacy && x === legacy));
+    const next = isFavorite(shop) ? without : [...without, key];
     setFavorites(next);
     renderShopCard(shop);
     applyFilter(currentFilter);
@@ -203,6 +211,8 @@
   }
 
   function parseTime(str) {
+    if (/^(?:12\s*)?noon$/i.test(clean(str))) return 720;
+    if (/^(?:12\s*)?midnight$/i.test(clean(str))) return 0;
     const m = clean(str).match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i);
     if (!m) return null;
 
@@ -376,7 +386,7 @@
         const lng = getLng(shop);
         return { ...shop, _lat: lat, _lng: lng };
       })
-      .filter((shop) => Number.isFinite(shop._lat) && Number.isFinite(shop._lng));
+      .filter((shop) => Number.isFinite(shop._lat) && Number.isFinite(shop._lng) && Math.abs(shop._lat) <= 90 && Math.abs(shop._lng) <= 180 && !(shop._lat === 0 && shop._lng === 0));
   }
 
   function toGeoJson(list = shops) {
