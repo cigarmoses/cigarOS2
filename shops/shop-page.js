@@ -85,7 +85,7 @@
 
   function normalizeFromMaster(raw) {
     const key = canonicalKey(
-      raw.logoKey || raw.slug || raw.Slug || raw.slug_id || raw.name || raw.Shop || raw.shop || ""
+      raw.slug || raw.Slug || raw.slug_id || raw.logoKey || raw.name || raw.Shop || raw.shop || ""
     );
 
     const name = cleanStr(raw.name || raw.Shop || raw.shop);
@@ -126,6 +126,7 @@
 
     return {
       key,
+      logoKey: canonicalKey(raw.logoKey || key),
       name,
       city,
       state,
@@ -221,8 +222,8 @@
     const k = canonicalKey(key);
 
     return (
-      masterArr.find((x) => canonicalKey(x.logoKey || "") === k) ||
       masterArr.find((x) => canonicalKey(x.slug || x.Slug || x.slug_id || "") === k) ||
+      masterArr.find((x) => canonicalKey(x.logoKey || "") === k) ||
       masterArr.find((x) => canonicalKey(x.name || x.Shop || x.shop || "") === k) ||
       null
     );
@@ -244,7 +245,10 @@
         const hit = findInMaster(masterArr, key);
         if (hit) {
           const master = normalizeFromMaster(hit);
-          return mergePreferA(per, master);
+          const merged = mergePreferA(master, per);
+          merged.amenities = { ...master.amenities, ...per.amenities };
+          merged.brands = per.brands.length ? per.brands : master.brands;
+          return merged;
         }
 
         return per;
@@ -386,6 +390,8 @@
 
   function parseTime(str) {
     const s = cleanStr(str);
+    if (/^(?:12\s*)?noon$/i.test(s)) return 720;
+    if (/^(?:12\s*)?midnight$/i.test(s)) return 0;
     const m = s.match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i);
     if (!m) return null;
 
@@ -711,7 +717,7 @@
 
     const key = getKeyFromUrl();
     const shop = await loadShop(key);
-    const assetKey = canonicalKey(shop.key || key);
+    const assetKey = canonicalKey(shop.logoKey || shop.key || key);
 
     renderHeader(shop);
     setShopLogo(assetKey, shop.name);
