@@ -74,7 +74,7 @@
   }
 
   function logoHtml(shop) {
-    const key = getSlug(shop);
+    const key = slugKey(shop.logoKey || shop.slug || getName(shop));
     const name = getName(shop);
     const svg = `/img/icons/shops/${key}.svg`;
     const png = `/img/icons/shops/${key}.png`;
