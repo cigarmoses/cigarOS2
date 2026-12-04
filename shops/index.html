@@ -167,6 +167,19 @@ html[data-theme="dark"] .theme-icon-moon{ display:block; }
 .sh-top .sh-back{
   display:none !important;
 }
+/* Multi-state tokens stay beside the compact native selector and wrap on narrow screens. */
+.sh-filter-left{flex-wrap:wrap;gap:6px;}
+.sh-state-select{width:92px;flex:0 0 92px;padding-right:30px;color-scheme:light;font-family:inherit;}
+.sh-state-chips{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;}
+.sh-state-chips:empty{display:none;}
+.sh-state-chip{display:inline-flex;align-items:center;gap:5px;border:none;border-radius:12px;padding:8px 9px;background:#fff;color:#007aff;font:600 14px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;cursor:pointer;white-space:nowrap;min-height:34px;}
+.sh-state-chip span:last-child{font-size:19px;line-height:1;font-weight:400;}
+.sh-state-chip:focus-visible{outline:2px solid #007aff;outline-offset:2px;}
+.sh-filters{align-items:flex-start;}
+.sh-filter-right{min-height:38px;}
+html[data-theme="dark"] .sh-state-select{color-scheme:dark;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) calc(50% - 3px),calc(100% - 12px) calc(50% - 3px);background-size:6px 6px,6px 6px;background-repeat:no-repeat;}
+html[data-theme="dark"] .sh-state-chip{background:rgba(255,255,255,.12);color:#64a8ff;}
+@media(max-width:640px){.sh-filter-left{gap:6px}.sh-state-select{width:86px;flex-basis:86px;}}
 </style>
 </head>
 
@@ -225,8 +238,9 @@ html[data-theme="dark"] .theme-icon-moon{ display:block; }
     <div class="sh-filters">
       <div class="sh-filter-left">
         <select id="shState" class="sh-state-select" aria-label="Filter by state">
-          <option value="">All States</option>
+          <option value="">State</option>
         </select>
+        <div id="shStateChips" class="sh-state-chips" aria-label="Selected states"></div>
       </div>
 
       <div class="sh-filter-right">
@@ -280,6 +294,6 @@ html[data-theme="dark"] .theme-icon-moon{ display:block; }
 })();
 </script>
 
-<script src="/shops/shop-search.js?v=32"></script>
+<script src="/shops/shop-search.js?v=33"></script>
 </body>
 </html>
