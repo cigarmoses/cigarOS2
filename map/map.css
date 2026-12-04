@@ -716,3 +716,7 @@ html[data-theme="dark"] { --surface:rgba(28,28,30,.95); --ink:#f5f5f7; --sub:#ae
 .shop-logo-pin:after { display:none; }
 .shop-logo-pin img { width:100%;height:100%;object-fit:contain;display:block; }
 .shop-logo-pin.is-active { border-color:#007aff;box-shadow:0 0 0 3px #007aff55,0 3px 12px #0005;z-index:2; }
+/* Full-size original SVG artwork; no artificial white frame or tile. */
+.shop-pin.shop-logo-pin { width:42px;height:42px;border:0;background:transparent;border-radius:0;overflow:visible;box-shadow:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.24)); }
+.shop-logo-pin img { width:100%;height:100%;object-fit:contain; }
+.shop-logo-pin.is-active { background:transparent;border:0;box-shadow:none;filter:drop-shadow(0 0 3px rgba(0,122,255,.65)) drop-shadow(0 2px 3px rgba(0,0,0,.24)); }
