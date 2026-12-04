@@ -754,3 +754,20 @@ html[data-theme="dark"] { --surface:rgba(28,28,30,.95); --ink:#f5f5f7; --sub:#ae
 .map-list-form input {box-sizing:border-box;width:calc(100% - 24px);padding:10px 12px;margin:0 12px 11px;border:0;border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;}
 .map-sheet-error {margin:0 12px;color:#ff453a;font-size:13px;}
 .map-action[hidden]{display:none!important;}
+
+/* iPhone-style frosted address alert and roomier shop results. */
+.map-sheet.map-address-sheet[open] { display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;width:min(76vw,320px);border-radius:26px;border:1px solid rgba(255,255,255,.7);background:rgba(246,246,251,.62);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 36px rgba(0,0,0,.12); }
+[data-theme="dark"] .map-sheet.map-address-sheet[open] {background:rgba(43,43,48,.64);border-color:rgba(255,255,255,.18);}
+.map-address-sheet::backdrop {background:rgba(0,0,0,.22);}
+.map-address-sheet h2 {grid-column:1/-1;grid-row:1;padding:10px 5px 12px;font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.22;user-select:text;-webkit-user-select:text;}
+.map-address-sheet #mapSheetBody {display:contents;}
+.map-address-sheet #mapSheetBody .map-sheet-action {grid-column:2;grid-row:2;color:#fff;background:#007aff;}
+.map-address-sheet #mapSheetClose {grid-column:1;grid-row:2;color:var(--ink);background:rgba(118,118,128,.22);}
+.map-address-sheet .map-sheet-action {border:0;border-radius:999px;min-height:45px;padding:8px 6px;font-size:16px;font-weight:650;letter-spacing:-.025em;line-height:1.15;}
+.map-result {min-height:82px;gap:11px;padding:7px 0;}
+.map-result img {width:68px;height:68px;flex:0 0 68px;object-fit:contain;}
+.map-result div {flex:1;min-width:0;max-width:calc(100% - 107px);}
+.map-result strong {font-size:17px;line-height:1.19;letter-spacing:-.015em;white-space:normal;overflow-wrap:break-word;font-weight:650;}
+.map-result small {font-size:14px;line-height:1.25;margin-top:4px;}
+.map-result>span {margin-left:auto;min-width:20px;text-align:right;}
+@media(max-width:350px){.map-result img{width:60px;height:60px;flex-basis:60px}.map-result{min-height:74px}.map-result div{max-width:calc(100% - 99px)}.map-result strong{font-size:16px}.map-address-sheet .map-sheet-action{font-size:15px}}

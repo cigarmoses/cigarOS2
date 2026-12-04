@@ -726,14 +726,15 @@
     const b=document.createElement("button"); b.type="button"; b.className="map-sheet-action"; b.textContent=label;b.onclick=action;return b;
   }
   function showSheet(title) {
-    const d=$("#mapSheet");$("#mapSheetTitle").textContent=title;
+    const d=$("#mapSheet");d.classList.remove("map-address-sheet");$("#mapSheetTitle").textContent=title;
     const body=$("#mapSheetBody");body.replaceChildren();
     if(!d.open)d.showModal();return body;
   }
   function closeSheet(){ $("#mapSheet")?.close(); }
   function showAddress(address) {
     const body=showSheet(address.replace(/\n/g,", "));
-    const button=sheetButton("Tap to copy",async()=>{
+    $("#mapSheet").classList.add("map-address-sheet");
+    const button=sheetButton("Copy Address",async()=>{
       try { await navigator.clipboard.writeText(address.replace(/\n/g,", ")); button.textContent="Copied ✓"; }
       catch { button.textContent="Select address to copy"; }
     });body.append(button);
@@ -852,12 +853,6 @@
             </div>
           ` : ""}
 
-          ${address ? `
-            <div class="map-address-block">
-              <div class="map-address-full">${escapeHtml(address.replace(/\n/g,", "))}</div>
-              <button class="map-copy-btn" type="button" data-copy-address="${escapeHtml(address.replace(/\n/g,", "))}">Tap to copy</button>
-            </div>
-          ` : ""}
 
           <div class="map-hours-block">
             <div class="map-detail-k">Hours</div>
@@ -879,20 +874,6 @@
           ` : ""}
         </div>
       `;
-
-      details.querySelectorAll(".map-copy-btn").forEach((btn) => {
-        btn.addEventListener("click", async (e) => {
-          e.stopPropagation();
-          const text = btn.getAttribute("data-copy-address") || "";
-          try {
-            await navigator.clipboard.writeText(text);
-            btn.textContent = "Copied";
-            setTimeout(() => (btn.textContent = "Tap to copy"), 1200);
-          } catch {
-            btn.textContent = "Tap to copy";
-          }
-        });
-      });
 
       details.querySelectorAll(".map-hours-toggle").forEach((btn) => {
         btn.addEventListener("click", (e) => {
