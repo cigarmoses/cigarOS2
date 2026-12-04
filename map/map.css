@@ -850,3 +850,21 @@ html[data-theme="dark"] { --surface:rgba(28,28,30,.95); --ink:#f5f5f7; --sub:#ae
   -webkit-backdrop-filter:blur(12px) brightness(.81);
   backdrop-filter:blur(12px) brightness(.81);
 }
+
+/* v53: shop details float above a translucent modal-style dimmed map. */
+.map-shop-backdrop {position:fixed;inset:0;z-index:29;pointer-events:none;background:rgba(0,0,0,.24);-webkit-backdrop-filter:blur(3px) brightness(.77);backdrop-filter:blur(3px) brightness(.77);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease;}
+#shopCard.expanded:not([hidden]) + .map-shop-backdrop {opacity:1;visibility:visible;}
+[data-theme="dark"] .map-shop-backdrop {background:rgba(2,10,25,.24);-webkit-backdrop-filter:blur(3px) brightness(.76);backdrop-filter:blur(3px) brightness(.76);}
+@media(prefers-reduced-motion:reduce){.map-shop-backdrop{transition:none;}}
+
+/* Match the original CigarOS deep navy palette, not charcoal. */
+html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd3;--group:#203e68;--line:rgba(169,192,223,.18);--blue:#419bff;--shadow:0 4px 20px rgba(0,9,26,.36);}
+[data-theme="dark"] body.map-page,[data-theme="dark"] #map {background:#11294e;}
+[data-theme="dark"] .map-page {--control-glass:rgba(19,43,80,.78);--control-rim:rgba(145,178,223,.24);--control-quiet:rgba(91,124,172,.24);--control-active:#0a84ff;}
+[data-theme="dark"] .map-header-backdrop {background:rgba(5,16,39,.19);}
+[data-theme="dark"] .map-shop-card.expanded,[data-theme="dark"] .map-shop-card:not(.expanded) {background:#11294e;color:var(--ink);}
+[data-theme="dark"] .map-action,[data-theme="dark"] #cardOpenBtn.map-action {background:#203c64;color:var(--blue);}
+[data-theme="dark"] .map-sheet {background:#142b50;}
+[data-theme="dark"] .map-sheet.map-address-sheet[open] {background:rgba(18,41,76,.82);border-color:rgba(145,178,223,.28);}
+[data-theme="dark"] .map-address-sheet #mapSheetClose {background:rgba(103,137,185,.25);}
+[data-theme="dark"] .map-theme-knob {background:#07182f;color:#f7f3df;}

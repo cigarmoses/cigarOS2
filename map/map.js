@@ -471,7 +471,7 @@
     });
 
     map.on("load", () => {
-      if (currentTheme === "light") applyPremiumStyle();
+      if (currentTheme === "light") applyPremiumStyle(); else applyNavyStyle();
       add3DBuildings();
       addClusterLayers();
       addShopMarkers();
@@ -482,7 +482,7 @@
     });
     map.on("style.load", () => {
       if (!markers.length) return;
-      if (currentTheme === "light") applyPremiumStyle();
+      if (currentTheme === "light") applyPremiumStyle(); else applyNavyStyle();
       add3DBuildings();
       addClusterLayers();
       refreshMapFilter();
@@ -537,6 +537,35 @@
     } catch {}
   }
 
+  function applyNavyStyle() {
+    const layers=map.getStyle().layers || [];
+    const paint=(id,property,value)=>{try{map.setPaintProperty(id,property,value);}catch{}};
+    for(const layer of layers){
+      const id=layer.id || "", key=(id+" "+(layer["source-layer"] || "")).toLowerCase();
+      if(id.startsWith("shop-") || id.startsWith("cigaros-")) continue;
+      if(layer.type==="background") paint(id,"background-color","#11294e");
+      if(layer.type==="fill"){
+        if(/water|ocean/.test(key)) paint(id,"fill-color","#0a1b33");
+        else if(/building/.test(key)){paint(id,"fill-color","#2a4163");paint(id,"fill-outline-color","#1e3455");}
+        else if(/park|landuse|landcover|national|pitch/.test(key)) paint(id,"fill-color","#1a3451");
+        else if(/land|world|country/.test(key)) paint(id,"fill-color","#142c50");
+      }
+      if(layer.type==="line"){
+        if(/water/.test(key))paint(id,"line-color","#234567");
+        else if(/road|bridge|tunnel|highway|street|motorway|path|rail|transportation/.test(key))paint(id,"line-color",/case|outline|shadow/.test(id)?"#0e203e":/motorway|major|primary|trunk/.test(id)?"#4e6382":"#354d70");
+        else if(/admin|boundary/.test(key))paint(id,"line-color","#536987");
+      }
+      if(layer.type==="fill-extrusion")paint(id,"fill-extrusion-color","#2b4366");
+      if(layer.type==="symbol"){
+        paint(id,"text-color",/water/.test(key)?"#8daac9":"#bac9dc");
+        paint(id,"text-halo-color","#10264a");
+        paint(id,"text-halo-width",1);
+        if(/poi|transit|airport/.test(id))try{map.setLayoutProperty(id,"visibility","none");}catch{}
+      }
+    }
+    try{map.setFog({color:"#13294c","high-color":"#07172f","horizon-blend":0.12,"space-color":"#071326","star-intensity":0.12});}catch{}
+  }
+
   function add3DBuildings() {
     if (map.getLayer("cigaros-3d-buildings")) return;
 
@@ -555,12 +584,7 @@
           type: "fill-extrusion",
           minzoom: 14,
           paint: {
-            "fill-extrusion-color": [
-              "interpolate", ["linear"], ["get", "height"],
-              0, "#d6d6d8",
-              80, "#a7a7ab",
-              180, "#74747a"
-            ],
+            "fill-extrusion-color": currentTheme === "dark" ? ["interpolate", ["linear"], ["get", "height"], 0, "#24395b", 80, "#304c74", 180, "#405b81"] : ["interpolate", ["linear"], ["get", "height"], 0, "#d6d6d8", 80, "#a7a7ab", 180, "#74747a"],
             "fill-extrusion-height": ["get", "height"],
             "fill-extrusion-base": ["get", "min_height"],
             "fill-extrusion-opacity": 0.9
