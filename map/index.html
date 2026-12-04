@@ -7,14 +7,14 @@
 
   <link rel="stylesheet" href="/css/type.css" />
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/map/map.css?v=50" />
+  <link rel="stylesheet" href="/map/map.css?v=51" />
 </head>
 
 <body class="map-page">
   <main id="map"></main>
 
   <div class="map-topbar">
-    <button id="mapUSABtn" class="map-glass-btn map-usa-btn" type="button" aria-label="Return to USA map"><span class="map-usa-icon" aria-hidden="true">🗺️</span><span>USA</span></button>
+    <button id="mapUSABtn" class="map-glass-btn map-usa-btn" type="button" aria-label="Return to USA map"><span>USA</span></button>
 
     <div class="map-actions">
       <button id="mapThemeBtn" class="map-theme" type="button" aria-label="Switch appearance" aria-pressed="false"><span class="map-theme-knob"><span id="mapThemeGlyph">☀</span></span></button>
@@ -29,14 +29,13 @@
     <div class="map-search">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input id="mapSearch" type="search" placeholder="Search shops or cities" aria-label="Search shops or cities" autocomplete="off">
-      <button id="mapListBtn" type="button" aria-label="Show shops" aria-expanded="false">List</button>
     </div>
     <div class="map-filter-pill" aria-label="Shop filters">
-      <button class="map-filter active" type="button" data-layer="shops" aria-pressed="true">All</button>
-      <button class="map-filter" type="button" data-layer="pittsburgh" aria-pressed="false">Pittsburgh</button>
-      <button class="map-filter" type="button" data-layer="taa" aria-pressed="false">TAA</button>
-      <button class="map-filter" type="button" data-layer="favorites" aria-pressed="false">Favorites</button>
-      <button class="map-filter" type="button" data-layer="lists" aria-pressed="false">Lists</button>
+      <button class="map-filter active" type="button" data-layer="shops" aria-pressed="true" aria-expanded="false" aria-controls="mapResults">All</button>
+      <button class="map-filter" type="button" data-layer="pittsburgh" aria-pressed="false" aria-expanded="false" aria-controls="mapResults">Pittsburgh</button>
+      <button class="map-filter" type="button" data-layer="taa" aria-pressed="false" aria-expanded="false" aria-controls="mapResults">TAA</button>
+      <button class="map-filter" type="button" data-layer="favorites" aria-pressed="false" aria-expanded="false" aria-controls="mapResults">Favorites</button>
+      <button class="map-filter" type="button" data-layer="lists" aria-pressed="false" aria-expanded="false" aria-controls="mapResults">Lists</button>
     </div>
     <section id="mapResults" class="map-results" hidden aria-label="Shops"><div id="mapResultsHead" class="map-results-head"></div><div id="mapResultList"></div></section>
   </div>
@@ -75,7 +74,7 @@
   <dialog id="mapSheet" class="map-sheet" aria-labelledby="mapSheetTitle"><h2 id="mapSheetTitle" tabindex="-1"></h2><div id="mapSheetBody"></div><button id="mapSheetClose" class="map-sheet-action" type="button">Cancel</button></dialog>
 
   <script src="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.js"></script>
-  <script src="/map/map.js?v=50"></script>
+  <script src="/map/map.js?v=51"></script>
 </body>
 </html>
 

@@ -812,3 +812,22 @@ html[data-theme="dark"] { --surface:rgba(28,28,30,.95); --ink:#f5f5f7; --sub:#ae
 
 /* Extend the shop results toward the bottom of the map while retaining a map strip. */
 .map-results {max-height:min(70dvh,calc(100dvh - 215px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));}
+
+/* v51: iOS system-alert glass treatment for the map header and filters. */
+.map-page {font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;--control-glass:rgba(248,248,252,.74);--control-rim:rgba(255,255,255,.8);--control-shadow:0 4px 18px rgba(0,0,0,.10);--control-quiet:rgba(120,120,128,.17);--control-active:#008cf5;}
+[data-theme="dark"] .map-page {--control-glass:rgba(44,44,46,.72);--control-rim:rgba(255,255,255,.20);--control-shadow:0 4px 18px rgba(0,0,0,.22);--control-quiet:rgba(120,120,128,.25);--control-active:#0a84ff;}
+.map-page .map-topbar .map-glass-btn,.map-page .map-theme,.map-page .map-search,.map-page .map-filter-pill,.map-page .map-results {background:var(--control-glass);border:1px solid var(--control-rim);box-shadow:var(--control-shadow);-webkit-backdrop-filter:blur(30px) saturate(165%);backdrop-filter:blur(30px) saturate(165%);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;}
+.map-page .map-topbar .map-glass-btn {height:44px;border-radius:999px;font-size:16px;font-weight:500;letter-spacing:-.015em;color:var(--blue);}
+.map-page .map-topbar .map-usa-btn {min-width:72px;padding:0 19px;}
+.map-page .map-topbar .map-location-btn {min-width:0;padding:0 13px;gap:5px;}
+.map-page .map-theme {border-radius:999px;}
+.map-page .map-search {border-radius:999px;min-height:46px;padding:0 15px;}
+.map-page .map-search input {font-size:17px;font-weight:400;letter-spacing:0;}
+.map-page .map-search input::placeholder {font-weight:400;color:var(--sub);}
+.map-page .map-filter-pill {border-radius:999px;padding:4px;gap:2px;grid-template-columns:.76fr 1.27fr .75fr 1.16fr .86fr;}
+.map-page .map-filter {border-radius:999px;min-height:35px;padding:7px 2px;font-size:14px!important;font-weight:500!important;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;}
+.map-page .map-filter.active {background:var(--control-active);color:#fff;box-shadow:none;font-weight:600!important;}
+.map-page .map-filter:active,.map-page .map-glass-btn:active {opacity:.82;}
+.map-page .map-results {border-radius:24px;}
+.map-page .map-results-head {font-size:13px;font-weight:500;letter-spacing:0;}
+@media(max-width:350px){.map-page .map-topbar .map-usa-btn{min-width:62px;padding:0 13px}.map-page .map-topbar .map-location-btn{padding:0 8px;font-size:14px}.map-page .map-filter{font-size:12px!important}}

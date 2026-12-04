@@ -1001,8 +1001,8 @@
     const query = clean($("#mapSearch")?.value).toLowerCase();
     const results = directory.filter(matchesFilter).filter(s => !query || [shopName(s),shopCityState(s),shopAddress(s),s.state,s.zip].join(" ").toLowerCase().includes(query)).sort((a,b)=>shopName(a).localeCompare(shopName(b)));
     panel.hidden = !(listOpen || query);
-    $("#mapListBtn")?.setAttribute("aria-expanded",String(!panel.hidden));
-    if (head) head.textContent = (currentFilter==="lists"?selectedList+" · ":"")+results.length + " shops · " + results.filter(hasCoords).length + " on map";
+    document.querySelectorAll(".map-filter").forEach(b => b.setAttribute("aria-expanded",String(b.dataset.layer===currentFilter && !panel.hidden)));
+    if (head) head.textContent = (currentFilter==="lists"?selectedList+" · ":"")+results.length + (results.length===1 ? " shop" : " shops");
     list.replaceChildren();
     for (const shop of results) {
       const btn = document.createElement("button");
@@ -1044,13 +1044,15 @@
     $("#mapSheet")?.addEventListener("click",e=>{if(e.target===$("#mapSheet"))closeSheet();});
     $("#mapThemeBtn")?.addEventListener("click",()=>applyTheme(currentTheme==="dark"?"light":"dark"));
     $("#mapSearch")?.addEventListener("input",renderResults);
-    $("#mapListBtn")?.addEventListener("click",()=>{listOpen=!listOpen;renderResults();});
 
     $("#mapUSABtn")?.addEventListener("click", () => {
       const card = $("#shopCard");
       if (card) card.hidden = true;
       activeMarkerEl?.classList.remove("is-active");
       activeMarkerEl = null;
+      listOpen = false;
+      const search = $("#mapSearch"); if (search) search.value = "";
+      renderResults();
       if (map) fitToUSA();
     });
     $("#mapLocateBtn")?.addEventListener("click", () => {
@@ -1077,10 +1079,13 @@
     document.querySelectorAll(".map-filter").forEach((btn) => {
       btn.addEventListener("click", () => {
         if(btn.dataset.layer==="lists"){openListSheet();return;}
+        const layer=btn.dataset.layer || "shops";
+        if(layer===currentFilter && listOpen){listOpen=false; const search=$("#mapSearch"); if(search)search.value=""; renderResults(); return;}
+        listOpen=true;
         document.querySelectorAll(".map-filter").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         document.querySelectorAll(".map-filter").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
-        applyFilter(btn.dataset.layer || "shops");
+        applyFilter(layer);
       });
     });
   }
