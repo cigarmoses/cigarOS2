@@ -12,6 +12,16 @@
   const CUSTOM_LISTS_KEY = "cigaros.customShopLists.v1";
   let selectedList = "";
   const FAVORITES_KEY = "cigaros.favoriteShops";
+  const PERSONAL_MAP_KEY = "cigaros.mapPersonalLists.v1";
+  const BUILTIN_MAP_LISTS = ["Bucket list","Visited"];
+  const AMENITY_FILTERS = [["alcohol","Alcohol"],["byob","BYOB"],["noAlcohol","No alcohol"],["tvs","TVs"],["food","Serves food"],["outdoorSeating","Outdoor seating"],["indoorSeating","Indoor seating"],["liveMusic","Live music"]];
+  const BRAND_FILTERS = ["ACID","Aladino","Alec Bradley","Cohiba","Davidoff","Padrón","Plasencia","Rocky Patel"];
+  let chosenAmenities = new Set(), chosenBrands = new Set();
+  function personalList(name) {try {const v=JSON.parse(localStorage.getItem(PERSONAL_MAP_KEY)||"{}");return Array.isArray(v[name])?v[name]:[];}catch{return [];}}
+  function togglePersonal(name,key){try {const v=JSON.parse(localStorage.getItem(PERSONAL_MAP_KEY)||"{}");const a=personalList(name);v[name]=a.includes(key)?a.filter(x=>x!==key):[...a,key];localStorage.setItem(PERSONAL_MAP_KEY,JSON.stringify(v));refreshMapFilter();renderResults();return true;}catch{return false;}}
+  function matchesAmenities(shop){return [...chosenAmenities].every(k=>isTruthy(shop.features?.[k]));}
+  function matchesBrands(shop){return [...chosenBrands].every(k=>k==="Davidoff"&&isTruthy(shop.features?.davidoff));}
+
 
   const $ = (sel) => document.querySelector(sel);
 
@@ -25,7 +35,7 @@
   const isPittsburgh = shop => PITTSBURGH.has(shopKey(shop));
   const isTAA = shop => isTruthy(shop.features?.taa || shop.TAA || shop.amenities?.taa);
   const hasCoords = shop => Number.isFinite(shop._lat) && Number.isFinite(shop._lng) && Math.abs(shop._lat) <= 90 && Math.abs(shop._lng) <= 180 && !(shop._lat === 0 && shop._lng === 0);
-  const matchesFilter = shop => currentFilter === "taa" ? isTAA(shop) : currentFilter === "pittsburgh" ? isPittsburgh(shop) : currentFilter === "favorites" ? isFavorite(shop) : currentFilter === "lists" ? (getLists().find(l=>l.name===selectedList)?.shops || []).includes(shopKey(shop)) : true;
+  const matchesFilter = shop => matchesAmenities(shop)&&matchesBrands(shop)&&(currentFilter === "taa" ? isTAA(shop) : currentFilter === "pittsburgh" ? isPittsburgh(shop) : currentFilter === "favorites" ? isFavorite(shop) : currentFilter==="bucket" ? personalList("Bucket list").includes(shopKey(shop)) : currentFilter==="visited" ? personalList("Visited").includes(shopKey(shop)) : currentFilter === "lists" ? (getLists().find(l=>l.name===selectedList)?.shops || []).includes(shopKey(shop)) : true);
   const mappedSelection = () => shops.filter(matchesFilter);
   let markers = [];
   let activeMarkerEl = null;
@@ -750,7 +760,7 @@
     const b=document.createElement("button"); b.type="button"; b.className="map-sheet-action"; b.textContent=label;b.onclick=action;return b;
   }
   function showSheet(title) {
-    const d=$("#mapSheet");d.classList.remove("map-address-sheet");$("#mapSheetTitle").textContent=title;
+    const d=$("#mapSheet");d.classList.remove("map-address-sheet","map-filter-sheet");$("#mapSheetTitle").textContent=title;
     const body=$("#mapSheetBody");body.replaceChildren();
     if(!d.open){d.showModal();$("#mapSheetTitle").focus({preventScroll:true});}return body;
   }
@@ -769,7 +779,7 @@
     const key=shop&&shopKey(shop);
     function select(name) {
       selectedList=name;
-      document.querySelectorAll(".map-filter").forEach(b=>{const active=b.dataset.layer==="lists";b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
+      document.querySelectorAll(".map-filter[data-layer]").forEach(b=>{const active=b.dataset.layer==="lists";b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
       closeSheet();applyFilter("lists");listOpen=true;renderResults();
     }
     function toggle(name) {
@@ -779,6 +789,14 @@
       if(!saveLists(updated)){error.textContent="Could not save this list on this device.";return;}
       openListSheet(shop);
     }
+    const chooseBuiltIn=(layer)=>{closeSheet();selectMapLayer(layer,true);};
+    if(!shop){
+      const taa=sheetButton("TAA",()=>chooseBuiltIn("taa"));const img=document.createElement("img");img.src="/img/icons/taa.svg";img.alt="";img.className="map-list-logo";taa.prepend(img);body.append(taa);
+      body.append(sheetButton("Pittsburgh",()=>chooseBuiltIn("pittsburgh")));
+      body.append(sheetButton("Visited ("+personalList("Visited").length+")",()=>chooseBuiltIn("visited")));
+    }else {
+      for(const name of BUILTIN_MAP_LISTS)body.append(sheetButton((personalList(name).includes(key)?"✓  ":"＋  ")+name,()=>{if(togglePersonal(name,key))openListSheet(shop);}));
+    }
     lists.forEach(l=>body.append(sheetButton((shop?(l.shops.includes(key)?"✓  ":"＋  "):"")+l.name+(shop?"":"  ("+l.shops.length+")"),()=>shop?toggle(l.name):select(l.name))));
     const form=document.createElement("form");form.className="map-list-form";
     const input=document.createElement("input");input.placeholder="New list name";input.setAttribute("aria-label","New list name");input.maxLength=60;input.required=true;
@@ -786,12 +804,36 @@
     const error=document.createElement("p");error.setAttribute("role","status");error.className="map-sheet-error";
     form.append(input,create,error);body.append(form);
     form.onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name)return;const updated=getLists();
-      if(updated.some(l=>l.name.toLowerCase()===name.toLowerCase())){error.textContent="A list with that name already exists.";return;}
+      if(["taa","pittsburgh","visited","bucket list"].includes(name.toLowerCase())||updated.some(l=>l.name.toLowerCase()===name.toLowerCase())){error.textContent="A list with that name already exists.";return;}
       updated.push({name,shops:key?[key]:[]});if(!saveLists(updated)){error.textContent="Could not save this list on this device.";return;}
       if(shop)openListSheet(shop);else select(name);
     };
   }
 
+  function selectMapLayer(layer,open=true){
+    listOpen=open;
+    const buttonLayer=["taa","pittsburgh","visited","lists"].includes(layer)?"lists":layer;
+    document.querySelectorAll(".map-filter[data-layer]").forEach(b=>{const active=b.dataset.layer===buttonLayer;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
+    applyFilter(layer);
+  }
+  function openFilters(){
+    const body=showSheet("Map Filters");
+    $("#mapSheet").classList.add("map-filter-sheet");
+    const draftAmenities=new Set(chosenAmenities),draftBrands=new Set(chosenBrands);
+    const groups=document.createElement("div");groups.className="map-filter-groups";
+    const makeGroup=(title,items,selected,disabled=()=>false)=>{
+      const group=document.createElement("section"),heading=document.createElement("h3");heading.textContent=title;group.append(heading);
+      for(const [key,label] of items){const row=document.createElement("label");row.className="map-filter-choice";const box=document.createElement("input");box.type="checkbox";box.checked=selected.has(key);box.disabled=disabled(key);box.onchange=()=>{box.checked?selected.add(key):selected.delete(key);};const name=document.createElement("span");name.textContent=label;row.append(name,box);if(box.disabled)row.classList.add("unavailable");group.append(row);}
+      groups.append(group);
+    };
+    makeGroup("Amenities",AMENITY_FILTERS,draftAmenities);
+    makeGroup("Carries",BRAND_FILTERS.map(k=>[k,k]),draftBrands,k=>k!=="Davidoff");
+    body.append(groups);const note=document.createElement("p");note.className="map-filter-note";note.textContent="Brand filters appear when retailer data is available. Davidoff uses the current master-list tag.";body.append(note);
+    const actions=document.createElement("div");actions.className="map-filter-sheet-actions";
+    actions.append(sheetButton("Clear",()=>{draftAmenities.clear();draftBrands.clear();groups.querySelectorAll("input").forEach(x=>x.checked=false);}),sheetButton("Done",()=>{chosenAmenities=draftAmenities;chosenBrands=draftBrands;closeSheet();refreshMapFilter();listOpen=true;renderResults();updateFilterCount();}));
+    body.append(actions);
+  }
+  function updateFilterCount(){const n=chosenAmenities.size+chosenBrands.size;const badge=$("#filterCount");if(badge){badge.textContent=n;badge.hidden=!n;}$("#mapFilterBtn")?.classList.toggle("active",n>0);}
   function renderShopCard(shop) {
     const card = $("#shopCard");
     const logo = $("#cardLogo");
@@ -988,8 +1030,8 @@
     activeMarkerEl = null;
 
     if (!map) { renderResults(); return; }
-    if (filter === "favorites") {
-      const favs = shops.filter(isFavorite);
+    if (["favorites","bucket","visited","lists"].includes(filter)) {
+      const favs = mappedSelection();
       if (favs.length) fitToShops(favs);
     } else if (filter === "pittsburgh") {
       fitToShops(mappedSelection());
@@ -1025,8 +1067,8 @@
     const query = clean($("#mapSearch")?.value).toLowerCase();
     const results = directory.filter(matchesFilter).filter(s => !query || [shopName(s),shopCityState(s),shopAddress(s),s.state,s.zip].join(" ").toLowerCase().includes(query)).sort((a,b)=>shopName(a).localeCompare(shopName(b)));
     panel.hidden = !(listOpen || query);
-    document.querySelectorAll(".map-filter").forEach(b => b.setAttribute("aria-expanded",String(b.dataset.layer===currentFilter && !panel.hidden)));
-    if (head) head.textContent = (currentFilter==="lists"?selectedList+" · ":"")+results.length + (results.length===1 ? " shop" : " shops");
+    document.querySelectorAll(".map-filter[data-layer]").forEach(b => b.setAttribute("aria-expanded",String((b.dataset.layer===currentFilter||(b.dataset.layer==="lists"&&["taa","pittsburgh","visited"].includes(currentFilter))) && !panel.hidden)));
+    if (head) head.textContent = (currentFilter==="lists"?selectedList+" · ":currentFilter==="visited"?"Visited · ":currentFilter==="bucket"?"Bucket list · ":"")+results.length + (results.length===1 ? " shop" : " shops");
     list.replaceChildren();
     for (const shop of results) {
       const btn = document.createElement("button");
@@ -1068,6 +1110,7 @@
     $("#mapSheet")?.addEventListener("click",e=>{if(e.target===$("#mapSheet"))closeSheet();});
     $("#mapThemeBtn")?.addEventListener("click",()=>applyTheme(currentTheme==="dark"?"light":"dark"));
     $("#mapSearch")?.addEventListener("input",renderResults);
+    $("#mapFilterBtn")?.addEventListener("click",openFilters);
 
     $("#mapUSABtn")?.addEventListener("click", () => {
       const card = $("#shopCard");
@@ -1076,7 +1119,7 @@
       activeMarkerEl = null;
       listOpen = false;
       const search = $("#mapSearch"); if (search) search.value = "";
-      renderResults();
+      selectMapLayer("shops",false);
       if (map) fitToUSA();
     });
     $("#mapLocateBtn")?.addEventListener("click", () => {
@@ -1095,21 +1138,18 @@
         const card=$("#shopCard");if(card)card.hidden=true;
         activeMarkerEl?.classList.remove("is-active");activeMarkerEl=null;
         listOpen=false;const search=$("#mapSearch");if(search)search.value="";
-        renderResults();
+        selectMapLayer("shops",false);
         map.easeTo({center:[lng,lat],zoom:13.8,pitch:0,duration:900});
       },() => showNotice("Allow location access to see your current location."),{enableHighAccuracy:true,timeout:10000,maximumAge:30000});
     });
 
-    document.querySelectorAll(".map-filter").forEach((btn) => {
+    document.querySelectorAll(".map-filter[data-layer]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if(btn.dataset.layer==="lists"){openListSheet();return;}
         const layer=btn.dataset.layer || "shops";
         if(layer===currentFilter && listOpen){listOpen=false; const search=$("#mapSearch"); if(search)search.value=""; renderResults(); return;}
         listOpen=true;
-        document.querySelectorAll(".map-filter").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.querySelectorAll(".map-filter").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
-        applyFilter(layer);
+        selectMapLayer(layer,true);
       });
     });
   }
