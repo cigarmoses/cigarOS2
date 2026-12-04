@@ -5,6 +5,9 @@
   const searchInput = document.querySelector("#shQuery");
   const stateSelect = document.querySelector("#shState");
   const taaToggle = document.querySelector("#shTaaToggle");
+  const stateChips = document.querySelector("#shStateChips");
+  const US_STATES = {"AL":"Alabama","AK":"Alaska","AZ":"Arizona","AR":"Arkansas","CA":"California","CO":"Colorado","CT":"Connecticut","DE":"Delaware","FL":"Florida","GA":"Georgia","HI":"Hawaii","ID":"Idaho","IL":"Illinois","IN":"Indiana","IA":"Iowa","KS":"Kansas","KY":"Kentucky","LA":"Louisiana","ME":"Maine","MD":"Maryland","MA":"Massachusetts","MI":"Michigan","MN":"Minnesota","MS":"Mississippi","MO":"Missouri","MT":"Montana","NE":"Nebraska","NV":"Nevada","NH":"New Hampshire","NJ":"New Jersey","NM":"New Mexico","NY":"New York","NC":"North Carolina","ND":"North Dakota","OH":"Ohio","OK":"Oklahoma","OR":"Oregon","PA":"Pennsylvania","RI":"Rhode Island","SC":"South Carolina","SD":"South Dakota","TN":"Tennessee","TX":"Texas","UT":"Utah","VT":"Vermont","VA":"Virginia","WA":"Washington","WV":"West Virginia","WI":"Wisconsin","WY":"Wyoming"};
+  const STATE_CODES = new Map(Object.entries(US_STATES).flatMap(([code,name]) => [[code.toLowerCase(),code],[name.toLowerCase(),code]]));
 
   const DEFAULT_SHOP_ICON = "/uxui/darkmode/darkmodeshops.png";
   const TAA_ICON = "/img/icons/taa.svg";
@@ -12,7 +15,7 @@
   const state = {
     shops: [],
     query: "",
-    selectedState: "",
+    selectedStates: new Set(),
     taaOnly: false,
   };
 
@@ -110,19 +113,37 @@
     `;
   }
 
-  function populateStates(shops) {
+  function usStateCode(shop) {
+    const country = clean(shop.country || shop.Country).toLowerCase().replace(/[^a-z]/g, "");
+    if (country && !["us","usa","unitedstates","unitedstatesofamerica"].includes(country)) return "";
+    return STATE_CODES.get(getState(shop).toLowerCase()) || "";
+  }
+
+  function populateStates() {
     if (!stateSelect) return;
+    const codes = Object.keys(US_STATES).sort((a,b) => US_STATES[a].localeCompare(US_STATES[b]));
+    stateSelect.innerHTML = `<option value="">State</option>${codes.map(code => `<option value="${code}"${state.selectedStates.has(code) ? " disabled" : ""}>${US_STATES[code]}</option>`).join("")}`;
+    stateSelect.value = "";
+  }
 
-    const states = Array.from(new Set(
-      shops.map(getState).filter(Boolean)
-    )).sort((a, b) => a.localeCompare(b));
-
-    stateSelect.innerHTML = `
-      <option value="">All States</option>
-      ${states.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}
-    `;
-
-    stateSelect.value = state.selectedState;
+  function renderStateChips() {
+    if (!stateChips) return;
+    stateChips.replaceChildren();
+    for (const code of state.selectedStates) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sh-state-chip";
+      button.setAttribute("aria-label", "Remove " + US_STATES[code]);
+      button.innerHTML = `<span>${code}</span><span aria-hidden="true">×</span>`;
+      button.addEventListener("click", () => {
+        state.selectedStates.delete(code);
+        populateStates();
+        renderStateChips();
+        render();
+        stateSelect?.focus();
+      });
+      stateChips.appendChild(button);
+    }
   }
 
   function getFilteredShops() {
@@ -130,10 +151,10 @@
       const q = slugKey(state.query);
       const name = slugKey(getName(shop));
       const city = slugKey(getCity(shop));
-      const shopState = clean(getState(shop));
+      const shopState = usStateCode(shop);
 
       if (q && !name.includes(q) && !city.includes(q)) return false;
-      if (state.selectedState && shopState !== state.selectedState) return false;
+      if (state.selectedStates.size && !state.selectedStates.has(shopState)) return false;
       if (state.taaOnly && !getTaa(shop)) return false;
 
       return true;
@@ -200,7 +221,10 @@
       });
 
       stateSelect?.addEventListener("change", () => {
-        state.selectedState = stateSelect.value || "";
+        const code = stateSelect.value;
+        if (Object.hasOwn(US_STATES, code)) state.selectedStates.add(code);
+        populateStates();
+        renderStateChips();
         render();
       });
 
