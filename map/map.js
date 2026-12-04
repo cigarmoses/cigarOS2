@@ -14,7 +14,9 @@
   const FAVORITES_KEY = "cigaros.favoriteShops";
   const PERSONAL_MAP_KEY = "cigaros.mapPersonalLists.v1";
   const BUILTIN_MAP_LISTS = ["Bucket list","Visited"];
-  const AMENITY_FILTERS = [["alcohol","Alcohol"],["byob","BYOB"],["noAlcohol","No alcohol"],["tvs","TVs"],["food","Serves food"],["outdoorSeating","Outdoor seating"],["indoorSeating","Indoor seating"],["liveMusic","Live music"]];
+  const AMENITY_FILTERS = [["alcohol","Serves Alcohol"],["byob","BYOB"],["noAlcohol","Alcohol prohibited"],["tvs","TVs"],["food","Serves food"],["outdoorSeating","Outdoor seating"],["indoorSeating","Indoor seating"],["liveMusic","Live music"],["nflSundayTicket","NFL Sunday Ticket"]];
+  const AMENITY_ICONS={alcohol:"alcohol",byob:"byob",noAlcohol:"alcohol",tvs:"tv",food:"food",outdoorSeating:"outdoorseating",indoorSeating:"indoorseating",liveMusic:"livemusic",nflSundayTicket:"tv"};
+  const BRAND_ICONS={"ACID":"acid","Aladino":"aladino","Alec Bradley":"alecbradley","Cohiba":"cohiba","Davidoff":"davidoff","Padrón":"padron","Plasencia":"plasencia","Rocky Patel":"rockypatel"};
   const BRAND_FILTERS = ["ACID","Aladino","Alec Bradley","Cohiba","Davidoff","Padrón","Plasencia","Rocky Patel"];
   let chosenAmenities = new Set(), chosenBrands = new Set();
   function personalList(name) {try {const v=JSON.parse(localStorage.getItem(PERSONAL_MAP_KEY)||"{}");return Array.isArray(v[name])?v[name]:[];}catch{return [];}}
@@ -817,20 +819,29 @@
     applyFilter(layer);
   }
   function openFilters(){
-    const body=showSheet("Map Filters");
+    const body=showSheet("Filters");
     $("#mapSheet").classList.add("map-filter-sheet");
     const draftAmenities=new Set(chosenAmenities),draftBrands=new Set(chosenBrands);
     const groups=document.createElement("div");groups.className="map-filter-groups";
-    const makeGroup=(title,items,selected,disabled=()=>false)=>{
-      const group=document.createElement("section"),heading=document.createElement("h3");heading.textContent=title;group.append(heading);
-      for(const [key,label] of items){const row=document.createElement("label");row.className="map-filter-choice";const box=document.createElement("input");box.type="checkbox";box.checked=selected.has(key);box.disabled=disabled(key);box.onchange=()=>{box.checked?selected.add(key):selected.delete(key);};const name=document.createElement("span");name.textContent=label;row.append(name,box);if(box.disabled)row.classList.add("unavailable");group.append(row);}
-      groups.append(group);
+    const close=document.createElement("button");close.type="button";close.className="map-filter-close";close.textContent="×";close.setAttribute("aria-label","Close filters");close.onclick=closeSheet;body.append(close);
+    const makeGroup=(title,items,selected,disabled=()=>false,searchable=false)=>{
+      const group=document.createElement("section");group.className="map-filter-group";
+      const heading=document.createElement("h3");heading.textContent=title;group.append(heading);
+      const scroll=document.createElement("div");scroll.className="map-filter-scroll";scroll.setAttribute("aria-label",title+" options");
+      if(searchable){const search=document.createElement("input");search.type="search";search.className="map-brand-search";search.placeholder="Search brands";search.setAttribute("aria-label","Search brands");group.append(search);search.oninput=()=>{const q=search.value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();scroll.querySelectorAll(".map-filter-choice").forEach(row=>{row.hidden=!row.dataset.search.includes(q);});};}
+      for(const [key,label] of items){
+        const row=document.createElement("label");row.className="map-filter-choice";row.dataset.search=label.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+        const box=document.createElement("input");box.type="checkbox";box.checked=selected.has(key);box.disabled=disabled(key);box.onchange=()=>{box.checked?selected.add(key):selected.delete(key);};
+        const icon=document.createElement("span");icon.className="map-filter-icon"+(key==="noAlcohol"?" prohibited":"");const img=document.createElement("img");img.alt="";img.src=(searchable?"/img/icons/brands/"+BRAND_ICONS[key]:"/img/icons/"+AMENITY_ICONS[key])+".svg";icon.append(img);
+        const name=document.createElement("span");name.className="map-filter-name";name.textContent=label;row.append(icon,name,box);if(box.disabled)row.classList.add("unavailable");scroll.append(row);
+      }
+      group.append(scroll);groups.append(group);
     };
-    makeGroup("Amenities",AMENITY_FILTERS,draftAmenities);
-    makeGroup("Carries",BRAND_FILTERS.map(k=>[k,k]),draftBrands,k=>k!=="Davidoff");
-    body.append(groups);const note=document.createElement("p");note.className="map-filter-note";note.textContent="Brand filters appear when retailer data is available. Davidoff uses the current master-list tag.";body.append(note);
+    makeGroup("Amenities",AMENITY_FILTERS,draftAmenities,k=>k==="nflSundayTicket"&&!directory.some(s=>isTruthy(s.features?.nflSundayTicket)));
+    makeGroup("Carries",BRAND_FILTERS.map(k=>[k,k]),draftBrands,k=>k!=="Davidoff",true);
+    body.append(groups);const note=document.createElement("p");note.className="map-filter-note";note.textContent="Unavailable filters will activate as verified shop data is added.";body.append(note);
     const actions=document.createElement("div");actions.className="map-filter-sheet-actions";
-    actions.append(sheetButton("Clear",()=>{draftAmenities.clear();draftBrands.clear();groups.querySelectorAll("input").forEach(x=>x.checked=false);}),sheetButton("Done",()=>{chosenAmenities=draftAmenities;chosenBrands=draftBrands;closeSheet();refreshMapFilter();listOpen=true;renderResults();updateFilterCount();}));
+    actions.append(sheetButton("Clear",()=>{draftAmenities.clear();draftBrands.clear();groups.querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);}),sheetButton("Done",()=>{chosenAmenities=draftAmenities;chosenBrands=draftBrands;closeSheet();refreshMapFilter();listOpen=true;renderResults();updateFilterCount();}));
     body.append(actions);
   }
   function updateFilterCount(){const n=chosenAmenities.size+chosenBrands.size;const badge=$("#filterCount");if(badge){badge.textContent=n;badge.hidden=!n;}$("#mapFilterBtn")?.classList.toggle("active",n>0);}
