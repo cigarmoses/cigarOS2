@@ -963,3 +963,11 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 /* v59: breathing room between icons and labels */
 .map-filter-choice .map-filter-icon{margin-right:5px;}
 @media(max-width:390px){.map-filter-choice .map-filter-icon{margin-right:4px;}}
+
+/* Clear the list by tapping the visible map; keep controls interactive. */
+.map-controls{pointer-events:none;}
+.map-controls > *{pointer-events:auto;}
+/* Prohibited amenity: faded source icon with a red X. */
+.map-filter-icon.prohibited img{opacity:.34;filter:grayscale(.35);}
+.map-filter-icon.prohibited::before,.map-filter-icon.prohibited::after{content:"";position:absolute;left:50%;top:50%;width:82%;height:2.5px;background:#ff453a;border-radius:3px;transform:translate(-50%,-50%) rotate(45deg);z-index:1;}
+.map-filter-icon.prohibited::after{transform:translate(-50%,-50%) rotate(-45deg);}

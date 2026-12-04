@@ -15,7 +15,7 @@
   const PERSONAL_MAP_KEY = "cigaros.mapPersonalLists.v1";
   const BUILTIN_MAP_LISTS = ["Bucket list","Visited"];
   const AMENITY_FILTERS = [["alcohol","Serves Alcohol"],["byob","BYOB"],["noAlcohol","Alcohol prohibited"],["tvs","TVs"],["food","Serves food"],["outdoorSeating","Outdoor seating"],["indoorSeating","Indoor seating"],["liveMusic","Live music"],["nflSundayTicket","NFL Sunday Ticket"]];
-  const AMENITY_ICONS={alcohol:"alcohol",byob:"byob",noAlcohol:"alcohol",tvs:"tv",food:"food",outdoorSeating:"outdoorseating",indoorSeating:"indoorseating",liveMusic:"livemusic",nflSundayTicket:"tv"};
+  const AMENITY_ICONS={alcohol:"alcohol",byob:"byob",noAlcohol:"alcohol",tvs:"tv",food:"food",outdoorSeating:"outdoorseating",indoorSeating:"indoorseating",liveMusic:"livemusic",nflSundayTicket:"nflsundayticket"};
   const BRAND_ICONS={"ACID":"acid","Aladino":"aladino","Alec Bradley":"alecbradley","Cohiba":"cohiba","Davidoff":"davidoff","Padrón":"padron","Plasencia":"plasencia","Rocky Patel":"rockypatel"};
   const BRAND_FILTERS = ["ACID","Aladino","Alec Bradley","Cohiba","Davidoff","Padrón","Plasencia","Rocky Patel"];
   let chosenAmenities = new Set(), chosenBrands = new Set();
@@ -1121,6 +1121,13 @@
     $("#mapSheet")?.addEventListener("click",e=>{if(e.target===$("#mapSheet"))closeSheet();});
     $("#mapThemeBtn")?.addEventListener("click",()=>applyTheme(currentTheme==="dark"?"light":"dark"));
     $("#mapSearch")?.addEventListener("input",renderResults);
+    $("#map")?.addEventListener("click", e => {
+      const panel=$("#mapResults");
+      if (!panel || panel.hidden || e.target.closest(".mapboxgl-ctrl, .shop-pin")) return;
+      listOpen=false;
+      const search=$("#mapSearch"); if(search){search.value="";search.blur();}
+      renderResults();
+    });
     $("#mapFilterBtn")?.addEventListener("click",openFilters);
 
     $("#mapUSABtn")?.addEventListener("click", () => {
