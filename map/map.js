@@ -9,6 +9,8 @@
   const DEFAULT_ZOOM = 3.5;
   const USA_BOUNDS = [[-125, 24], [-66.5, 49.5]];
   const DEFAULT_SHOP_ICON = "/uxui/darkmode/darkmodeshops.png";
+  const CUSTOM_LISTS_KEY = "cigaros.customShopLists.v1";
+  let selectedList = "";
   const FAVORITES_KEY = "cigaros.favoriteShops";
 
   const $ = (sel) => document.querySelector(sel);
@@ -23,7 +25,7 @@
   const isPittsburgh = shop => PITTSBURGH.has(shopKey(shop));
   const isTAA = shop => isTruthy(shop.features?.taa || shop.TAA || shop.amenities?.taa);
   const hasCoords = shop => Number.isFinite(shop._lat) && Number.isFinite(shop._lng) && Math.abs(shop._lat) <= 90 && Math.abs(shop._lng) <= 180 && !(shop._lat === 0 && shop._lng === 0);
-  const matchesFilter = shop => currentFilter === "taa" ? isTAA(shop) : currentFilter === "pittsburgh" ? isPittsburgh(shop) : currentFilter === "favorites" ? isFavorite(shop) : true;
+  const matchesFilter = shop => currentFilter === "taa" ? isTAA(shop) : currentFilter === "pittsburgh" ? isPittsburgh(shop) : currentFilter === "favorites" ? isFavorite(shop) : currentFilter === "lists" ? (getLists().find(l=>l.name===selectedList)?.shops || []).includes(shopKey(shop)) : true;
   const mappedSelection = () => shops.filter(matchesFilter);
   let markers = [];
   let activeMarkerEl = null;
@@ -377,7 +379,11 @@
 
     meta.appendChild(city);
     meta.appendChild(status);
-    meta.appendChild(favBtn);
+    const actions = document.createElement("span");
+    actions.className = "map-card-meta-actions";
+    actions.append(favBtn,$("#cardListAdd"));
+    meta.querySelector(".map-card-meta-actions")?.remove();
+    meta.append(actions);
   }
 
   function showFeatureOverlay(label) {
@@ -709,6 +715,58 @@
     renderShopCard(shop);
   }
 
+
+  function getLists() {
+    try { const v=JSON.parse(localStorage.getItem(CUSTOM_LISTS_KEY)||"[]"); return Array.isArray(v)?v.filter(l=>l&&typeof l.name==="string"&&Array.isArray(l.shops)):[]; } catch { return []; }
+  }
+  function saveLists(lists) {
+    try { localStorage.setItem(CUSTOM_LISTS_KEY,JSON.stringify(lists)); return true; } catch { return false; }
+  }
+  function sheetButton(label,action) {
+    const b=document.createElement("button"); b.type="button"; b.className="map-sheet-action"; b.textContent=label;b.onclick=action;return b;
+  }
+  function showSheet(title) {
+    const d=$("#mapSheet");$("#mapSheetTitle").textContent=title;
+    const body=$("#mapSheetBody");body.replaceChildren();
+    if(!d.open)d.showModal();return body;
+  }
+  function closeSheet(){ $("#mapSheet")?.close(); }
+  function showAddress(address) {
+    const body=showSheet(address.replace(/\n/g,", "));
+    const button=sheetButton("Tap to copy",async()=>{
+      try { await navigator.clipboard.writeText(address.replace(/\n/g,", ")); button.textContent="Copied ✓"; }
+      catch { button.textContent="Select address to copy"; }
+    });body.append(button);
+  }
+  function openListSheet(shop=null) {
+    const body=showSheet(shop?"Add to a List":"Your Lists");
+    const lists=getLists();
+    const key=shop&&shopKey(shop);
+    function select(name) {
+      selectedList=name;
+      document.querySelectorAll(".map-filter").forEach(b=>{const active=b.dataset.layer==="lists";b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
+      closeSheet();applyFilter("lists");listOpen=true;renderResults();
+    }
+    function toggle(name) {
+      const updated=getLists();const l=updated.find(x=>x.name===name);
+      if(!l)return;
+      l.shops=l.shops.includes(key)?l.shops.filter(s=>s!==key):[...l.shops,key];
+      if(!saveLists(updated)){error.textContent="Could not save this list on this device.";return;}
+      openListSheet(shop);
+    }
+    lists.forEach(l=>body.append(sheetButton((shop?(l.shops.includes(key)?"✓  ":"＋  "):"")+l.name+(shop?"":"  ("+l.shops.length+")"),()=>shop?toggle(l.name):select(l.name))));
+    const form=document.createElement("form");form.className="map-list-form";
+    const input=document.createElement("input");input.placeholder="New list name";input.setAttribute("aria-label","New list name");input.maxLength=60;input.required=true;
+    const create=document.createElement("button");create.type="submit";create.className="map-sheet-action";create.textContent="Create New List";
+    const error=document.createElement("p");error.setAttribute("role","status");error.className="map-sheet-error";
+    form.append(input,create,error);body.append(form);
+    form.onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name)return;const updated=getLists();
+      if(updated.some(l=>l.name.toLowerCase()===name.toLowerCase())){error.textContent="A list with that name already exists.";return;}
+      updated.push({name,shops:key?[key]:[]});if(!saveLists(updated)){error.textContent="Could not save this list on this device.";return;}
+      if(shop)openListSheet(shop);else select(name);
+    };
+  }
+
   function renderShopCard(shop) {
     const card = $("#shopCard");
     const logo = $("#cardLogo");
@@ -761,7 +819,8 @@
     const call = $("#cardCall"), dir = $("#cardDirections"), web = $("#cardWeb");
     const phone = shopPhone(shop), address = fullShopAddress(shop), website = shopWebsite(shop);
     if (call) { call.hidden = !phone; if (phone) call.href = "tel:" + phone.replace(/[^+0-9]/g, ""); }
-    if (dir) { dir.hidden = !shopAddress(shop) || !!shop._verificationStatus; if (shopAddress(shop) && !shop._verificationStatus) dir.href = "https://maps.apple.com/?daddr=" + encodeURIComponent(address.replace(/\n/g,", ") + (clean(shop.country) ? ", " + clean(shop.country) : "")); }
+    if (dir) { dir.hidden = !shopAddress(shop); dir.onclick = () => showAddress(address); }
+    $("#cardListAdd").onclick = () => openListSheet(shop);
     if (web) { web.hidden = !website; if (website) { try { const u = new URL(/^https?:\/\//i.test(website) ? website : "https://" + website); if (!["http:","https:"].includes(u.protocol)) throw Error(); web.href = u.href; } catch { web.hidden = true; } } }
     const expand = $("#cardExpandBtn");
     const setExpanded = on => { card.classList.toggle("expanded",on); if(expand){expand.setAttribute("aria-expanded",String(on));expand.setAttribute("aria-label",on?"Collapse shop details":"Expand shop details");} };
@@ -949,7 +1008,7 @@
     const results = directory.filter(matchesFilter).filter(s => !query || [shopName(s),shopCityState(s),shopAddress(s),s.state,s.zip].join(" ").toLowerCase().includes(query)).sort((a,b)=>shopName(a).localeCompare(shopName(b)));
     panel.hidden = !(listOpen || query);
     $("#mapListBtn")?.setAttribute("aria-expanded",String(!panel.hidden));
-    if (head) head.textContent = results.length + " shops · " + results.filter(hasCoords).length + " on map";
+    if (head) head.textContent = (currentFilter==="lists"?selectedList+" · ":"")+results.length + " shops · " + results.filter(hasCoords).length + " on map";
     list.replaceChildren();
     for (const shop of results) {
       const btn = document.createElement("button");
@@ -987,6 +1046,8 @@
   }
 
   function wireUI() {
+    $("#mapSheetClose")?.addEventListener("click",closeSheet);
+    $("#mapSheet")?.addEventListener("click",e=>{if(e.target===$("#mapSheet"))closeSheet();});
     $("#mapThemeBtn")?.addEventListener("click",()=>applyTheme(currentTheme==="dark"?"light":"dark"));
     $("#mapSearch")?.addEventListener("input",renderResults);
     $("#mapListBtn")?.addEventListener("click",()=>{listOpen=!listOpen;renderResults();});
@@ -1021,6 +1082,7 @@
 
     document.querySelectorAll(".map-filter").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if(btn.dataset.layer==="lists"){openListSheet();return;}
         document.querySelectorAll(".map-filter").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         document.querySelectorAll(".map-filter").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));

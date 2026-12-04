@@ -7,7 +7,7 @@
 
   <link rel="stylesheet" href="/css/type.css" />
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/map/map.css?v=39" />
+  <link rel="stylesheet" href="/map/map.css?v=40" />
 </head>
 
 <body class="map-page">
@@ -36,6 +36,7 @@
       <button class="map-filter" type="button" data-layer="pittsburgh" aria-pressed="false">Pittsburgh</button>
       <button class="map-filter" type="button" data-layer="taa" aria-pressed="false">TAA</button>
       <button class="map-filter" type="button" data-layer="favorites" aria-pressed="false">Favorites</button>
+      <button class="map-filter" type="button" data-layer="lists" aria-pressed="false">Lists</button>
     </div>
     <section id="mapResults" class="map-results" hidden aria-label="Shops"><div id="mapResultsHead" class="map-results-head"></div><div id="mapResultList"></div></section>
   </div>
@@ -57,20 +58,23 @@
       </div>
 
       <button id="cardFavBtn" class="map-card-fav" type="button" aria-label="Favorite shop">☆</button>
+      <button id="cardListAdd" class="map-card-list-add" type="button" aria-label="Add shop to custom list">+</button>
       
     </div>
 
     <div class="map-card-actions">
       <a id="cardCall" class="map-action" hidden><span>Call</span></a>
-      <a id="cardDirections" class="map-action" hidden target="_blank" rel="noopener"><span>Directions</span></a>
+      <button id="cardDirections" class="map-action" type="button" hidden>Address</button>
       <a id="cardWeb" class="map-action" hidden target="_blank" rel="noopener"><span>Website</span></a>
       <a id="cardOpenBtn" class="map-action map-action-primary"><span>Shop</span></a>
     </div>
     <div id="cardDetails" class="map-card-details"></div>
   </section>
 
+  <dialog id="mapSheet" class="map-sheet" aria-labelledby="mapSheetTitle"><h2 id="mapSheetTitle"></h2><div id="mapSheetBody"></div><button id="mapSheetClose" class="map-sheet-action" type="button">Cancel</button></dialog>
+
   <script src="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.js"></script>
-  <script src="/map/map.js?v=39"></script>
+  <script src="/map/map.js?v=40"></script>
 </body>
 </html>
 

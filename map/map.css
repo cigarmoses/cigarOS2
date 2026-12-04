@@ -740,3 +740,17 @@ html[data-theme="dark"] { --surface:rgba(28,28,30,.95); --ink:#f5f5f7; --sub:#ae
 .map-location-btn svg { width:19px;height:19px;flex:0 0 19px; }
 .map-card-close,.map-shop-card:not(.expanded) .map-card-close { top:5px;right:7px;width:40px;height:40px;border:0;border-radius:0;background:transparent;color:var(--sub);font-size:25px;font-weight:300;box-shadow:none;opacity:1; }
 @media(max-width:350px) { .map-topbar .map-usa-btn{min-width:80px;padding:0 9px;font-size:15px}.map-topbar .map-location-btn{min-width:108px;padding:0 7px;font-size:13px}.map-usa-icon{font-size:22px} }
+
+/* Native-style address and saved-list dialogs. */
+.map-filter-pill {grid-template-columns:repeat(5,minmax(0,1fr));}
+.map-card-meta-actions {display:inline-flex;align-items:center;gap:4px;flex-shrink:0;}
+.map-card-list-add {display:grid;place-items:center;flex:none;width:30px;height:32px;padding:0;background:transparent;border:0;color:var(--blue);font-size:28px;font-weight:400;line-height:1;cursor:pointer;}
+.map-sheet {box-sizing:border-box;width:min(90vw,310px);max-height:75dvh;overflow:auto;border:0;border-radius:15px;padding:0;color:var(--ink);background:#f2f2f7;text-align:center;font-family:inherit;box-shadow:0 10px 45px #0003;}
+[data-theme="dark"] .map-sheet {background:#2c2c2e;}
+.map-sheet::backdrop {background:rgba(0,0,0,.42);}
+.map-sheet h2 {margin:0;padding:21px 16px;font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;}
+.map-sheet-action {display:block;width:100%;min-height:47px;padding:10px 12px;background:transparent;border:0;border-top:1px solid var(--line);color:var(--blue);font:inherit;font-size:17px;font-weight:400;cursor:pointer;overflow-wrap:anywhere;}
+.map-list-form {padding-top:11px;}
+.map-list-form input {box-sizing:border-box;width:calc(100% - 24px);padding:10px 12px;margin:0 12px 11px;border:0;border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;}
+.map-sheet-error {margin:0 12px;color:#ff453a;font-size:13px;}
+.map-action[hidden]{display:none!important;}
