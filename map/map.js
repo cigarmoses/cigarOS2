@@ -15,6 +15,16 @@
 
   let map;
   let shops = [];
+  let directory = [];
+  let listOpen = false;
+  let clusterEventsWired = false;
+  let currentTheme = "light";
+  const PITTSBURGH = new Set(["cigarsinternationalbridgeville","smokecigarshopandlounge","smokestack","cigarvaultoakdale","bloomcigarcompany","burnrockypatelpittsburgh","cigarro","jernigans","leafandbeanstripdistrict","oldalleghenysmokeshop","justthetip","trialanderrorcigarlounge","tobaccolore","kapnospremiumcigars"]);
+  const isPittsburgh = shop => PITTSBURGH.has(shopKey(shop));
+  const isTAA = shop => isTruthy(shop.features?.taa || shop.TAA || shop.amenities?.taa);
+  const hasCoords = shop => Number.isFinite(shop._lat) && Number.isFinite(shop._lng) && Math.abs(shop._lat) <= 90 && Math.abs(shop._lng) <= 180 && !(shop._lat === 0 && shop._lng === 0);
+  const matchesFilter = shop => currentFilter === "taa" ? isTAA(shop) : currentFilter === "pittsburgh" ? isPittsburgh(shop) : currentFilter === "favorites" ? isFavorite(shop) : true;
+  const mappedSelection = () => shops.filter(matchesFilter);
   let markers = [];
   let activeMarkerEl = null;
   let userMarker = null;
@@ -102,7 +112,7 @@
     const city = clean(shop.city || shop.City);
     const state = stateAbbr(shop.state || shop.ST || shop.State);
     const zip = clean(shop.zip || shop.Zip || shop.ZIP);
-    const cityLine = [city, state, zip].filter(Boolean).join(" ");
+    const cityLine = [city, [state, zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
     return [address, cityLine].filter(Boolean).join("\n");
   }
 
@@ -111,7 +121,7 @@
     const city = clean(shop.city || shop.City);
     const state = stateAbbr(shop.state || shop.ST || shop.State);
     const zip = clean(shop.zip || shop.Zip || shop.ZIP);
-    const cityLine = [city, state, zip].filter(Boolean).join(" ");
+    const cityLine = [city, [state, zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 
     return [...addressLines, cityLine]
       .filter(Boolean)
@@ -160,19 +170,24 @@
     const favs = getFavorites();
     const key = shopKey(shop);
     const legacy = keyify(shop.logoKey);
-    return favs.includes(key) || (legacy && legacy !== key && favs.includes(legacy) && shops.filter(s => keyify(s.logoKey) === legacy).length === 1);
+    return favs.includes(key) || (legacy && legacy !== key && favs.includes(legacy) && directory.filter(s => keyify(s.logoKey) === legacy).length === 1);
   }
 
   function toggleFavorite(shop) {
     const key = shopKey(shop);
     const favs = getFavorites();
     const legacy = keyify(shop.logoKey);
-    const uniqueLegacy = legacy && shops.filter(s => keyify(s.logoKey) === legacy).length === 1;
+    const uniqueLegacy = legacy && directory.filter(s => keyify(s.logoKey) === legacy).length === 1;
     const without = favs.filter(x => x !== key && !(uniqueLegacy && x === legacy));
     const next = isFavorite(shop) ? without : [...without, key];
     setFavorites(next);
-    renderShopCard(shop);
-    applyFilter(currentFilter);
+    const btn = $("#cardFavBtn");
+    if (btn) {
+      btn.classList.toggle("active",isFavorite(shop));
+      btn.setAttribute("aria-label",isFavorite(shop) ? "Remove favorite" : "Add favorite");
+    }
+    refreshMapFilter();
+    renderResults();
   }
 
   function setLogoWithFallback(img, shop) {
@@ -191,7 +206,8 @@
     let index = 0;
     img.onerror = () => {
       index += 1;
-      img.src = candidates[index] || DEFAULT_SHOP_ICON;
+      if (index >= candidates.length) { img.onerror = null; return; }
+      img.src = candidates[index];
     };
 
     img.src = candidates[0] || DEFAULT_SHOP_ICON;
@@ -234,17 +250,27 @@
 
   function computeStatus(shop) {
     const hours = normalizeHours(shop);
-    const now = new Date();
-    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const state = stateAbbr(shop.state || shop.ST || shop.State);
+    const zones = {PA:"America/New_York",NY:"America/New_York",NJ:"America/New_York",CT:"America/New_York",MA:"America/New_York",RI:"America/New_York",VT:"America/New_York",NH:"America/New_York",ME:"America/New_York",VA:"America/New_York",NC:"America/New_York",SC:"America/New_York",GA:"America/New_York",MD:"America/New_York",DE:"America/New_York",OH:"America/New_York",WV:"America/New_York",AL:"America/Chicago",AR:"America/Chicago",IL:"America/Chicago",IA:"America/Chicago",LA:"America/Chicago",MN:"America/Chicago",MS:"America/Chicago",MO:"America/Chicago",OK:"America/Chicago",WI:"America/Chicago",CO:"America/Denver",UT:"America/Denver",WY:"America/Denver",MT:"America/Denver",NM:"America/Denver",WA:"America/Los_Angeles",CA:"America/Los_Angeles",NV:"America/Los_Angeles",HI:"Pacific/Honolulu"};
+    const zone = clean(shop.timezone || shop.timeZone) || (["USA","US","United States"].includes(clean(shop.country)) ? zones[state] : "");
+    if (!zone) return null;
+    let local;
+    try { local = new Intl.DateTimeFormat("en-US",{timeZone:zone,weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()); } catch { return null; }
+    const fields = Object.fromEntries(local.map(p=>[p.type,p.value]));
+    const nowMin = Number(fields.hour)*60+Number(fields.minute);
+    const days=["sun","mon","tue","wed","thu","fri","sat"];
+    const index=days.indexOf(fields.weekday.toLowerCase());
+    if(index<0 || !Number.isFinite(nowMin))return null;
+    const todayKey=days[index], previousKey=days[(index+6)%7];
 
     for (const check of [
-      { day: getDayKey(0), offset: 0 },
-      { day: getDayKey(-1), offset: -1440 }
+      { day: todayKey, offset: 0 },
+      { day: previousKey, offset: -1440 }
     ]) {
       const str = clean(hours[check.day]);
       if (!str || str === "—") continue;
 
-      const parts = str.split("-").map((s) => s.trim());
+      const parts = str.split(/[-–—]/).map((s) => s.trim());
       if (parts.length !== 2) continue;
 
       let open = parseTime(parts[0]);
@@ -260,13 +286,14 @@
       }
     }
 
-    const today = clean(hours[getDayKey(0)]);
+    const today = clean(hours[todayKey]);
     if (today && today !== "—") {
-      const parts = today.split("-").map((s) => s.trim());
-      if (parts.length === 2) return { open: false, label: "Closed", detail: `Opens ${parts[0]}` };
+      const parts = today.split(/[-–—]/).map((s) => s.trim());
+      if (/^closed$/i.test(today)) return {open:false,label:"Closed",detail:"Closed today"};
+      if (parts.length === 2 && parseTime(parts[0]) !== null && parseTime(parts[1]) !== null) return { open: false, label: "Closed", detail: `Opens ${parts[0]}` };
     }
 
-    return { open: false, label: "Closed", detail: "" };
+    return null;
   }
 
   function todayHoursLabel(shop) {
@@ -380,13 +407,16 @@
   async function loadShops() {
     const data = await fetchShopsJson();
 
-    shops = data
+    directory = data
+      .filter(shop => isPittsburgh(shop) || isTAA(shop))
       .map((shop) => {
         const lat = getLat(shop);
         const lng = getLng(shop);
         return { ...shop, _lat: lat, _lng: lng };
       })
-      .filter((shop) => Number.isFinite(shop._lat) && Number.isFinite(shop._lng) && Math.abs(shop._lat) <= 90 && Math.abs(shop._lng) <= 180 && !(shop._lat === 0 && shop._lng === 0));
+      ;
+    shops = directory.filter(hasCoords);
+    renderResults();
   }
 
   function toGeoJson(list = shops) {
@@ -394,7 +424,7 @@
       type: "FeatureCollection",
       features: list.map((shop, index) => ({
         type: "Feature",
-        properties: { index, name: shopName(shop), key: shopKey(shop) },
+        properties: { index: shops.indexOf(shop), name: shopName(shop), key: shopKey(shop) },
         geometry: { type: "Point", coordinates: [shop._lng, shop._lat] }
       }))
     };
@@ -403,7 +433,7 @@
   function initMap() {
     map = new mapboxgl.Map({
       container: "map",
-      style: "mapbox://styles/mapbox/light-v11",
+      style: "mapbox://styles/mapbox/" + (currentTheme === "dark" ? "dark-v11" : "light-v11"),
       center: DEFAULT_CENTER,
       zoom: DEFAULT_ZOOM,
       pitch: 0,
@@ -413,7 +443,7 @@
     });
 
     map.on("load", () => {
-      applyPremiumStyle();
+      if (currentTheme === "light") applyPremiumStyle();
       add3DBuildings();
       addClusterLayers();
       addShopMarkers();
@@ -421,6 +451,13 @@
 
       map.on("zoom", updateMarkerVisibility);
       map.on("moveend", updateMarkerVisibility);
+    });
+    map.on("style.load", () => {
+      if (!markers.length) return;
+      if (currentTheme === "light") applyPremiumStyle();
+      add3DBuildings();
+      addClusterLayers();
+      refreshMapFilter();
     });
   }
 
@@ -508,13 +545,13 @@
 
   function addClusterLayers() {
     if (map.getSource("shops")) {
-      map.getSource("shops").setData(toGeoJson(shops));
+      map.getSource("shops").setData(toGeoJson(mappedSelection()));
       return;
     }
 
     map.addSource("shops", {
       type: "geojson",
-      data: toGeoJson(shops),
+      data: toGeoJson(mappedSelection()),
       cluster: true,
       clusterMaxZoom: 8,
       clusterRadius: 46
@@ -558,6 +595,8 @@
       paint: { "text-color": "#ffffff" }
     });
 
+    if (clusterEventsWired) return;
+    clusterEventsWired = true;
     map.on("click", "shop-clusters", (event) => {
       const feature = event.features?.[0];
       if (!feature) return;
@@ -581,7 +620,11 @@
 
     shops.forEach((shop) => {
       const el = document.createElement("button");
-      el.className = "shop-pin";
+      el.className = "shop-pin shop-logo-pin";
+      const icon = document.createElement("img");
+      icon.alt = "";
+      setLogoWithFallback(icon,shop);
+      el.appendChild(icon);
       el.type = "button";
       el.setAttribute("aria-label", shopName(shop));
       el.addEventListener("click", () => setActiveShop(shop, el));
@@ -603,7 +646,7 @@
     markers.forEach((marker, index) => {
       const el = marker.getElement();
       const shop = shops[index];
-      const shouldShowByFilter = currentFilter !== "favorites" || (shop && isFavorite(shop));
+      const shouldShowByFilter = shop && matchesFilter(shop);
       el.classList.toggle("hide-marker", !showPins || !shouldShowByFilter);
     });
 
@@ -615,21 +658,32 @@
     }
   }
 
+  function refreshMapFilter() {
+    if (!map) return;
+    const source = map.getSource("shops");
+    if (source) source.setData(toGeoJson(mappedSelection()));
+    updateMarkerVisibility();
+  }
+
   function setActiveShop(shop, markerEl) {
     if (activeMarkerEl) activeMarkerEl.classList.remove("is-active");
 
     activeMarkerEl = markerEl;
     if (activeMarkerEl) activeMarkerEl.classList.add("is-active");
 
-    map.easeTo({
+    if (map && hasCoords(shop)) map.easeTo({
       center: [shop._lng, shop._lat],
       zoom: Math.max(map.getZoom(), 15.4),
-      pitch: 66,
+      pitch: 0,
       bearing: map.getBearing(),
       duration: 700,
       offset: [0, -90]
     });
 
+    listOpen = false;
+    const search = $("#mapSearch");
+    if (search) search.value = "";
+    renderResults();
     renderShopCard(shop);
   }
 
@@ -659,6 +713,8 @@
       e.stopPropagation();
       card.classList.remove("expanded");
       card.hidden = true;
+      activeMarkerEl?.classList.remove("is-active");
+      activeMarkerEl = null;
     };
 
     card.classList.remove("expanded");
@@ -674,10 +730,20 @@
     if (status) {
       status.textContent = s?.label || "";
       status.title = s?.detail || "";
+      status.hidden = !s;
       status.className = `map-card-status ${s?.open ? "open" : "closed"}`;
     }
 
-    if (openBtn) openBtn.hidden = true;
+    if (openBtn) openBtn.href = "/shops/shop-page.html?shop=" + encodeURIComponent(clean(shop.slug || shopKey(shop)));
+    const call = $("#cardCall"), dir = $("#cardDirections"), web = $("#cardWeb");
+    const phone = shopPhone(shop), address = fullShopAddress(shop), website = shopWebsite(shop);
+    if (call) { call.hidden = !phone; if (phone) call.href = "tel:" + phone.replace(/[^+0-9]/g, ""); }
+    if (dir) { dir.hidden = !shopAddress(shop); if (shopAddress(shop)) dir.href = "https://maps.apple.com/?daddr=" + encodeURIComponent(address.replace(/\n/g,", ") + (clean(shop.country) ? ", " + clean(shop.country) : "")); }
+    if (web) { web.hidden = !website; if (website) { try { const u = new URL(/^https?:\/\//i.test(website) ? website : "https://" + website); if (!["http:","https:"].includes(u.protocol)) throw Error(); web.href = u.href; } catch { web.hidden = true; } } }
+    const expand = $("#cardExpandBtn");
+    const setExpanded = on => { card.classList.toggle("expanded",on); if(expand){expand.setAttribute("aria-expanded",String(on));expand.setAttribute("aria-label",on?"Collapse shop details":"Expand shop details");} };
+    setExpanded(false);
+    if (expand) expand.onclick = () => setExpanded(!card.classList.contains("expanded"));
 
     if (favBtn) {
       favBtn.innerHTML = "";
@@ -787,11 +853,13 @@
     }
 
     card.onclick = (e) => {
-      if (e.target.closest("button")) return;
-      card.classList.toggle("expanded");
+      if (e.target.closest("button,a,.map-card-details")) return;
+      setExpanded(!card.classList.contains("expanded"));
     };
 
-    wireCardDrag(card);
+    // Explicit handle and header clicks avoid accidental expansion when tapping actions.
+    card.onpointerdown = null;
+    card.onpointerup = null;
     card.hidden = false;
   }
 
@@ -815,7 +883,7 @@
   }
 
   function fitToUSA(duration = 650) {
-    map.fitBounds(USA_BOUNDS, { padding: { top: 132, bottom: 48, left: 24, right: 24 }, pitch: 0, bearing: 0, duration });
+    map.fitBounds(USA_BOUNDS, { padding: { top: 168, bottom: 52, left: 18, right: 18 }, pitch: 0, bearing: 0, duration });
   }
 
   function fitToShops(list = shops) {
@@ -836,25 +904,31 @@
 
     const card = $("#shopCard");
     if (card) card.hidden = true;
+    activeMarkerEl?.classList.remove("is-active");
+    activeMarkerEl = null;
 
+    if (!map) { renderResults(); return; }
     if (filter === "favorites") {
       const favs = shops.filter(isFavorite);
-      fitToShops(favs.length ? favs : shops);
+      if (favs.length) fitToShops(favs);
+    } else if (filter === "pittsburgh") {
+      fitToShops(mappedSelection());
     } else {
       fitToUSA();
     }
 
-    updateMarkerVisibility();
+    refreshMapFilter();
+    renderResults();
   }
 
   function findNearestShop(lng, lat) {
     let best = null;
     let bestDist = Infinity;
 
-    shops.forEach((shop) => {
+    mappedSelection().forEach((shop) => {
       const dx = shop._lng - lng;
       const dy = shop._lat - lat;
-      const d = dx * dx + dy * dy;
+      const d = (dx * Math.cos(lat*Math.PI/180)) ** 2 + dy * dy;
 
       if (d < bestDist) {
         best = shop;
@@ -865,14 +939,63 @@
     return best;
   }
 
+  function renderResults() {
+    const panel = $("#mapResults"), list = $("#mapResultList"), head = $("#mapResultsHead");
+    if (!panel || !list) return;
+    const query = clean($("#mapSearch")?.value).toLowerCase();
+    const results = directory.filter(matchesFilter).filter(s => !query || [shopName(s),shopCityState(s),shopAddress(s),s.state,s.zip].join(" ").toLowerCase().includes(query)).sort((a,b)=>shopName(a).localeCompare(shopName(b)));
+    panel.hidden = !(listOpen || query);
+    $("#mapListBtn")?.setAttribute("aria-expanded",String(!panel.hidden));
+    if (head) head.textContent = results.length + " shops · " + results.filter(hasCoords).length + " on map";
+    list.replaceChildren();
+    for (const shop of results) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "map-result";
+      const img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      setLogoWithFallback(img,shop);
+      const info = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = shopName(shop);
+      const sub = document.createElement("small");
+      sub.textContent = (shopCityState(shop) || "Shop") + (hasCoords(shop) ? "" : " · No map pin yet");
+      info.append(title,sub);
+      const arrow = document.createElement("span");
+      arrow.textContent = "›";
+      btn.append(img,info,arrow);
+      btn.onclick = () => setActiveShop(shop,markers[shops.indexOf(shop)]?.getElement());
+      list.append(btn);
+    }
+    if (!results.length) list.textContent = "No matching shops.";
+  }
+
+  function applyTheme(theme, changeMap = true) {
+    currentTheme = theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = currentTheme;
+    document.documentElement.style.colorScheme = currentTheme;
+    try {localStorage.setItem("theme",currentTheme);}catch{}
+    const t = $("#mapThemeBtn");
+    if(t){t.setAttribute("aria-pressed", String(currentTheme==="dark"));t.setAttribute("aria-label",currentTheme==="dark"?"Switch to light mode":"Switch to dark mode");}
+    if($("#mapThemeGlyph")) $("#mapThemeGlyph").textContent = currentTheme==="dark"?"☾":"☀";
+    if(changeMap && map) map.setStyle("mapbox://styles/mapbox/" + (currentTheme==="dark"?"dark-v11":"light-v11"));
+  }
+
   function wireUI() {
+    $("#mapThemeBtn")?.addEventListener("click",()=>applyTheme(currentTheme==="dark"?"light":"dark"));
+    $("#mapSearch")?.addEventListener("input",renderResults);
+    $("#mapListBtn")?.addEventListener("click",()=>{listOpen=!listOpen;renderResults();});
+
     $("#mapUSABtn")?.addEventListener("click", () => {
       const card = $("#shopCard");
       if (card) card.hidden = true;
-      fitToUSA();
+      activeMarkerEl?.classList.remove("is-active");
+      activeMarkerEl = null;
+      if (map) fitToUSA();
     });
     $("#mapLocateBtn")?.addEventListener("click", () => {
-      if (!navigator.geolocation) return;
+      if (!navigator.geolocation || !map) return;
 
       navigator.geolocation.getCurrentPosition((pos) => {
         const lng = pos.coords.longitude;
@@ -913,15 +1036,19 @@
       btn.addEventListener("click", () => {
         document.querySelectorAll(".map-filter").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
+        document.querySelectorAll(".map-filter").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
         applyFilter(btn.dataset.layer || "shops");
       });
     });
   }
 
   async function init() {
+    let savedTheme = "light";
+    try { savedTheme=localStorage.getItem("theme") || "light"; }catch{}
+    applyTheme(savedTheme,false);
     await loadShops();
-    initMap();
     wireUI();
+    initMap();
   }
 
   init().catch((err) => {
@@ -930,3 +1057,4 @@
     if (notice) { notice.hidden = false; notice.textContent = "Map unavailable in this browser. Try opening in Safari or a browser with WebGL enabled."; }
   });
 })();
+

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7,7 +7,7 @@
 
   <link rel="stylesheet" href="/css/type.css" />
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/map/map.css?v=33" />
+  <link rel="stylesheet" href="/map/map.css?v=35" />
 </head>
 
 <body class="map-page">
@@ -15,11 +15,12 @@
 
   <div class="map-topbar">
     <div class="map-title-wrap">
-      <div class="map-eyebrow">CigarOS</div>
-      <div class="map-title">Map</div>
+      
+      <div class="map-title">Maps</div>
     </div>
 
     <div class="map-actions">
+      <button id="mapThemeBtn" class="map-theme" type="button" aria-label="Switch appearance" aria-pressed="false"><span class="map-theme-knob"><span id="mapThemeGlyph">☀</span></span></button>
       <button id="mapUSABtn" class="map-glass-btn map-usa-btn" type="button" aria-label="Return to USA map">USA</button>
       <button id="mapLocateBtn" class="map-glass-btn" type="button" aria-label="Locate me">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10.4 20 4l-6.4 16-2.1-7.5L4 10.4Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>
@@ -27,16 +28,25 @@
     </div>
   </div>
 
-  <div class="map-filter-pill">
-    <button class="map-filter active" type="button" data-layer="shops">Shops</button>
-    <button class="map-filter" type="button" data-layer="events">Events</button>
-    <button class="map-filter" type="button" data-layer="favorites">Favorites</button>
+  <div class="map-controls">
+    <div class="map-search">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="mapSearch" type="search" placeholder="Search shops or cities" aria-label="Search shops or cities" autocomplete="off">
+      <button id="mapListBtn" type="button" aria-label="Show shops" aria-expanded="false">List</button>
+    </div>
+    <div class="map-filter-pill" aria-label="Shop filters">
+      <button class="map-filter active" type="button" data-layer="shops" aria-pressed="true">All</button>
+      <button class="map-filter" type="button" data-layer="pittsburgh" aria-pressed="false">Pittsburgh</button>
+      <button class="map-filter" type="button" data-layer="taa" aria-pressed="false">TAA</button>
+      <button class="map-filter" type="button" data-layer="favorites" aria-pressed="false">Favorites</button>
+    </div>
+    <section id="mapResults" class="map-results" hidden aria-label="Shops"><div id="mapResultsHead" class="map-results-head"></div><div id="mapResultList"></div></section>
   </div>
 
   <div id="mapNotice" class="map-notice" hidden role="status"></div>
 
   <section id="shopCard" class="map-shop-card" hidden>
-    <div class="map-card-handle"></div>
+    <button class="map-card-handle" id="cardExpandBtn" type="button" aria-label="Expand shop details" aria-expanded="false"></button>
 
     <div class="map-card-main">
       <div class="map-card-logo-wrap">
@@ -50,13 +60,20 @@
       </div>
 
       <button id="cardFavBtn" class="map-card-fav" type="button" aria-label="Favorite shop">☆</button>
-      <button id="cardOpenBtn" class="map-card-open" type="button">Open</button>
+      
     </div>
 
+    <div class="map-card-actions">
+      <a id="cardCall" class="map-action" hidden><span>Call</span></a>
+      <a id="cardDirections" class="map-action" hidden target="_blank" rel="noopener"><span>Directions</span></a>
+      <a id="cardWeb" class="map-action" hidden target="_blank" rel="noopener"><span>Website</span></a>
+      <a id="cardOpenBtn" class="map-action map-action-primary"><span>Shop</span></a>
+    </div>
     <div id="cardDetails" class="map-card-details"></div>
   </section>
 
   <script src="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.js"></script>
-  <script src="/map/map.js?v=33"></script>
+  <script src="/map/map.js?v=35"></script>
 </body>
 </html>
+
