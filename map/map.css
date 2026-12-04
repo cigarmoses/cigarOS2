@@ -732,3 +732,11 @@ html[data-theme="dark"] { --surface:rgba(28,28,30,.95); --ink:#f5f5f7; --sub:#ae
 .map-hours-block .map-hours-toggle { color:var(--blue); display:inline-flex; align-items:center; gap:7px; min-height:32px; margin-top:4px; text-align:left; font-weight:500; }
 .map-hours-block .map-hours-all { margin-top:6px; padding-top:4px; }
 .map-hours-block .map-hours-row { padding:5px 0; }
+
+/* Native, plainly labeled map controls and a clean close affordance. */
+.map-topbar .map-usa-btn { display:flex;align-items:center;justify-content:center;gap:7px;width:auto;min-width:92px;padding:0 12px;font-size:17px;font-weight:650; }
+.map-usa-icon { font-size:24px;line-height:1; }
+.map-topbar .map-location-btn { display:flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:116px;padding:0 10px;font-size:14px;font-weight:600;white-space:nowrap; }
+.map-location-btn svg { width:19px;height:19px;flex:0 0 19px; }
+.map-card-close,.map-shop-card:not(.expanded) .map-card-close { top:5px;right:7px;width:40px;height:40px;border:0;border-radius:0;background:transparent;color:var(--sub);font-size:25px;font-weight:300;box-shadow:none;opacity:1; }
+@media(max-width:350px) { .map-topbar .map-usa-btn{min-width:80px;padding:0 9px;font-size:15px}.map-topbar .map-location-btn{min-width:108px;padding:0 7px;font-size:13px}.map-usa-icon{font-size:22px} }

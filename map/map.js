@@ -999,41 +999,24 @@
       if (map) fitToUSA();
     });
     $("#mapLocateBtn")?.addEventListener("click", () => {
-      if (!navigator.geolocation || !map) return;
-
+      const notice=$("#mapNotice");
+      const showNotice=message=>{if(notice){notice.textContent=message;notice.hidden=false;setTimeout(()=>{notice.hidden=true;},4500);}};
+      if (!navigator.geolocation) {showNotice("Location is unavailable on this device.");return;}
+      if (!map) {showNotice("Map is unavailable in this browser.");return;}
       navigator.geolocation.getCurrentPosition((pos) => {
         const lng = pos.coords.longitude;
         const lat = pos.coords.latitude;
-
         if (userMarker) userMarker.remove();
-
         const el = document.createElement("div");
         el.className = "user-marker";
-
-        userMarker = new mapboxgl.Marker({ element: el })
-          .setLngLat([lng, lat])
-          .addTo(map);
-
-        const nearest = findNearestShop(lng, lat);
-
-        map.easeTo({
-          center: [lng, lat],
-          zoom: 13.8,
-          pitch: 66,
-          duration: 900
-        });
-
-        if (nearest) {
-          setTimeout(() => {
-            const marker = markers.find((m) => {
-              const ll = m.getLngLat();
-              return ll.lng === nearest._lng && ll.lat === nearest._lat;
-            });
-
-            setActiveShop(nearest, marker?.getElement?.() || document.createElement("div"));
-          }, 700);
-        }
-      });
+        el.setAttribute("aria-label","Your current location");
+        userMarker = new mapboxgl.Marker({element:el}).setLngLat([lng,lat]).addTo(map);
+        const card=$("#shopCard");if(card)card.hidden=true;
+        activeMarkerEl?.classList.remove("is-active");activeMarkerEl=null;
+        listOpen=false;const search=$("#mapSearch");if(search)search.value="";
+        renderResults();
+        map.easeTo({center:[lng,lat],zoom:13.8,pitch:0,duration:900});
+      },() => showNotice("Allow location access to see your current location."),{enableHighAccuracy:true,timeout:10000,maximumAge:30000});
     });
 
     document.querySelectorAll(".map-filter").forEach((btn) => {

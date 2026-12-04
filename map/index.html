@@ -7,23 +7,20 @@
 
   <link rel="stylesheet" href="/css/type.css" />
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/map/map.css?v=38" />
+  <link rel="stylesheet" href="/map/map.css?v=39" />
 </head>
 
 <body class="map-page">
   <main id="map"></main>
 
   <div class="map-topbar">
-    <div class="map-title-wrap">
-      
-      <div class="map-title">Maps</div>
-    </div>
+    <button id="mapUSABtn" class="map-glass-btn map-usa-btn" type="button" aria-label="Return to USA map"><span class="map-usa-icon" aria-hidden="true">🗺️</span><span>USA</span></button>
 
     <div class="map-actions">
       <button id="mapThemeBtn" class="map-theme" type="button" aria-label="Switch appearance" aria-pressed="false"><span class="map-theme-knob"><span id="mapThemeGlyph">☀</span></span></button>
-      <button id="mapUSABtn" class="map-glass-btn map-usa-btn" type="button" aria-label="Return to USA map">USA</button>
-      <button id="mapLocateBtn" class="map-glass-btn" type="button" aria-label="Locate me">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10.4 20 4l-6.4 16-2.1-7.5L4 10.4Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg>
+      
+      <button id="mapLocateBtn" class="map-glass-btn map-location-btn" type="button" aria-label="My Location">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10.4 20 4l-6.4 16-2.1-7.5L4 10.4Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg><span>My Location</span>
       </button>
     </div>
   </div>
@@ -73,7 +70,7 @@
   </section>
 
   <script src="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.js"></script>
-  <script src="/map/map.js?v=38"></script>
+  <script src="/map/map.js?v=39"></script>
 </body>
 </html>
 
