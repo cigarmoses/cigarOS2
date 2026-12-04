@@ -263,37 +263,43 @@
     if(index<0 || !Number.isFinite(nowMin))return null;
     const todayKey=days[index], previousKey=days[(index+6)%7];
 
-    for (const check of [
-      { day: todayKey, offset: 0 },
-      { day: previousKey, offset: -1440 }
-    ]) {
-      const str = clean(hours[check.day]);
-      if (!str || str === "—") continue;
-
-      const parts = str.split(/[-–—]/).map((s) => s.trim());
-      if (parts.length !== 2) continue;
-
-      let open = parseTime(parts[0]);
-      let close = parseTime(parts[1]);
-      if (open == null || close == null) continue;
-
-      open += check.offset;
-      close += check.offset;
-      if (close < open) close += 1440;
-
-      if (nowMin >= open && nowMin <= close) {
-        return { open: true, label: "Open", detail: `Closes ${parts[1]}` };
+    function readRange(value) {
+      const str = clean(value);
+      const parts = str.split(/[-–—]/).map(s => s.trim());
+      if (parts.length !== 2) return null;
+      // Listings often omit the first AM/PM when both times share it.
+      const suffix = parts[1].match(/(AM|PM)\s*$/i)?.[1];
+      if (suffix && /^\d{1,2}(?::\d{2})?$/.test(parts[0])) parts[0] += " " + suffix;
+      const start = parseTime(parts[0]), end = parseTime(parts[1]);
+      if (start == null || end == null || start === end) return null;
+      return {start, end:end < start ? end + 1440 : end, startLabel:formatClock(start), endLabel:formatClock(end)};
+    }
+    for (const check of [{day:todayKey, offset:0},{day:previousKey, offset:-1440}]) {
+      const r = readRange(hours[check.day]);
+      if (!r) continue;
+      const end = r.end + check.offset;
+      if (nowMin >= r.start + check.offset && nowMin < end) {
+        const when = end >= 1440 ? " tomorrow" : (end >= 18*60 ? " tonight" : " today");
+        return {open:true,label:"Open",detail:"Closes "+r.endLabel,summary:"Open now. Closes at "+r.endLabel+when+"."};
       }
     }
-
-    const today = clean(hours[todayKey]);
-    if (today && today !== "—") {
-      const parts = today.split(/[-–—]/).map((s) => s.trim());
-      if (/^closed$/i.test(today)) return {open:false,label:"Closed",detail:"Closed today"};
-      if (parts.length === 2 && parseTime(parts[0]) !== null && parseTime(parts[1]) !== null) return { open: false, label: "Closed", detail: `Opens ${parts[0]}` };
+    const today = clean(hours[todayKey]), range = readRange(today);
+    if (!range && !/^closed$/i.test(today)) return null;
+    if (range && nowMin < range.start) {
+      return {open:false,label:"Closed",detail:"Opens "+range.startLabel,summary:"Closed now. Opens at "+range.startLabel+" today."};
     }
+    const names = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    for (let offset=1; offset<=7; offset++) {
+      const day=(index+offset)%7, value=clean(hours[days[day]]), next=readRange(value);
+      if (next) return {open:false,label:"Closed",detail:"Opens "+next.startLabel,summary:"Closed now. Opens "+(offset===1?"tomorrow":names[day])+" at "+next.startLabel+"."};
+      if (!/^closed$/i.test(value)) break; // Unknown intervening hours cannot be treated as closed.
+    }
+    return {open:false,label:"Closed",detail:"Closed now",summary:"Closed now."};
+  }
 
-    return null;
+  function formatClock(minutes) {
+    const hour=Math.floor(minutes/60)%24, rest=minutes%60;
+    return (hour%12||12)+(rest?":"+String(rest).padStart(2,"0"):"")+" "+(hour<12?"AM":"PM");
   }
 
   function todayHoursLabel(shop) {
@@ -776,19 +782,10 @@
     if (details) {
       const address = fullShopAddress(shop);
       const klass = shopClass(shop);
-      const website = shopWebsite(shop);
-      const phone = shopPhone(shop);
       const amenityItems = getAmenityItems(shop);
 
       details.innerHTML = `
         <div class="map-detail-grid">
-          ${phone ? `
-            <div class="map-detail-row">
-              <div class="map-detail-k">Phone</div>
-              <div class="map-detail-v">${escapeHtml(phone)}</div>
-            </div>
-          ` : ""}
-
           ${klass ? `
             <div class="map-detail-row">
               <div class="map-detail-k">Shop Class</div>
@@ -797,31 +794,16 @@
           ` : ""}
 
           ${address ? `
-            <div class="map-detail-row">
-              <div>
-                <div class="map-detail-k">Address</div>
-                <button class="map-copy-btn" type="button" data-copy-address="${escapeHtml(address)}">Copy</button>
-              </div>
-              <div class="map-detail-v">${addressDisplayHtml(shop)}</div>
+            <div class="map-address-block">
+              <div class="map-address-full">${escapeHtml(address.replace(/\n/g,", "))}</div>
+              <button class="map-copy-btn" type="button" data-copy-address="${escapeHtml(address.replace(/\n/g,", "))}">Tap to copy</button>
             </div>
           ` : ""}
 
-          ${website ? `
-            <div class="map-detail-row">
-              <div class="map-detail-k">Website</div>
-              <div class="map-detail-v">${escapeHtml(website)}</div>
-            </div>
-          ` : ""}
-
-          <div class="map-detail-row">
+          <div class="map-hours-block">
             <div class="map-detail-k">Hours</div>
-            <div class="map-detail-v">
-              <button class="map-hours-toggle" type="button">
-                ${escapeHtml(todayHoursLabel(shop))}
-                <span class="map-hours-more">View all</span>
-              </button>
-              ${allHoursHtml(shop)}
-            </div>
+            <div class="map-hours-summary">${escapeHtml(s?.summary || (shop._verificationStatus ? statusLabels[shop._verificationStatus] : allHoursHtml(shop) ? "See the shop's posted hours." : "Hours unavailable"))}</div>
+            ${allHoursHtml(shop) ? `<button class="map-hours-toggle" type="button" aria-expanded="false">View all hours <span aria-hidden="true">⌄</span></button>${allHoursHtml(shop)}` : ""}
           </div>
 
           ${amenityItems.length ? `
@@ -846,9 +828,9 @@
           try {
             await navigator.clipboard.writeText(text);
             btn.textContent = "Copied";
-            setTimeout(() => (btn.textContent = "Copy"), 1200);
+            setTimeout(() => (btn.textContent = "Tap to copy"), 1200);
           } catch {
-            btn.textContent = "Copy";
+            btn.textContent = "Tap to copy";
           }
         });
       });
@@ -857,7 +839,11 @@
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           const all = btn.parentElement.querySelector(".map-hours-all");
-          if (all) all.hidden = !all.hidden;
+          if (all) {
+            all.hidden = !all.hidden;
+            btn.setAttribute("aria-expanded",String(!all.hidden));
+            btn.innerHTML = all.hidden ? 'View all hours <span aria-hidden="true">⌄</span>' : 'Hide all hours <span aria-hidden="true">⌃</span>';
+          }
         });
       });
 
