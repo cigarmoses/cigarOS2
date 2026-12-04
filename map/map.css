@@ -790,3 +790,10 @@ html[data-theme="dark"] { --surface:rgba(28,28,30,.95); --ink:#f5f5f7; --sub:#ae
 .map-shop-card.expanded .map-card-swipe-hint {display:none;}
 .map-card-handle,.map-card-main {touch-action:none;}
 .map-shop-card.expanded .map-card-main {touch-action:pan-y;}
+
+/* More room on both sides of the original-size shop icons. */
+.map-results {padding-left:22px;padding-right:18px;}
+.map-result {gap:19px;}
+.map-result div {max-width:none;min-width:0;}
+.map-result>span {flex:0 0 20px;}
+@media(max-width:350px){.map-results{padding-left:18px;padding-right:14px}.map-result{gap:15px}}
