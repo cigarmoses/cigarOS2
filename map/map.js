@@ -839,7 +839,7 @@
     };
     makeGroup("Amenities",AMENITY_FILTERS,draftAmenities,k=>k==="nflSundayTicket"&&!directory.some(s=>isTruthy(s.features?.nflSundayTicket)));
     makeGroup("Carries",BRAND_FILTERS.map(k=>[k,k]),draftBrands,k=>k!=="Davidoff",true);
-    body.append(groups);const note=document.createElement("p");note.className="map-filter-note";note.textContent="Unavailable filters will activate as verified shop data is added.";body.append(note);
+    body.append(groups);
     const actions=document.createElement("div");actions.className="map-filter-sheet-actions";
     actions.append(sheetButton("Clear",()=>{draftAmenities.clear();draftBrands.clear();groups.querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);}),sheetButton("Done",()=>{chosenAmenities=draftAmenities;chosenBrands=draftBrands;closeSheet();refreshMapFilter();listOpen=true;renderResults();updateFilterCount();}));
     body.append(actions);
