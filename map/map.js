@@ -728,7 +728,7 @@
   function showSheet(title) {
     const d=$("#mapSheet");d.classList.remove("map-address-sheet");$("#mapSheetTitle").textContent=title;
     const body=$("#mapSheetBody");body.replaceChildren();
-    if(!d.open)d.showModal();return body;
+    if(!d.open){d.showModal();$("#mapSheetTitle").focus({preventScroll:true});}return body;
   }
   function closeSheet(){ $("#mapSheet")?.close(); }
   function showAddress(address) {

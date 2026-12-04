@@ -771,3 +771,15 @@ html[data-theme="dark"] { --surface:rgba(28,28,30,.95); --ink:#f5f5f7; --sub:#ae
 .map-result small {font-size:14px;line-height:1.25;margin-top:4px;}
 .map-result>span {margin-left:auto;min-width:20px;text-align:right;}
 @media(max-width:350px){.map-result img{width:60px;height:60px;flex-basis:60px}.map-result{min-height:74px}.map-result div{max-width:calc(100% - 99px)}.map-result strong{font-size:16px}.map-address-sheet .map-sheet-action{font-size:15px}}
+
+/* Refine the address alert to match the iPhone system call alert. */
+.map-sheet.map-address-sheet[open] {border-radius:29px;padding:15px;gap:8px;transform:translateY(23px);background:rgba(248,248,252,.74);-webkit-backdrop-filter:blur(30px) saturate(165%);backdrop-filter:blur(30px) saturate(165%);border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 36px rgba(0,0,0,.13);}
+[data-theme="dark"] .map-sheet.map-address-sheet[open]{background:rgba(44,44,46,.72);border-color:rgba(255,255,255,.20);}
+.map-address-sheet h2 {font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;font-size:19px;line-height:1.23;font-weight:400;letter-spacing:0;padding:12px 2px 14px;outline:none;}
+.map-address-sheet .map-sheet-action {font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;font-weight:600;font-size:18px;letter-spacing:-.02em;min-height:47px;}
+.map-page .map-address-sheet #mapSheetClose:focus:not(:focus-visible),.map-page .map-address-sheet h2:focus {outline:none;box-shadow:none;}
+.map-address-sheet #mapSheetClose {background:rgba(120,120,128,.22);}
+.map-address-sheet #mapSheetBody .map-sheet-action {background:#008cf5;}
+@media(max-width:350px){.map-address-sheet .map-sheet-action{font-size:16px}.map-address-sheet h2{font-size:18px}}
+/* Keep all four shop actions visually equal. */
+#cardOpenBtn.map-action {background:var(--group);color:var(--blue);}

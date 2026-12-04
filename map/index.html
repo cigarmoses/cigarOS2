@@ -7,7 +7,7 @@
 
   <link rel="stylesheet" href="/css/type.css" />
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/map/map.css?v=41" />
+  <link rel="stylesheet" href="/map/map.css?v=42" />
 </head>
 
 <body class="map-page">
@@ -66,15 +66,15 @@
       <a id="cardCall" class="map-action" hidden><span>Call</span></a>
       <button id="cardDirections" class="map-action" type="button" hidden>Address</button>
       <a id="cardWeb" class="map-action" hidden target="_blank" rel="noopener"><span>Website</span></a>
-      <a id="cardOpenBtn" class="map-action map-action-primary"><span>Shop</span></a>
+      <a id="cardOpenBtn" class="map-action"><span>Shop</span></a>
     </div>
     <div id="cardDetails" class="map-card-details"></div>
   </section>
 
-  <dialog id="mapSheet" class="map-sheet" aria-labelledby="mapSheetTitle"><h2 id="mapSheetTitle"></h2><div id="mapSheetBody"></div><button id="mapSheetClose" class="map-sheet-action" type="button">Cancel</button></dialog>
+  <dialog id="mapSheet" class="map-sheet" aria-labelledby="mapSheetTitle"><h2 id="mapSheetTitle" tabindex="-1"></h2><div id="mapSheetBody"></div><button id="mapSheetClose" class="map-sheet-action" type="button">Cancel</button></dialog>
 
   <script src="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.js"></script>
-  <script src="/map/map.js?v=41"></script>
+  <script src="/map/map.js?v=42"></script>
 </body>
 </html>
 
