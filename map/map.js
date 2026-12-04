@@ -406,10 +406,26 @@
 
   async function loadShops() {
     const data = await fetchShopsJson();
-
+    let verified = {};
+    try {
+      const response = await fetch("/map/taa-verified.json?v=1", {cache:"no-store"});
+      if (response.ok) verified = await response.json();
+    } catch {}
     directory = data
       .filter(shop => isPittsburgh(shop) || isTAA(shop))
       .map((shop) => {
+        const v = verified[shop.slug];
+        // Only enrich unchanged master entries without coordinates; a new master
+        // update takes precedence. Unconfirmed/closed records remain in the list.
+        const original = v && clean(shop.address1) === v.originalAddress && clean(shop.city) === v.originalCity;
+        if (original && (getLat(shop) == null || getLng(shop) == null)) {
+          if(v.status === "active") {
+            const {lat,lng,address1,city,zip} = v;
+            shop = {...shop,lat,lng,...(address1?{address1}:{}),...(city?{city}:{}),...(zip?{zip}:{})};
+          } else {
+            shop = {...shop,_verificationStatus:v.status};
+          }
+        }
         const lat = getLat(shop);
         const lng = getLng(shop);
         return { ...shop, _lat: lat, _lng: lng };
@@ -725,7 +741,8 @@
     if (city) city.textContent = shopCityState(shop) || "Cigar shop";
     if (logo) setLogoWithFallback(logo, shop);
 
-    const s = computeStatus(shop);
+    const statusLabels = {closed:"Reported closed",temporary:"Temporarily closed",uncertain:"Location needs review"};
+    const s = shop._verificationStatus ? {open:false,label:statusLabels[shop._verificationStatus]} : computeStatus(shop);
 
     if (status) {
       status.textContent = s?.label || "";
@@ -738,7 +755,7 @@
     const call = $("#cardCall"), dir = $("#cardDirections"), web = $("#cardWeb");
     const phone = shopPhone(shop), address = fullShopAddress(shop), website = shopWebsite(shop);
     if (call) { call.hidden = !phone; if (phone) call.href = "tel:" + phone.replace(/[^+0-9]/g, ""); }
-    if (dir) { dir.hidden = !shopAddress(shop); if (shopAddress(shop)) dir.href = "https://maps.apple.com/?daddr=" + encodeURIComponent(address.replace(/\n/g,", ") + (clean(shop.country) ? ", " + clean(shop.country) : "")); }
+    if (dir) { dir.hidden = !shopAddress(shop) || !!shop._verificationStatus; if (shopAddress(shop) && !shop._verificationStatus) dir.href = "https://maps.apple.com/?daddr=" + encodeURIComponent(address.replace(/\n/g,", ") + (clean(shop.country) ? ", " + clean(shop.country) : "")); }
     if (web) { web.hidden = !website; if (website) { try { const u = new URL(/^https?:\/\//i.test(website) ? website : "https://" + website); if (!["http:","https:"].includes(u.protocol)) throw Error(); web.href = u.href; } catch { web.hidden = true; } } }
     const expand = $("#cardExpandBtn");
     const setExpanded = on => { card.classList.toggle("expanded",on); if(expand){expand.setAttribute("aria-expanded",String(on));expand.setAttribute("aria-label",on?"Collapse shop details":"Expand shop details");} };
@@ -960,7 +977,8 @@
       const title = document.createElement("strong");
       title.textContent = shopName(shop);
       const sub = document.createElement("small");
-      sub.textContent = (shopCityState(shop) || "Shop") + (hasCoords(shop) ? "" : " · No map pin yet");
+      const notes = {closed:"Reported closed",temporary:"Temporarily closed",uncertain:"Location needs review"};
+      sub.textContent = (shopCityState(shop) || "Shop") + (hasCoords(shop) ? "" : " · " + (notes[shop._verificationStatus] || "No map pin yet"));
       info.append(title,sub);
       const arrow = document.createElement("span");
       arrow.textContent = "›";

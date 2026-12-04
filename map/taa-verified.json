@@ -1,0 +1,488 @@
+{
+  "cigarbox": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "218 Laurel Mall",
+    "originalCity": "Hazleton",
+    "source": "https://www.google.com/maps?cid=6793309531340730275",
+    "lat": 40.9848887,
+    "lng": -76.0166753
+  },
+  "cigarboxcoaltownship": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "9321 Route 61",
+    "originalCity": "Coal Township",
+    "source": "https://www.google.com/maps?cid=7324049004349663575",
+    "lat": 40.7898029,
+    "lng": -76.5069478
+  },
+  "cigarboxorwigsburg": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "705 W Market Street",
+    "originalCity": "Orwigsburg",
+    "source": "https://www.google.com/maps?cid=15949041101062383075",
+    "lat": 40.654884,
+    "lng": -76.1092985
+  },
+  "cigarboxtamaqua": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "200 Claremont Avenue",
+    "originalCity": "Tamaqua",
+    "source": "https://www.google.com/maps?cid=5482538025375467606",
+    "lat": 40.8240437,
+    "lng": -75.9805441
+  },
+  "cigarboxstclair": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "440 Terry Rich Blvd Suite 8",
+    "originalCity": "St Clair",
+    "source": "https://www.google.com/maps?cid=8028827253681207221",
+    "lat": 40.7285234,
+    "lng": -76.1932304,
+    "address1": "400 Terry Rich Blvd #8",
+    "zip": "17970",
+    "note": "Official chain confirms corrected address"
+  },
+  "cigarboxberwick": {
+    "checked": "2026-12-04",
+    "status": "closed",
+    "originalAddress": "131 Front Street",
+    "originalCity": "Berwick",
+    "source": "https://www.google.com/maps?cid=5735481871864356569",
+    "note": "Google Maps permanently closed; chain locator omits branch, replacement Smoke Corner listed at same address"
+  },
+  "vitolafinecigars": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "4673 Hwy 280 E Suite 5",
+    "originalCity": "Birmingham",
+    "source": "https://www.google.com/maps?cid=626038850862929409",
+    "lat": 33.4244444,
+    "lng": -86.7011111,
+    "note": "Official Vitola page confirms branch now called Cigars & More 280 / Inverness"
+  },
+  "cigarsandmorepattoncreek": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "160 Main Street Suite 100",
+    "originalCity": "Hoover",
+    "source": "https://www.google.com/maps?cid=8370123230592014942",
+    "lat": 33.3741292,
+    "lng": -86.81448
+  },
+  "ambassadorfinecigarspeoria": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "7545 W Bell Road Suite 101",
+    "originalCity": "Peoria",
+    "source": "https://www.google.com/maps?cid=10616619505919210902",
+    "lat": 33.6358469,
+    "lng": -112.2211429
+  },
+  "churchillsfinecigars": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "5041 N. 44th St.",
+    "originalCity": "Phoenix",
+    "source": "https://www.google.com/maps?cid=3923163701690221777",
+    "lat": 33.5109258,
+    "lng": -111.9862413
+  },
+  "churchillsfinecigarsii": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "4940 E Ray Road",
+    "originalCity": "Phoenix",
+    "source": "https://www.google.com/maps?cid=2183629640065563776",
+    "lat": 33.3215318,
+    "lng": -111.9768649
+  },
+  "churchillsfinecigarsiii": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "19420 N 59th Avenue",
+    "originalCity": "Phoenix",
+    "source": "https://www.google.com/maps?cid=1612116960165219959",
+    "lat": 33.6666829,
+    "lng": -112.1880966,
+    "address1": "6030 W Behrend Dr Ste 129",
+    "city": "Glendale",
+    "note": "Relocation confirmed on official Churchill's website"
+  },
+  "churchillsfinecigarsv": {
+    "checked": "2026-12-04",
+    "status": "closed",
+    "originalAddress": "640 S Mill Avenue",
+    "originalCity": "Phoenix",
+    "source": "https://www.google.com/maps?cid=12574950042891047393",
+    "note": "Permanently closed per Maps; official current four locations omit Tempe"
+  },
+  "anthonyscigaremporium": {
+    "checked": "2026-12-04",
+    "status": "temporary",
+    "originalAddress": "7866 N. Oracle Road",
+    "originalCity": "Tucson",
+    "source": "https://www.google.com/maps?cid=16514616967738395816",
+    "note": "Maps temporarily closed"
+  },
+  "anthonyscigaremporiumii": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "5350 E Broadway Blvd Suite 124",
+    "originalCity": "Tucson",
+    "source": "https://www.google.com/maps?cid=2368585312353651857",
+    "lat": 32.2209414,
+    "lng": -110.8782191
+  },
+  "anthonyscigaremporiumiii": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "4419 N Campbell Road",
+    "originalCity": "Tucson",
+    "source": "https://www.google.com/maps?cid=6987414961327572252",
+    "lat": 32.2875106,
+    "lng": -110.9441689
+  },
+  "anthonyscigaremporiumiv": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "5563 N 7th Street #130",
+    "originalCity": "Tucson",
+    "source": "https://www.google.com/maps?cid=6005873313198925838",
+    "lat": 33.51853,
+    "lng": -112.064628,
+    "city": "Phoenix",
+    "note": "City corrected to Phoenix"
+  },
+  "anthonyscigaremporiumv": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "4811 E Grant Road",
+    "originalCity": "Tucson",
+    "source": "https://www.google.com/maps?cid=13855852552708827811",
+    "lat": 32.2515692,
+    "lng": -110.8898766
+  },
+  "westendcigars": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "10720 N Rodney Parham Road A7",
+    "originalCity": "Little Rock",
+    "source": "https://www.google.com/maps?cid=2634859581755375565",
+    "lat": 34.7710614,
+    "lng": -92.3933502
+  },
+  "cigarspots": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "23532 El Toro Road Suite 13",
+    "originalCity": "Lake Forest",
+    "source": "https://www.google.com/maps?cid=11622337310322933504",
+    "lat": 33.6204228,
+    "lng": -117.6985408
+  },
+  "havanamanor": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "1136 Main Street",
+    "originalCity": "Longont",
+    "source": "https://www.google.com/maps?cid=12528490672656434409",
+    "lat": 40.1792917,
+    "lng": -105.1020009,
+    "city": "Longmont",
+    "note": "City typo corrected"
+  },
+  "mickeyblakes": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "151 Queen Street",
+    "originalCity": "Southington",
+    "source": "https://www.google.com/maps?cid=1007307800939818661",
+    "lat": 41.6210096,
+    "lng": -72.8724262
+  },
+  "cigarcigarsbradentoncortezrd": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "2119 Cortez Road West",
+    "originalCity": "Bradenton",
+    "source": "https://www.google.com/maps?cid=4467218153745740293",
+    "lat": 27.4618093,
+    "lng": -82.5832538
+  },
+  "worldfamouscigarbar": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "1502 Hendry Street",
+    "originalCity": "Fort Myers",
+    "source": "https://www.google.com/maps?cid=15492737287251193584",
+    "lat": 26.6440691,
+    "lng": -81.8697151
+  },
+  "coronacigarlakemary": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "1130 Town Park Avenue",
+    "originalCity": "Lake Mary",
+    "source": "https://www.google.com/maps?cid=11110825260087132131",
+    "lat": 28.7884072,
+    "lng": -81.3560577
+  },
+  "coronacigarorlando": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "127 S Orange Avenue",
+    "originalCity": "Orlando",
+    "source": "https://www.google.com/maps?cid=8716000978162160879",
+    "lat": 28.5411462,
+    "lng": -81.3789015
+  },
+  "cigarcavelounge": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "37748 US Hwy 19 N",
+    "originalCity": "Palm Harbor",
+    "source": "https://www.google.com/maps?cid=17117752456024199803",
+    "lat": 28.1149955,
+    "lng": -82.7406714
+  },
+  "cigarcigarssarasotaclarkrd": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "2881 Clark Road",
+    "originalCity": "Sarasota",
+    "source": "https://www.google.com/maps?cid=17666790154279780828",
+    "lat": 27.2706192,
+    "lng": -82.5123094,
+    "address1": "2881 Clark Rd Unit 11"
+  },
+  "cigarcigarssarasotauniversityatparkway": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "6396 North Lockwood Ridge Road",
+    "originalCity": "Sarasota",
+    "source": "https://www.google.com/maps?cid=13083014590182837392",
+    "lat": 27.3874535,
+    "lng": -82.5020198
+  },
+  "coronacigarsarasota": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "22 N Lemon Avenue",
+    "originalCity": "Sarasota",
+    "source": "https://www.google.com/maps?cid=17358926380689109195",
+    "lat": 27.3370544,
+    "lng": -82.540486
+  },
+  "coronacigartampa": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "4142 W Boy Scout Blvd",
+    "originalCity": "Tampa",
+    "source": "https://www.google.com/maps?cid=11963176756686317978",
+    "lat": 27.9648611,
+    "lng": -82.5124748
+  },
+  "neumannscigarsandmore": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "314 S. Milwaukee Ave.",
+    "originalCity": "Libertyville",
+    "source": "https://www.google.com/maps?cid=12301008458334166321",
+    "lat": 42.2805031,
+    "lng": -87.9524
+  },
+  "kocoleneklafters": {
+    "checked": "2026-12-04",
+    "status": "uncertain",
+    "originalAddress": "2060 1st Avenue",
+    "originalCity": "Seymour",
+    "source": "https://www.google.com/maps?cid=4875714080819809364",
+    "note": "Maps lists corporate Kocolene Development, not confirmed retail cigar shop"
+  },
+  "diebelssportsmensgalleryleawood": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "4260 W. 119th Street",
+    "originalCity": "Leawood",
+    "source": "https://www.google.com/maps?cid=1237612857919578154",
+    "lat": 38.9133888,
+    "lng": -94.6364921,
+    "zip": "66211"
+  },
+  "cigarchateauandgifts": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "3049 N. Rock Road",
+    "originalCity": "Wichita",
+    "source": "https://www.google.com/maps?cid=4821769220062855706",
+    "lat": 37.7386754,
+    "lng": -97.2469969
+  },
+  "waldorfcigarbarandlounge": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "2754 Crain Hwy",
+    "originalCity": "Waldorf",
+    "source": "https://www.google.com/maps?cid=17303979246150826401",
+    "lat": 38.635618,
+    "lng": -76.9004238
+  },
+  "jonspipeshop": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "7927 Forsyth Blvd.",
+    "originalCity": "Clayton",
+    "source": "https://www.google.com/maps?cid=17211910677621395594",
+    "lat": 38.6505322,
+    "lng": -90.3391347,
+    "note": "Maps uses St. Louis postal city, original Clayton retained"
+  },
+  "justforhim": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "1334 East Battlefield",
+    "originalCity": "Springfield",
+    "source": "https://www.google.com/maps?cid=7539555756914419427",
+    "lat": 37.1586075,
+    "lng": -93.2731781
+  },
+  "matadorcigars": {
+    "checked": "2026-12-04",
+    "status": "uncertain",
+    "originalAddress": "26 Kennedy Aveune",
+    "originalCity": "Rockville Centre",
+    "note": "TAA listing but no confirmed Maps retail storefront; official list omits Rockville Centre"
+  },
+  "ansteadstobaccocompany": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "320 North McPhereson Chruch Road",
+    "originalCity": "Fayetteville",
+    "source": "https://www.google.com/maps?cid=1673397915556522193",
+    "lat": 35.072843,
+    "lng": -78.952176
+  },
+  "houseofcigarcolumbusii": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "2448 South High Street",
+    "originalCity": "Columbus",
+    "source": "https://www.google.com/maps?cid=16458454412053162699",
+    "lat": 39.9117893,
+    "lng": -82.9950886
+  },
+  "burnstobacconistcherryst": {
+    "checked": "2026-12-04",
+    "status": "uncertain",
+    "originalAddress": "723 Cherry Street",
+    "originalCity": "Chattanooga",
+    "source": "https://www.google.com/maps?cid=12483969527844860746",
+    "note": "Maps marks 723 permanently closed; billiard club site identifies neighboring 725 Cherry as Burns, conflicting; not pinned"
+  },
+  "burnstobacconistjordandr": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "110 Jordan Drive",
+    "originalCity": "Chattanooga",
+    "source": "https://www.google.com/maps?cid=7724578582849424908",
+    "lat": 35.0466575,
+    "lng": -85.1630176
+  },
+  "lonestartobacco": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "122 Vintage Park Blvd. Suite E",
+    "originalCity": "Houston",
+    "source": "https://www.google.com/maps?cid=10500232433373177365",
+    "lat": 29.9948747,
+    "lng": -95.5709326
+  },
+  "elitecigars": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "5621 Alma Drive",
+    "originalCity": "Plano",
+    "source": "https://www.google.com/maps?cid=5145387657134142859",
+    "lat": 33.055258,
+    "lng": -96.710645,
+    "address1": "5021 Alma Dr",
+    "note": "Official site confirms address correction"
+  },
+  "clubhumidorhuebner": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "12003 Huebner Road",
+    "originalCity": "San Antonio",
+    "source": "https://www.google.com/maps?cid=11903209962873679009",
+    "lat": 29.5533467,
+    "lng": -98.5703412
+  },
+  "clubhumidorthousandoaks": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "2355 Thousand Oaks Ste 10",
+    "originalCity": "San Antonio",
+    "source": "https://www.google.com/maps?cid=18098138158439593537",
+    "lat": 29.587612,
+    "lng": -98.451702,
+    "address1": "2235 Thousand Oaks Dr #104",
+    "note": "Official Club Humidor confirms address correction"
+  },
+  "havanaconnectionsmidlothian": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "11645 Midlothian Turnpike",
+    "originalCity": "Richmond",
+    "source": "https://www.google.com/maps?cid=4867356378486934992",
+    "lat": 37.5037274,
+    "lng": -77.6132208,
+    "city": "Midlothian",
+    "note": "Official locator corroborates"
+  },
+  "havanaconnectionsswiftcreek": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "6181 Harbourside Center Loop",
+    "originalCity": "Richmond",
+    "source": "https://www.google.com/maps?cid=14775909943252564287",
+    "lat": 37.410059,
+    "lng": -77.649414,
+    "city": "Midlothian",
+    "note": "Official locator corroborates"
+  },
+  "havanaconnectionswestbury": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "8801E Three Chopt Road",
+    "originalCity": "Richmond",
+    "source": "https://www.google.com/maps?cid=8304848549348213558",
+    "lat": 37.6024288,
+    "lng": -77.5593823
+  },
+  "havanaconnectionswilliamsburg": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "4920 Courthouse Street",
+    "originalCity": "Richmond",
+    "source": "https://www.google.com/maps?cid=17519967403261742946",
+    "lat": 37.2788574,
+    "lng": -76.7403132,
+    "city": "Williamsburg",
+    "note": "Official locator corroborates"
+  },
+  "iwanries": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "19 S. Wabash Ave.",
+    "originalCity": "Chicago",
+    "source": "https://www.google.com/maps?cid=12212650816743041173",
+    "lat": 41.8815727,
+    "lng": -87.6258502,
+    "address1": "19 S Wabash Ave 2nd floor"
+  }
+}
