@@ -732,7 +732,7 @@
   }
   function closeSheet(){ $("#mapSheet")?.close(); }
   function showAddress(address) {
-    const body=showSheet(address.replace(/\n/g,", "));
+    const body=showSheet(address);
     $("#mapSheet").classList.add("map-address-sheet");
     const button=sheetButton("Copy Address",async()=>{
       try { await navigator.clipboard.writeText(address.replace(/\n/g,", ")); button.textContent="Copied ✓"; }
