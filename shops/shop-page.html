@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -7,7 +7,7 @@
   <title>Shop • CigarOS</title>
 
   <link rel="stylesheet" href="/css/type.css" />
-  <link rel="stylesheet" href="/shops/shop-page.css?v=43" />
+  <link rel="stylesheet" href="/shops/shop-page.css?v=44" />
 
 </head>
 
@@ -16,6 +16,21 @@
 
     <section class="sp-top">
       <div class="sp-pill sp-pill-left">SHOP</div>
+      <button
+    class="theme-toggle"
+    id="themeToggle"
+    aria-label="Toggle theme"
+    aria-pressed="false">
+    <span class="theme-toggle-track" aria-hidden="true"></span>
+    <span class="theme-toggle-knob" aria-hidden="true">
+      <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="5" fill="currentColor"></circle>
+      </svg>
+      <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14.5 3.5a8 8 0 1 0 6 13.3A9 9 0 0 1 14.5 3.5Z" fill="currentColor"></path>
+      </svg>
+    </span>
+  </button>
 
       <img id="spTaa" class="sp-taa" hidden src="/img/icons/taa.svg" alt="TAA" />
 
@@ -108,6 +123,24 @@
 
   <div class="sp-toast" id="spToast" hidden></div>
 
+<script>
+(() => {
+  const root = document.documentElement;
+  const toggle = document.getElementById("themeToggle");
+  let current = "light";
+  try { current = localStorage.getItem("theme") || "light"; } catch {}
+  function applyTheme(theme) {
+    current = theme === "dark" ? "dark" : "light";
+    root.dataset.theme = current;
+    root.style.colorScheme = current;
+    toggle.setAttribute("aria-pressed", String(current === "dark"));
+    toggle.setAttribute("aria-label", current === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    try { localStorage.setItem("theme", current); } catch {}
+  }
+  applyTheme(current);
+  toggle.addEventListener("click", () => applyTheme(current === "dark" ? "light" : "dark"));
+})();
+</script>
   <script src="/shops/shop-page.js?v=43"></script>
 </body>
 </html>
