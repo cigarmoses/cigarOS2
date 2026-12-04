@@ -959,3 +959,7 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 [data-theme="dark"] .map-filter-scroll,[data-theme="dark"] .map-brand-search{background:transparent;}
 [data-theme="dark"] .map-filter-group+.map-filter-group,[data-theme="dark"] .map-brand-search{border-color:rgba(169,192,223,.18);}
 @media(max-width:390px){.map-filter-group{padding:0 5px}.map-brand-search{height:57px;flex-basis:57px;font-size:15px}}
+
+/* v59: breathing room between icons and labels */
+.map-filter-choice .map-filter-icon{margin-right:5px;}
+@media(max-width:390px){.map-filter-choice .map-filter-icon{margin-right:4px;}}
