@@ -999,3 +999,20 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 #shopCard .map-card-actions{gap:7px;margin-top:17px;}
 #shopCard .map-card-close{font-size:22px;right:6px;top:2px;}
 @media(max-width:390px){#shopCard .map-card-title{font-size:20px;}#shopCard .map-card-main{grid-template-columns:72px minmax(0,1fr);gap:10px;}#shopCard .map-card-logo-wrap,#shopCard .map-card-logo{width:72px;height:72px;}#shopCard .map-card-meta .map-card-subtitle{font-size:13px;}#shopCard .map-feature-chips{gap:10px;}#shopCard .map-feature-item,#shopCard .map-feature-icon{width:34px;height:34px;}}
+
+/* Native-inspired glass actions and consistent icon alignment. */
+#shopCard .map-card-meta-actions{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+#shopCard #cardFavBtn,#shopCard .map-card-bucket,#shopCard .map-card-list-add{position:static!important;display:grid!important;place-items:center;flex:0 0 25px;width:25px!important;height:28px!important;min-width:25px!important;min-height:28px!important;margin:0!important;padding:0!important;line-height:1;background:transparent!important;box-shadow:none!important;border:0!important;opacity:1;}
+#shopCard #cardFavBtn{color:#777b82!important;background-image:none!important;}
+#shopCard #cardFavBtn svg,#shopCard .map-card-bucket svg,#shopCard .map-card-list-add svg{display:block;width:20px;height:20px;flex:none;}
+#shopCard #cardFavBtn.active{color:#f7b718!important;}
+#shopCard #cardFavBtn.active svg path{fill:#f7b718;}
+[data-theme="dark"] #shopCard #cardFavBtn{color:#b7c5d8!important;}
+[data-theme="dark"] #shopCard #cardFavBtn.active{color:#f7b718!important;}
+#shopCard .map-card-actions{gap:7px;}
+#shopCard .map-action,#shopCard #cardOpenBtn.map-action{min-height:43px;border:0;outline:none;border-radius:21px;background:linear-gradient(180deg,#f7f8fc 0%,#e9eaf1 100%);box-shadow:inset 0 1px 1px #fff,0 2px 5px rgba(32,45,70,.09);color:var(--blue);font-weight:500!important;font-size:14px!important;letter-spacing:0;transition:transform .15s,filter .15s;-webkit-appearance:none;appearance:none;}
+#shopCard .map-action:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+#shopCard .map-action:active{transform:scale(.97);filter:brightness(.94);}
+[data-theme="dark"] #shopCard .map-action,[data-theme="dark"] #shopCard #cardOpenBtn.map-action{background:linear-gradient(180deg,#35547b,#203c64);box-shadow:inset 0 1px 1px rgba(255,255,255,.13),0 2px 5px rgba(0,10,30,.28);color:var(--blue);}
+#shopCard .map-detail-section-title{font-size:16px;font-weight:550;letter-spacing:0;color:var(--sub);margin-bottom:14px;line-height:1.25;}
+@media(max-width:390px){#shopCard .map-card-meta-actions{gap:3px;}#shopCard #cardFavBtn,#shopCard .map-card-bucket,#shopCard .map-card-list-add{width:22px!important;min-width:22px!important;flex-basis:22px;}#shopCard .map-card-meta{gap:4px;}#shopCard .map-action{font-size:13px!important;}}

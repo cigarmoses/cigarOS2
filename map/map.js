@@ -820,11 +820,11 @@
     };
   }
 
-  function selectMapLayer(layer,open=true){
+  function selectMapLayer(layer,open=true,preserveViewport=false){
     listOpen=open;
     const buttonLayer=["taa","pittsburgh","visited","lists"].includes(layer)?"lists":layer;
     document.querySelectorAll(".map-filter[data-layer]").forEach(b=>{const active=b.dataset.layer===buttonLayer;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
-    applyFilter(layer);
+    applyFilter(layer,preserveViewport);
   }
   function openFilters(){
     const body=showSheet("Filters");
@@ -918,7 +918,7 @@
 
 
     if (favBtn) {
-      favBtn.innerHTML = "";
+      favBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 2.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
       favBtn.setAttribute("aria-label", isFavorite(shop) ? "Remove favorite" : "Add favorite");
       favBtn.classList.toggle("active", isFavorite(shop));
 
@@ -1040,7 +1040,7 @@
     });
   }
 
-  function applyFilter(filter) {
+  function applyFilter(filter,preserveViewport=false) {
     currentFilter = filter;
 
     const card = $("#shopCard");
@@ -1049,7 +1049,8 @@
     activeMarkerEl = null;
 
     if (!map) { renderResults(); return; }
-    if (["favorites","bucket","visited","lists"].includes(filter)) {
+    if (preserveViewport) { /* Keep the current map region. */ }
+    else if (["favorites","bucket","visited","lists"].includes(filter)) {
       const favs = mappedSelection();
       if (favs.length) fitToShops(favs);
     } else if (filter === "pittsburgh") {
@@ -1171,10 +1172,13 @@
 
     document.querySelectorAll(".map-filter[data-layer]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if(btn.dataset.layer==="lists"){openListSheet();return;}
         const layer=btn.dataset.layer || "shops";
-        if(layer===currentFilter && listOpen){listOpen=false; const search=$("#mapSearch"); if(search)search.value=""; renderResults(); return;}
-        listOpen=true;
+        const active=btn.getAttribute("aria-pressed")==="true";
+        if(active){
+          const search=$("#mapSearch"); if(search){search.value="";search.blur();}
+          selectMapLayer("shops",false,true);return;
+        }
+        if(layer==="lists"){openListSheet();return;}
         selectMapLayer(layer,true);
       });
     });
