@@ -358,7 +358,7 @@
   }
 
   function featureIconPath(slug) {
-    return `/img/icons/${slug}.svg`;
+    return `/img/icons/${slug==="alcoholprohibited"?"alcohol":slug}.svg`;
   }
 
   function getAmenityItems(shop) {
@@ -368,9 +368,11 @@
       ["outdoorseating", "Outdoor Seating", f.outdoorSeating || f.outdoor],
       ["tv", "TVs", f.tvs],
       ["food", "Food", f.food],
-      ["alcohol", "Alcohol", f.alcohol],
+      ["alcohol", "Serves Alcohol", f.alcohol],
+      ["alcoholprohibited", "Alcohol prohibited", f.noAlcohol],
       ["byob", "BYOB", f.byob],
       ["livemusic", "Live Music", f.liveMusic || f.livemusic],
+      ["nflsundayticket", "NFL Sunday Ticket", f.nflSundayTicket],
       ["quiet", "Quiet Space", f.quietSpace || f.quiet],
       ["taa", "TAA", f.taa]
     ].filter(([, , ok]) => isTruthy(ok));
@@ -393,9 +395,15 @@
     meta.appendChild(status);
     const actions = document.createElement("span");
     actions.className = "map-card-meta-actions";
-    actions.append(favBtn,$("#cardListAdd"));
+    actions.append(favBtn,$("#cardBucketBtn"),$("#cardListAdd"));
     meta.querySelector(".map-card-meta-actions")?.remove();
     meta.append(actions);
+  }
+
+  function updateBucketButton(shop) {
+    const btn=$("#cardBucketBtn"); if(!btn)return;
+    const selected=personalList("Bucket list").includes(shopKey(shop));
+    btn.classList.toggle("active",selected);btn.setAttribute("aria-pressed",String(selected));btn.setAttribute("aria-label",selected?"Remove from bucket list":"Add to bucket list");
   }
 
   function showFeatureOverlay(label) {
@@ -797,7 +805,7 @@
       body.append(sheetButton("Pittsburgh",()=>chooseBuiltIn("pittsburgh")));
       body.append(sheetButton("Visited ("+personalList("Visited").length+")",()=>chooseBuiltIn("visited")));
     }else {
-      for(const name of BUILTIN_MAP_LISTS)body.append(sheetButton((personalList(name).includes(key)?"✓  ":"＋  ")+name,()=>{if(togglePersonal(name,key))openListSheet(shop);}));
+      for(const name of BUILTIN_MAP_LISTS)body.append(sheetButton((personalList(name).includes(key)?"✓  ":"＋  ")+name,()=>{if(togglePersonal(name,key)){updateBucketButton(shop);openListSheet(shop);}}));
     }
     lists.forEach(l=>body.append(sheetButton((shop?(l.shops.includes(key)?"✓  ":"＋  "):"")+l.name+(shop?"":"  ("+l.shops.length+")"),()=>shop?toggle(l.name):select(l.name))));
     const form=document.createElement("form");form.className="map-list-form";
@@ -899,13 +907,15 @@
     if (call) { call.hidden = !phone; if (phone) call.href = "tel:" + phone.replace(/[^+0-9]/g, ""); }
     if (dir) { dir.hidden = !shopAddress(shop); dir.onclick = () => showAddress(address); }
     $("#cardListAdd").onclick = () => openListSheet(shop);
+    updateBucketButton(shop);
+    $("#cardBucketBtn").onclick = e => {e.stopPropagation();if(togglePersonal("Bucket list",shopKey(shop)))updateBucketButton(shop);};
     if (web) { web.hidden = !website; if (website) { try { const u = new URL(/^https?:\/\//i.test(website) ? website : "https://" + website); if (!["http:","https:"].includes(u.protocol)) throw Error(); web.href = u.href; } catch { web.hidden = true; } } }
     const expand = $("#cardExpandBtn");
     const setExpanded = on => { card.classList.toggle("expanded",on); if(expand){expand.setAttribute("aria-expanded",String(on));expand.setAttribute("aria-label",on?"Collapse shop details":"Expand shop details");} };
     let suppressClickUntil = 0;
     setExpanded(false);
     if (expand) expand.onclick = () => { if(Date.now()>suppressClickUntil) setExpanded(!card.classList.contains("expanded")); };
-    $("#cardSwipeHint").onclick = () => { if(Date.now()>suppressClickUntil) setExpanded(true); };
+
 
     if (favBtn) {
       favBtn.innerHTML = "";
@@ -925,6 +935,16 @@
 
       details.innerHTML = `
         <div class="map-detail-grid">
+          <section class="map-card-icon-section">
+            <h3 class="map-detail-section-title">Amenities</h3>
+            <div class="map-feature-chips">
+              ${amenityItems.map(([slug,label])=>`<button class="map-feature-item ${slug==="alcoholprohibited"?"prohibited":""}" type="button" data-label="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"><img class="map-feature-icon" src="${featureIconPath(slug)}" alt=""></button>`).join("") || `<span class="map-card-info-empty">No amenities listed</span>`}
+            </div>
+          </section>
+          <section class="map-card-icon-section map-card-brands">
+            <h3 class="map-detail-section-title">Brands</h3>
+            <div class="map-feature-chips">${BRAND_FILTERS.filter(b=>b==="Davidoff"&&isTruthy(shop.features?.davidoff)).map(b=>`<button class="map-feature-item" type="button" data-label="${escapeHtml(b)}" aria-label="${escapeHtml(b)}"><img class="map-feature-icon" src="/img/icons/brands/${BRAND_ICONS[b]}.svg" alt=""></button>`).join("")||`<span class="map-card-info-empty">No brands listed</span>`}</div>
+          </section>
           ${klass ? `
             <div class="map-detail-row">
               <div class="map-detail-k">Shop Class</div>
@@ -939,18 +959,6 @@
             ${allHoursHtml(shop) ? `<button class="map-hours-toggle" type="button" aria-expanded="false">View all hours <span aria-hidden="true">⌄</span></button>${allHoursHtml(shop)}` : ""}
           </div>
 
-          ${amenityItems.length ? `
-            <div class="map-detail-section">
-              <div class="map-detail-section-title">Features</div>
-              <div class="map-feature-chips">
-                ${amenityItems.map(([slug, label]) => `
-                  <button class="map-feature-item" type="button" data-label="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">
-                    <img class="map-feature-icon" src="${featureIconPath(slug)}" alt="${escapeHtml(label)}">
-                  </button>
-                `).join("")}
-              </div>
-            </div>
-          ` : ""}
         </div>
       `;
 
@@ -982,7 +990,7 @@
     // Swipe the handle, header, or bottom hint; preserve action taps and content scrolling.
     let start=null;
     card.onpointerdown=e=>{
-      if(e.button!==0 || (!e.target.closest("#cardExpandBtn,#cardSwipeHint") && (e.target.closest("button,a,.map-card-details,.map-card-actions") || !e.target.closest(".map-card-main"))))return;
+      if(e.button!==0 || (!e.target.closest("#cardExpandBtn") && (e.target.closest("button,a,.map-card-details,.map-card-actions") || !e.target.closest(".map-card-main"))))return;
       start={id:e.pointerId,x:e.clientX,y:e.clientY};
     };
     card.onpointercancel=()=>{start=null;};
