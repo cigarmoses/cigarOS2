@@ -783,3 +783,10 @@ html[data-theme="dark"] { --surface:rgba(28,28,30,.95); --ink:#f5f5f7; --sub:#ae
 @media(max-width:350px){.map-address-sheet .map-sheet-action{font-size:16px}.map-address-sheet h2{font-size:18px}}
 /* Keep all four shop actions visually equal. */
 #cardOpenBtn.map-action {background:var(--group);color:var(--blue);}
+
+/* Leave room below the collapsed preview and clearly indicate the swipe gesture. */
+.map-shop-card:not(.expanded) {bottom:calc(env(safe-area-inset-bottom) + 65px);overflow:visible;}
+.map-card-swipe-hint {position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);min-height:35px;padding:4px 18px;border:0;border-radius:999px;background:var(--surface);color:var(--sub);font-family:inherit;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:0 1px 5px rgba(0,0,0,.07);cursor:pointer;touch-action:none;}
+.map-shop-card.expanded .map-card-swipe-hint {display:none;}
+.map-card-handle,.map-card-main {touch-action:none;}
+.map-shop-card.expanded .map-card-main {touch-action:pan-y;}

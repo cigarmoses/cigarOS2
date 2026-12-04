@@ -825,8 +825,10 @@
     if (web) { web.hidden = !website; if (website) { try { const u = new URL(/^https?:\/\//i.test(website) ? website : "https://" + website); if (!["http:","https:"].includes(u.protocol)) throw Error(); web.href = u.href; } catch { web.hidden = true; } } }
     const expand = $("#cardExpandBtn");
     const setExpanded = on => { card.classList.toggle("expanded",on); if(expand){expand.setAttribute("aria-expanded",String(on));expand.setAttribute("aria-label",on?"Collapse shop details":"Expand shop details");} };
+    let suppressClickUntil = 0;
     setExpanded(false);
-    if (expand) expand.onclick = () => setExpanded(!card.classList.contains("expanded"));
+    if (expand) expand.onclick = () => { if(Date.now()>suppressClickUntil) setExpanded(!card.classList.contains("expanded")); };
+    $("#cardSwipeHint").onclick = () => { if(Date.now()>suppressClickUntil) setExpanded(true); };
 
     if (favBtn) {
       favBtn.innerHTML = "";
@@ -896,13 +898,24 @@
     }
 
     card.onclick = (e) => {
-      if (e.target.closest("button,a,.map-card-details")) return;
+      if (Date.now()<suppressClickUntil || e.target.closest("button,a,.map-card-details")) return;
       setExpanded(!card.classList.contains("expanded"));
     };
 
-    // Explicit handle and header clicks avoid accidental expansion when tapping actions.
-    card.onpointerdown = null;
-    card.onpointerup = null;
+    // Swipe the handle, header, or bottom hint; preserve action taps and content scrolling.
+    let start=null;
+    card.onpointerdown=e=>{
+      if(e.button!==0 || (!e.target.closest("#cardExpandBtn,#cardSwipeHint") && (e.target.closest("button,a,.map-card-details,.map-card-actions") || !e.target.closest(".map-card-main"))))return;
+      start={id:e.pointerId,x:e.clientX,y:e.clientY};
+    };
+    card.onpointercancel=()=>{start=null;};
+    card.onpointerup=e=>{
+      if(!start||start.id!==e.pointerId)return;
+      const dy=e.clientY-start.y,dx=e.clientX-start.x;start=null;
+      if(Math.abs(dy)<23||Math.abs(dy)<Math.abs(dx))return;
+      suppressClickUntil=Date.now()+400;
+      setExpanded(dy<0);
+    };
     card.hidden = false;
   }
 
