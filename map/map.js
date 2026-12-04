@@ -21,7 +21,7 @@
   let listOpen = false;
   let clusterEventsWired = false;
   let currentTheme = "light";
-  const PITTSBURGH = new Set(["cigarsinternationalbridgeville","smokecigarshopandlounge","smokestack","cigarvaultoakdale","bloomcigarcompany","burnrockypatelpittsburgh","cigarro","jernigans","leafandbeanstripdistrict","oldalleghenysmokeshop","justthetip","trialanderrorcigarlounge","tobaccolore","kapnospremiumcigars","leaninghousefinecigars","dirtydogcigarshoppe","puffsnstuff","superiorsmokeshoppes","superiorsmokeshoppeshomestead","napaprimechophouseandcigarbar"]);
+  const PITTSBURGH = new Set(["cigarsinternationalbridgeville","smokecigarshopandlounge","smokestack","cigarvaultoakdale","bloomcigarcompany","burnrockypatelpittsburgh","cigarro","jernigans","leafandbeanstripdistrict","oldalleghenysmokeshop","justthetip","trialanderrorcigarlounge","tobaccolore","kapnospremiumcigars","leaninghousefinecigars","dirtydogcigarshoppe","puffsnstuff","superiorsmokeshoppes","superiorsmokeshoppeshomestead","napaprimechophouseandcigarbar","theblindfox"]);
   const isPittsburgh = shop => PITTSBURGH.has(shopKey(shop));
   const isTAA = shop => isTruthy(shop.features?.taa || shop.TAA || shop.amenities?.taa);
   const hasCoords = shop => Number.isFinite(shop._lat) && Number.isFinite(shop._lng) && Math.abs(shop._lat) <= 90 && Math.abs(shop._lng) <= 180 && !(shop._lat === 0 && shop._lng === 0);
@@ -420,7 +420,7 @@
     const data = await fetchShopsJson();
     let verified = {};
     try {
-      const response = await fetch("/map/taa-verified.json?v=2", {cache:"no-store"});
+      const response = await fetch("/map/taa-verified.json?v=3", {cache:"no-store"});
       if (response.ok) verified = await response.json();
     } catch {}
     directory = data
@@ -433,7 +433,7 @@
         if (original && (getLat(shop) == null || getLng(shop) == null)) {
           if(v.status === "active") {
             const {lat,lng,address1,city,zip} = v;
-            shop = {...shop,lat,lng,...(address1?{address1}:{}),...(city?{city}:{}),...(zip?{zip}:{}),...(v.phone&&!shopPhone(shop)?{phone:v.phone}:{}),...(v.website&&!shopWebsite(shop)?{website:v.website}:{}),...(v.hours?{hours:v.hours}:{})};
+            shop = {...shop,lat,lng,...(address1?{address1}:{}),...(city?{city}:{}),...(zip?{zip}:{}),...(v.phone?{phone:v.phone}:{}),...(v.website&&!shopWebsite(shop)?{website:v.website}:{}),...(v.hours?{hours:v.hours}:{})};
           } else {
             shop = {...shop,_verificationStatus:v.status};
           }

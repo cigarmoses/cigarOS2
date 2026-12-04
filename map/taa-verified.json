@@ -506,5 +506,16 @@
       "sun": "CLOSED"
     },
     "officialSource": "https://www.napaprimechophouse.com/contact"
+  },
+  "theblindfox": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "3011 W Liberty Ave",
+    "originalCity": "Dormont",
+    "source": "https://www.google.com/maps?cid=5786235845947891164",
+    "lat": 40.3928537,
+    "lng": -80.0369303,
+    "phone": "412-953-5100",
+    "note": "Exact Google Maps listing and manufacturer retailer locator; actual Dormont shop."
   }
 }
