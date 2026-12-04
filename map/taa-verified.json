@@ -484,5 +484,27 @@
     "lat": 41.8815727,
     "lng": -87.6258502,
     "address1": "19 S Wabash Ave 2nd floor"
+  },
+  "napaprimechophouseandcigarbar": {
+    "checked": "2026-12-04",
+    "status": "active",
+    "originalAddress": "101 Fowler Rd",
+    "originalCity": "Wexford",
+    "source": "https://www.google.com/maps?cid=7467633179460165152",
+    "lat": 40.6500477,
+    "lng": -80.0768617,
+    "note": "Exact Google Maps listing, official lounge location confirms address and public hours.",
+    "phone": "724-799-8444",
+    "website": "https://www.napaprimechophouse.com/",
+    "hours": {
+      "mon": "5 PM - 9:30 PM",
+      "tue": "5 PM - 9:30 PM",
+      "wed": "5 PM - 9:30 PM",
+      "thu": "5 PM - 9:30 PM",
+      "fri": "5 PM - 9:30 PM",
+      "sat": "5 PM - 10 PM",
+      "sun": "CLOSED"
+    },
+    "officialSource": "https://www.napaprimechophouse.com/contact"
   }
 }
