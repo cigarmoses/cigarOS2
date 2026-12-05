@@ -17,7 +17,7 @@
   const AMENITY_FILTERS = [["alcohol","Serves Alcohol"],["byob","BYOB"],["noAlcohol","Alcohol prohibited"],["tvs","TVs"],["food","Serves food"],["outdoorSeating","Outdoor seating"],["indoorSeating","Indoor seating"],["liveMusic","Live music"],["nflSundayTicket","NFL Sunday Ticket"]];
   const AMENITY_ICONS={alcohol:"alcohol",byob:"byob",noAlcohol:"alcohol",tvs:"tv",food:"food",outdoorSeating:"outdoorseating",indoorSeating:"indoorseating",liveMusic:"livemusic",nflSundayTicket:"nflsundayticket"};
   const BRAND_ICONS={"ACID":"acid","Aladino":"aladino","Alec Bradley":"alecbradley","Cohiba":"cohiba","Davidoff":"davidoff","Padrón":"padron","Plasencia":"plasencia","Rocky Patel":"rockypatel"};
-  const BRAND_FILTERS = ["ACID","Aladino","Alec Bradley","Cohiba","Davidoff","Padrón","Plasencia","Rocky Patel"];
+  const BRAND_FILTERS = ["Davidoff"];
   let chosenAmenities = new Set(), chosenBrands = new Set();
   function personalList(name) {try {const v=JSON.parse(localStorage.getItem(PERSONAL_MAP_KEY)||"{}");return Array.isArray(v[name])?v[name]:[];}catch{return [];}}
   function togglePersonal(name,key){try {const v=JSON.parse(localStorage.getItem(PERSONAL_MAP_KEY)||"{}");const a=personalList(name);v[name]=a.includes(key)?a.filter(x=>x!==key):[...a,key];localStorage.setItem(PERSONAL_MAP_KEY,JSON.stringify(v));refreshMapFilter();renderResults();return true;}catch{return false;}}
