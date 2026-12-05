@@ -1,0 +1,23 @@
+{
+  "slug": "cigarfathers",
+  "name": "Cigar Fathers",
+  "logoKey": "cigarfathers",
+  "address": "139 Sandy Creek Rd, Verona, PA 15147",
+  "address1": "139 Sandy Creek Rd",
+  "city": "Verona",
+  "state": "Pennsylvania",
+  "zip": "15147",
+  "country": "USA",
+  "phone": "412-287-6287",
+  "lat": 40.4818177,
+  "lng": -79.8503469,
+  "hours": {
+    "mon": "Closed",
+    "tue": "3 PM - 9 PM",
+    "wed": "3 PM - 9 PM",
+    "thu": "3 PM - 9 PM",
+    "fri": "3 PM - 10 PM",
+    "sat": "3 PM - 10 PM",
+    "sun": "Closed"
+  }
+}

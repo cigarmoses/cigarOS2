@@ -35,7 +35,7 @@
   let listOpen = false;
   let clusterEventsWired = false;
   let currentTheme = "light";
-  const PITTSBURGH = new Set(["cigarsinternationalbridgeville","smokecigarshopandlounge","smokestack","cigarvaultoakdale","bloomcigarcompany","burnrockypatelpittsburgh","cigarro","jernigans","leafandbeanstripdistrict","oldalleghenysmokeshop","justthetip","trialanderrorcigarlounge","tobaccolore","kapnospremiumcigars","leaninghousefinecigars","dirtydogcigarshoppe","puffsnstuff","superiorsmokeshoppes","superiorsmokeshoppeshomestead","napaprimechophouseandcigarbar","theblindfox","litcigarloungepittsburgh","1930cigarbar","smokinbrews","cigarbaratthelotedgewater","sassyashcigar","noblemencigar","nelsonloguastoirwin","nelsonloguastogreensburg","thedrawingroom","clubleafandbeanwashington","clubleafandbeancranberry","leafandbeanmcmurray","elfumador","veronanews"]);
+  const PITTSBURGH = new Set(["cigarsinternationalbridgeville","smokecigarshopandlounge","smokestack","cigarvaultoakdale","bloomcigarcompany","burnrockypatelpittsburgh","cigarro","jernigans","leafandbeanstripdistrict","oldalleghenysmokeshop","justthetip","trialanderrorcigarlounge","tobaccolore","kapnospremiumcigars","leaninghousefinecigars","dirtydogcigarshoppe","puffsnstuff","superiorsmokeshoppes","superiorsmokeshoppeshomestead","napaprimechophouseandcigarbar","theblindfox","litcigarloungepittsburgh","1930cigarbar","smokinbrews","cigarbaratthelotedgewater","sassyashcigar","noblemencigar","nelsonloguastoirwin","nelsonloguastogreensburg","thedrawingroom","clubleafandbeanwashington","clubleafandbeancranberry","leafandbeanmcmurray","elfumador","veronanews","cigarfathers"]);
   const isPittsburgh = shop => PITTSBURGH.has(shopKey(shop));
   const isTAA = shop => isTruthy(shop.features?.taa || shop.TAA || shop.amenities?.taa);
   const hasCoords = shop => Number.isFinite(shop._lat) && Number.isFinite(shop._lng) && Math.abs(shop._lat) <= 90 && Math.abs(shop._lng) <= 180 && !(shop._lat === 0 && shop._lng === 0);
@@ -444,6 +444,8 @@
     // Narrow map-only supplemental entry; master records take precedence.
     const verona = {"name":"Verona News","slug":"veronanews","logoKey":"veronanews","address1":"754 Allegheny River Blvd","city":"Verona","state":"Pennsylvania","zip":"15147","country":"USA","lat":40.5062982,"lng":-79.8430474,"hours":{"mon":"7 AM - 7 PM","tue":"7 AM - 7 PM","wed":"7 AM - 7 PM","thu":"7 AM - 7 PM","fri":"7 AM - 7 PM","sat":"7 AM - 7 PM","sun":"7 AM - 7 PM"},"features":{},"_mapOnly":true};
     if (!data.some(s => shopKey(s) === verona.slug)) data.push(verona);
+    // Cigar Fathers location confirmed against the existing stable shop ID and address.
+    try { const res = await fetch("/data/shops/cigarfathers.json?v=1", {cache:"no-store"}); if (res.ok) { const cf = await res.json(); const i = data.findIndex(s => shopKey(s) === "cigarfathers" && clean(s.address1) === cf.address1 && clean(s.city) === cf.city); if (i >= 0) data[i] = {...data[i], lat:cf.lat, lng:cf.lng, phone:cf.phone, hours:cf.hours, logoKey:cf.logoKey}; } } catch {}
     let verified = {};
     try {
       const response = await fetch("/map/taa-verified.json?v=3", {cache:"no-store"});

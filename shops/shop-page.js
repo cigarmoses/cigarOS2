@@ -246,6 +246,10 @@
         if (hit) {
           const master = normalizeFromMaster(hit);
           const merged = mergePreferA(master, per);
+          if (key === "cigarfathers" && canonicalKey(hit.slug) === key && cleanStr(hit.address1) === perRaw.address1) {
+            merged.phone = per.phone || master.phone;
+            merged.hours = {...master.hours,...per.hours};
+          }
           merged.amenities = { ...master.amenities, ...per.amenities };
           merged.brands = per.brands.length ? per.brands : master.brands;
           return merged;
