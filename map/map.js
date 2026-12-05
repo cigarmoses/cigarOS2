@@ -35,7 +35,7 @@
   let listOpen = false;
   let clusterEventsWired = false;
   let currentTheme = "light";
-  const PITTSBURGH = new Set(["cigarsinternationalbridgeville","smokecigarshopandlounge","smokestack","cigarvaultoakdale","bloomcigarcompany","burnrockypatelpittsburgh","cigarro","jernigans","leafandbeanstripdistrict","oldalleghenysmokeshop","justthetip","trialanderrorcigarlounge","tobaccolore","kapnospremiumcigars","leaninghousefinecigars","dirtydogcigarshoppe","puffsnstuff","superiorsmokeshoppes","superiorsmokeshoppeshomestead","napaprimechophouseandcigarbar","theblindfox","litcigarloungepittsburgh","1930cigarbar","smokinbrews","cigarbaratthelotedgewater","sassyashcigar","noblemencigar","nelsonloguastoirwin","nelsonloguastogreensburg","thedrawingroom","clubleafandbeanwashington","clubleafandbeancranberry","leafandbeanmcmurray","elfumador"]);
+  const PITTSBURGH = new Set(["cigarsinternationalbridgeville","smokecigarshopandlounge","smokestack","cigarvaultoakdale","bloomcigarcompany","burnrockypatelpittsburgh","cigarro","jernigans","leafandbeanstripdistrict","oldalleghenysmokeshop","justthetip","trialanderrorcigarlounge","tobaccolore","kapnospremiumcigars","leaninghousefinecigars","dirtydogcigarshoppe","puffsnstuff","superiorsmokeshoppes","superiorsmokeshoppeshomestead","napaprimechophouseandcigarbar","theblindfox","litcigarloungepittsburgh","1930cigarbar","smokinbrews","cigarbaratthelotedgewater","sassyashcigar","noblemencigar","nelsonloguastoirwin","nelsonloguastogreensburg","thedrawingroom","clubleafandbeanwashington","clubleafandbeancranberry","leafandbeanmcmurray","elfumador","veronanews"]);
   const isPittsburgh = shop => PITTSBURGH.has(shopKey(shop));
   const isTAA = shop => isTruthy(shop.features?.taa || shop.TAA || shop.amenities?.taa);
   const hasCoords = shop => Number.isFinite(shop._lat) && Number.isFinite(shop._lng) && Math.abs(shop._lat) <= 90 && Math.abs(shop._lng) <= 180 && !(shop._lat === 0 && shop._lng === 0);
@@ -441,6 +441,9 @@
 
   async function loadShops() {
     const data = await fetchShopsJson();
+    // Narrow map-only supplemental entry; master records take precedence.
+    const verona = {"name":"Verona News","slug":"veronanews","logoKey":"veronanews","address1":"754 Allegheny River Blvd","city":"Verona","state":"Pennsylvania","zip":"15147","country":"USA","lat":40.5062982,"lng":-79.8430474,"hours":{"mon":"7 AM - 7 PM","tue":"7 AM - 7 PM","wed":"7 AM - 7 PM","thu":"7 AM - 7 PM","fri":"7 AM - 7 PM","sat":"7 AM - 7 PM","sun":"7 AM - 7 PM"},"features":{},"_mapOnly":true};
+    if (!data.some(s => shopKey(s) === verona.slug)) data.push(verona);
     let verified = {};
     try {
       const response = await fetch("/map/taa-verified.json?v=3", {cache:"no-store"});
@@ -909,7 +912,7 @@
       status.className = `map-card-status ${s?.open ? "open" : "closed"}`;
     }
 
-    if (openBtn) openBtn.href = "/shops/shop-page.html?shop=" + encodeURIComponent(clean(shop.slug || shopKey(shop)));
+    if (openBtn) { openBtn.hidden = !!shop._mapOnly; if (!shop._mapOnly) openBtn.href = "/shops/shop-page.html?shop=" + encodeURIComponent(clean(shop.slug || shopKey(shop))); }
     const call = $("#cardCall"), dir = $("#cardDirections"), web = $("#cardWeb");
     const phone = shopPhone(shop), address = fullShopAddress(shop), website = shopWebsite(shop);
     if (call) { call.hidden = !phone; if (phone) call.href = "tel:" + phone.replace(/[^+0-9]/g, ""); }
