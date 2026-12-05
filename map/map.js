@@ -22,7 +22,9 @@
   function personalList(name) {try {const v=JSON.parse(localStorage.getItem(PERSONAL_MAP_KEY)||"{}");return Array.isArray(v[name])?v[name]:[];}catch{return [];}}
   function togglePersonal(name,key){try {const v=JSON.parse(localStorage.getItem(PERSONAL_MAP_KEY)||"{}");const a=personalList(name);v[name]=a.includes(key)?a.filter(x=>x!==key):[...a,key];localStorage.setItem(PERSONAL_MAP_KEY,JSON.stringify(v));refreshMapFilter();renderResults();return true;}catch{return false;}}
   function matchesAmenities(shop){return [...chosenAmenities].every(k=>isTruthy(shop.features?.[k]));}
-  function matchesBrands(shop){return [...chosenBrands].every(k=>k==="Davidoff"&&isTruthy(shop.features?.davidoff));}
+  // Same-address aliases remain in the master, but the dealer filter shows one venue.
+  const DAVIDOFF_ALIASES = new Set(["clubmacanudo","clubhumidor","emersonscigaratmakerscraft"]);
+  function matchesBrands(shop){return [...chosenBrands].every(k=>k==="Davidoff"&&isTruthy(shop.features?.davidoff)&&!DAVIDOFF_ALIASES.has(shop.slug));}
 
 
   const $ = (sel) => document.querySelector(sel);
@@ -445,7 +447,7 @@
       if (response.ok) verified = await response.json();
     } catch {}
     directory = data
-      .filter(shop => isPittsburgh(shop) || isTAA(shop))
+      .filter(shop => isPittsburgh(shop) || isTAA(shop) || isTruthy(shop.features?.davidoff))
       .map((shop) => {
         const v = verified[shop.slug];
         // Only enrich unchanged master entries without coordinates; a new master
@@ -855,7 +857,7 @@
     makeGroup("Carries",BRAND_FILTERS.map(k=>[k,k]),draftBrands,k=>k!=="Davidoff",true);
     body.append(groups);
     const actions=document.createElement("div");actions.className="map-filter-sheet-actions";
-    actions.append(sheetButton("Clear",()=>{draftAmenities.clear();draftBrands.clear();groups.querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);}),sheetButton("Done",()=>{chosenAmenities=draftAmenities;chosenBrands=draftBrands;closeSheet();refreshMapFilter();listOpen=true;renderResults();updateFilterCount();}));
+    actions.append(sheetButton("Clear",()=>{draftAmenities.clear();draftBrands.clear();groups.querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);}),sheetButton("Done",()=>{chosenAmenities=draftAmenities;chosenBrands=draftBrands;closeSheet();refreshMapFilter();if(chosenBrands.has("Davidoff")&&currentFilter==="shops"){openingPittsburgh=false;fitToUSA();}listOpen=true;renderResults();updateFilterCount();}));
     body.append(actions);
   }
   function updateFilterCount(){const n=chosenAmenities.size+chosenBrands.size;const badge=$("#filterCount");if(badge){badge.textContent=n;badge.hidden=!n;}$("#mapFilterBtn")?.classList.toggle("active",n>0);}
