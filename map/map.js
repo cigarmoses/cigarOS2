@@ -5,8 +5,8 @@
     "pk.eyJ1IjoiY2lnYXJzb2NpYWwiLCJhIjoiY21ianl5bHd1MGxicTJqcHdhb3dpZ3ZwNCJ9.ijIrVkm0sLmv9xApK1zxBw";
 
   const SHOPS_URLS = ["/shops/shops.json", "/data/shops/shops.json"];
-  const DEFAULT_CENTER = [-98.5, 39.5];
-  const DEFAULT_ZOOM = 3.5;
+  const DEFAULT_CENTER = [-79.97, 40.41];
+  const DEFAULT_ZOOM = 9.2;
   const USA_BOUNDS = [[-125, 24], [-66.5, 49.5]];
   const DEFAULT_SHOP_ICON = "/uxui/darkmode/darkmodeshops.png";
   const CUSTOM_LISTS_KEY = "cigaros.customShopLists.v1";
@@ -43,6 +43,7 @@
   let activeMarkerEl = null;
   let userMarker = null;
   let currentFilter = "shops";
+  let openingPittsburgh = true;
   let dragStartY = null;
   let dragStartTime = 0;
 
@@ -495,7 +496,7 @@
       add3DBuildings();
       addClusterLayers();
       addShopMarkers();
-      fitToUSA(0);
+      fitToPittsburgh(0);
 
       map.on("zoom", updateMarkerVisibility);
       map.on("moveend", updateMarkerVisibility);
@@ -713,7 +714,7 @@
 
   function updateMarkerVisibility() {
     const zoom = map.getZoom();
-    const showPins = zoom >= 9 || currentFilter === "favorites";
+    const showPins = zoom >= 9 || currentFilter === "favorites" || ((openingPittsburgh || currentFilter === "pittsburgh") && zoom >= 7.5);
 
     markers.forEach((marker, index) => {
       const el = marker.getElement();
@@ -723,7 +724,7 @@
     });
 
     if (map.getLayer("shop-clusters")) {
-      const showClusters = currentFilter !== "favorites";
+      const showClusters = !showPins;
       map.setLayoutProperty("shop-clusters", "visibility", showClusters ? "visible" : "none");
       map.setLayoutProperty("shop-cluster-count", "visibility", showClusters ? "visible" : "none");
       map.setLayoutProperty("shop-unclustered", "visibility", showClusters ? "visible" : "none");
@@ -1032,6 +1033,14 @@
     map.fitBounds(USA_BOUNDS, { padding: { top: 168, bottom: 52, left: 18, right: 18 }, pitch: 0, bearing: 0, duration });
   }
 
+  function fitToPittsburgh(duration = 900) {
+    const local = shops.filter(isPittsburgh);
+    if (!local.length) { fitToUSA(duration); return; }
+    const bounds = new mapboxgl.LngLatBounds();
+    local.forEach(shop => bounds.extend([shop._lng, shop._lat]));
+    map.fitBounds(bounds, {padding:{top:176,left:24,right:24,bottom:44},maxZoom:11,pitch:0,bearing:0,duration});
+  }
+
   function fitToShops(list = shops) {
     if (!list.length) return;
 
@@ -1046,6 +1055,7 @@
   }
 
   function applyFilter(filter,preserveViewport=false) {
+    openingPittsburgh = false;
     currentFilter = filter;
 
     const card = $("#shopCard");
@@ -1059,7 +1069,7 @@
       const favs = mappedSelection();
       if (favs.length) fitToShops(favs);
     } else if (filter === "pittsburgh") {
-      fitToShops(mappedSelection());
+      fitToPittsburgh();
     } else {
       fitToUSA();
     }
