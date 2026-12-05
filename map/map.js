@@ -35,7 +35,7 @@
   let listOpen = false;
   let clusterEventsWired = false;
   let currentTheme = "light";
-  const PITTSBURGH = new Set(["cigarsinternationalbridgeville","smokecigarshopandlounge","smokestack","cigarvaultoakdale","bloomcigarcompany","burnrockypatelpittsburgh","cigarro","jernigans","leafandbeanstripdistrict","oldalleghenysmokeshop","justthetip","trialanderrorcigarlounge","tobaccolore","kapnospremiumcigars","leaninghousefinecigars","dirtydogcigarshoppe","puffsnstuff","superiorsmokeshoppes","superiorsmokeshoppeshomestead","napaprimechophouseandcigarbar","theblindfox","litcigarloungepittsburgh","1930cigarbar","smokinbrews","cigarbaratthelotedgewater","sassyashcigar","noblemencigar","nelsonloguastoirwin","nelsonloguastogreensburg","thedrawingroom","clubleafandbeanwashington","clubleafandbeancranberry","leafandbeanmcmurray","elfumador","veronanews","cigarfathers"]);
+  const PITTSBURGH = new Set(["cigarsinternationalbridgeville","smokecigarshopandlounge","smokestack","cigarvaultoakdale","bloomcigarcompany","burnrockypatelpittsburgh","cigarro","jernigans","leafandbeanstripdistrict","oldalleghenysmokeshop","justthetip","trialanderrorcigarlounge","tobaccolore","kapnospremiumcigars","leaninghousefinecigars","dirtydogcigarshoppe","puffsnstuff","superiorsmokeshoppes","superiorsmokeshoppeshomestead","napaprimechophouseandcigarbar","theblindfox","litcigarloungepittsburgh","1930cigarbar","smokinbrews","cigarbaratthelotedgewater","sassyashcigar","noblemencigar","nelsonloguastoirwin","nelsonloguastogreensburg","thedrawingroom","clubleafandbeanwashington","clubleafandbeancranberry","leafandbeanmcmurray","elfumador","veronanews","cigarfathers","smokerfriendlypennhills"]);
   const isPittsburgh = shop => PITTSBURGH.has(shopKey(shop));
   const isTAA = shop => isTruthy(shop.features?.taa || shop.TAA || shop.amenities?.taa);
   const hasCoords = shop => Number.isFinite(shop._lat) && Number.isFinite(shop._lng) && Math.abs(shop._lat) <= 90 && Math.abs(shop._lng) <= 180 && !(shop._lat === 0 && shop._lng === 0);
@@ -446,6 +446,8 @@
     if (!data.some(s => shopKey(s) === verona.slug)) data.push(verona);
     // Cigar Fathers location confirmed against the existing stable shop ID and address.
     try { const res = await fetch("/data/shops/cigarfathers.json?v=1", {cache:"no-store"}); if (res.ok) { const cf = await res.json(); const i = data.findIndex(s => shopKey(s) === "cigarfathers" && clean(s.address1) === cf.address1 && clean(s.city) === cf.city); if (i >= 0) data[i] = {...data[i], lat:cf.lat, lng:cf.lng, phone:cf.phone, hours:cf.hours, logoKey:cf.logoKey}; } } catch {}
+    // New, verified Penn Hills map entry, with its independent shop details.
+    try { const res = await fetch("/data/shops/smokerfriendlypennhills.json?v=1",{cache:"no-store"}); if(res.ok) { const sf = await res.json(); if(!data.some(s=>shopKey(s)===sf.slug)) data.push(sf); } } catch {}
     let verified = {};
     try {
       const response = await fetch("/map/taa-verified.json?v=3", {cache:"no-store"});

@@ -1,0 +1,27 @@
+{
+  "name": "Smoker Friendly Cigar Express",
+  "slug": "smokerfriendlypennhills",
+  "logoKey": "smokerfriendlypennhills",
+  "address": "511 Rodi Rd, Penn Hills, PA 15235",
+  "address1": "511 Rodi Rd",
+  "city": "Penn Hills",
+  "state": "Pennsylvania",
+  "zip": "15235",
+  "country": "USA",
+  "phone": "412-829-4630",
+  "website": "https://klafters.com/",
+  "lat": 40.4531249,
+  "lng": -79.8251295,
+  "hours": {
+    "mon": "7:30 AM - 7 PM",
+    "tue": "7:30 AM - 7 PM",
+    "wed": "7:30 AM - 7 PM",
+    "thu": "7:30 AM - 7 PM",
+    "fri": "7:30 AM - 7 PM",
+    "sat": "7:30 AM - 7 PM",
+    "sun": "9 AM - 3 PM"
+  },
+  "features": {
+    "chain": true
+  }
+}
