@@ -770,7 +770,7 @@
     const b=document.createElement("button"); b.type="button"; b.className="map-sheet-action"; b.textContent=label;b.onclick=action;return b;
   }
   function showSheet(title) {
-    const d=$("#mapSheet");d.classList.remove("map-address-sheet","map-filter-sheet");$("#mapSheetTitle").textContent=title;
+    const d=$("#mapSheet");d.classList.remove("map-address-sheet","map-filter-sheet","map-my-lists-sheet");$("#mapSheetTitle").textContent=title;
     const body=$("#mapSheetBody");body.replaceChildren();
     if(!d.open){d.showModal();$("#mapSheetTitle").focus({preventScroll:true});}return body;
   }
@@ -784,7 +784,8 @@
     });body.append(button);
   }
   function openListSheet(shop=null) {
-    const body=showSheet(shop?"Add to a List":"Your Lists");
+    const body=showSheet(shop?"Add to a List":"My Lists");
+    if(!shop)$("#mapSheet").classList.add("map-my-lists-sheet");
     const lists=getLists();
     const key=shop&&shopKey(shop);
     function select(name) {
@@ -801,20 +802,23 @@
     }
     const chooseBuiltIn=(layer)=>{closeSheet();selectMapLayer(layer,true);};
     if(!shop){
-      const taa=sheetButton("TAA",()=>chooseBuiltIn("taa"));const img=document.createElement("img");img.src="/img/icons/taa.svg";img.alt="";img.className="map-list-logo";taa.prepend(img);body.append(taa);
-      body.append(sheetButton("Pittsburgh",()=>chooseBuiltIn("pittsburgh")));
-      body.append(sheetButton("Visited ("+personalList("Visited").length+")",()=>chooseBuiltIn("visited")));
+      const createRow=(label,layer,icon,kind)=>{const row=sheetButton(label,()=>chooseBuiltIn(layer));row.classList.add("map-list-row");const mark=document.createElement("span");mark.className="map-list-mark "+kind;mark.innerHTML=icon;row.prepend(mark);const chevron=document.createElement("span");chevron.className="map-list-chevron";chevron.setAttribute("aria-hidden","true");chevron.textContent="›";row.append(chevron);body.append(row);};
+      createRow("Favorites","favorites",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20S3 14.4 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 14.4 12 20 12 20Z" stroke-linejoin="round"/></svg>',"favorite");
+      createRow("Bucket List","bucket",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h16l-2 12H6L4 8Z" stroke-linejoin="round"/><path d="M7 8a5 5 0 0 1 10 0 M3 8h18" stroke-linecap="round"/></svg>',"bucket");
+      createRow("Visited","visited",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.6 2.6L16 9" stroke-linecap="round" stroke-linejoin="round"/></svg>',"visited");
+      createRow("TAA","taa",'<img src="/img/icons/taa.svg" alt="">',"taa");
     }else {
       for(const name of BUILTIN_MAP_LISTS)body.append(sheetButton((personalList(name).includes(key)?"✓  ":"＋  ")+name,()=>{if(togglePersonal(name,key)){updateBucketButton(shop);openListSheet(shop);}}));
     }
     lists.forEach(l=>body.append(sheetButton((shop?(l.shops.includes(key)?"✓  ":"＋  "):"")+l.name+(shop?"":"  ("+l.shops.length+")"),()=>shop?toggle(l.name):select(l.name))));
     const form=document.createElement("form");form.className="map-list-form";
+    if(!shop){form.hidden=true;const add=sheetButton("+ Create new list",()=>{add.hidden=true;form.hidden=false;input.focus();});add.classList.add("map-list-create");body.append(add);}
     const input=document.createElement("input");input.placeholder="New list name";input.setAttribute("aria-label","New list name");input.maxLength=60;input.required=true;
     const create=document.createElement("button");create.type="submit";create.className="map-sheet-action";create.textContent="Create New List";
     const error=document.createElement("p");error.setAttribute("role","status");error.className="map-sheet-error";
     form.append(input,create,error);body.append(form);
     form.onsubmit=e=>{e.preventDefault();const name=input.value.trim();if(!name)return;const updated=getLists();
-      if(["taa","pittsburgh","visited","bucket list"].includes(name.toLowerCase())||updated.some(l=>l.name.toLowerCase()===name.toLowerCase())){error.textContent="A list with that name already exists.";return;}
+      if(["taa","pittsburgh","visited","bucket list","favorites"].includes(name.toLowerCase())||updated.some(l=>l.name.toLowerCase()===name.toLowerCase())){error.textContent="A list with that name already exists.";return;}
       updated.push({name,shops:key?[key]:[]});if(!saveLists(updated)){error.textContent="Could not save this list on this device.";return;}
       if(shop)openListSheet(shop);else select(name);
     };
