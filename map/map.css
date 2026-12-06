@@ -1045,3 +1045,18 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 .map-page .map-header-backdrop{height:calc(env(safe-area-inset-top) + 122px);}
 .map-page .map-results{max-height:min(78dvh,calc(100dvh - 161px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));}
 .map-page .map-filter[data-layer="bucket"].active .bucket-body{fill:currentColor;fill-opacity:.3;}
+
+/* v73: POS favorites artwork and shared day/night appearance. */
+.map-favorite-star .star-solid{display:none;}
+.map-filter[data-layer="favorites"].active .star-outline,#cardFavBtn.active .star-outline{display:none;}
+.map-filter[data-layer="favorites"].active .star-solid,#cardFavBtn.active .star-solid{display:block;}
+.map-list-mark.favorite{color:#e5ad14;background:rgba(255,204,0,.12);}
+.map-page .map-search .map-theme{box-sizing:border-box;flex:0 0 52px;width:52px;height:32px;padding:0;border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.82);}
+.map-page .map-search .map-theme-knob{position:absolute;top:2px;left:2px;width:26px;height:26px;background:transparent;box-shadow:none;display:grid;place-items:center;}
+.map-page .map-search .map-theme-knob .icon-sun,.map-page .map-search .map-theme-knob .icon-moon{width:26px;height:26px;display:block;object-fit:contain;}
+.map-page .map-search .map-theme-knob .icon-sun{color:#ffcc00;}
+.map-page .map-search .map-theme-knob .icon-moon{display:none;}
+[data-theme="dark"] .map-page .map-search .map-theme{background:rgba(68,105,158,.30);border-color:rgba(145,178,223,.24);}
+[data-theme="dark"] .map-page .map-search .map-theme-knob{transform:translateX(20px);background:transparent;}
+[data-theme="dark"] .map-page .map-search .map-theme-knob .icon-sun{display:none;}
+[data-theme="dark"] .map-page .map-search .map-theme-knob .icon-moon{display:block;}

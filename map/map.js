@@ -813,7 +813,7 @@
     const chooseBuiltIn=(layer)=>{closeSheet();if(layer==="shops"){listOpen=false;const search=$("#mapSearch");if(search){search.value="";search.blur();}selectMapLayer("shops",false);return;}selectMapLayer(layer,true);};
     if(!shop){
       const createRow=(label,layer,icon,kind)=>{const row=sheetButton(label,()=>chooseBuiltIn(layer));row.classList.add("map-list-row");const mark=document.createElement("span");mark.className="map-list-mark "+kind;mark.innerHTML=icon;row.prepend(mark);const chevron=document.createElement("span");chevron.className="map-list-chevron";chevron.setAttribute("aria-hidden","true");chevron.textContent="›";row.append(chevron);body.append(row);};
-      createRow("Favorites","favorites",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20S3 14.4 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 14.4 12 20 12 20Z" stroke-linejoin="round"/></svg>',"favorite");
+      createRow("Favorites","favorites",'<svg viewBox="0 0 183.6 176.05" aria-hidden="true" class="map-favorite-star"><path class="star-outline" fill="currentColor" fill-rule="evenodd" d="M183.6,67.14h-70.23L91.81,0l-21.59,67.14H0l56.81,41.66-21.63,67.25,56.57-40.35h.02l56.65,40.35-21.63-67.25,56.82-41.66ZM123.41,141.53l-31.64-23.15-31.59,23.15,12.08-38.6-31.72-23.91h39.21l12.06-38.53,12.05,38.53h39.21l-31.73,23.91,12.08,38.6h0Z"/><path class="star-solid" fill="currentColor" d="M183.6,67.14h-70.23L91.81,0l-21.59,67.14H0l56.81,41.66-21.63,67.25,56.57-40.35h.02l56.65,40.35-21.63-67.25,56.82-41.66Z"/></svg>',"favorite");
       createRow("Bucket List","bucket",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 10C5 5.8 8.1 3 12 3s7 2.8 7 7" stroke-linecap="round"/><path d="M10 3h4" stroke-width="3" stroke-linecap="round"/><path class="bucket-body" d="M5 11h14l-2 10H7L5 11Z" stroke-linejoin="round"/><path d="M4 10h16" stroke-linecap="round"/></svg>',"bucket");
       createRow("Visited","visited",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.6 2.6L16 9" stroke-linecap="round" stroke-linejoin="round"/></svg>',"visited");
       createRow("TAA","taa",'<img src="/img/icons/taa.svg" alt="">',"taa");
@@ -934,7 +934,7 @@
 
 
     if (favBtn) {
-      favBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 2.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+      favBtn.innerHTML = `<svg viewBox="0 0 183.6 176.05" aria-hidden="true" class="map-favorite-star"><path class="star-outline" fill="currentColor" fill-rule="evenodd" d="M183.6,67.14h-70.23L91.81,0l-21.59,67.14H0l56.81,41.66-21.63,67.25,56.57-40.35h.02l56.65,40.35-21.63-67.25,56.82-41.66ZM123.41,141.53l-31.64-23.15-31.59,23.15,12.08-38.6-31.72-23.91h39.21l12.06-38.53,12.05,38.53h39.21l-31.73,23.91,12.08,38.6h0Z"/><path class="star-solid" fill="currentColor" d="M183.6,67.14h-70.23L91.81,0l-21.59,67.14H0l56.81,41.66-21.63,67.25,56.57-40.35h.02l56.65,40.35-21.63-67.25,56.82-41.66Z"/></svg>`;
       favBtn.setAttribute("aria-label", isFavorite(shop) ? "Remove favorite" : "Add favorite");
       favBtn.classList.toggle("active", isFavorite(shop));
 
@@ -1146,7 +1146,6 @@
     try {localStorage.setItem("theme",currentTheme);}catch{}
     const t = $("#mapThemeBtn");
     if(t){t.setAttribute("aria-pressed", String(currentTheme==="dark"));t.setAttribute("aria-label",currentTheme==="dark"?"Switch to light mode":"Switch to dark mode");}
-    if($("#mapThemeGlyph")) $("#mapThemeGlyph").textContent = currentTheme==="dark"?"☾":"☀";
     if(changeMap && map) map.setStyle("mapbox://styles/mapbox/" + (currentTheme==="dark"?"dark-v11":"light-v11"));
   }
 

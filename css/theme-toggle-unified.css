@@ -1,0 +1,6 @@
+/* Consistent CigarOS day/night indicator: gold vector sun and original crescent artwork. */
+html[data-theme="light"] #theme-toggle .icon-sun{color:#ffcc00;display:block;}
+html[data-theme="light"] #theme-toggle .icon-moon{display:none;}
+html[data-theme="dark"] #theme-toggle .icon-sun{display:none;}
+html[data-theme="dark"] #theme-toggle .icon-moon{display:block;}
+#theme-toggle .icon-sun,#theme-toggle .icon-moon{width:26px;height:26px;object-fit:contain;}
