@@ -7,7 +7,7 @@
 
   <link rel="stylesheet" href="/css/type.css" />
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/map/map.css?v=74" />
+  <link rel="stylesheet" href="/map/map.css?v=75" />
 </head>
 
 <body class="map-page">
@@ -23,7 +23,7 @@
     <div class="map-filter-pill" aria-label="Map controls">
       <button id="mapLocateBtn" type="button" class="map-filter map-symbol" aria-label="My Location" title="My Location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.4 20 4l-6.4 16-2.1-7.5L4 10.4Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></button>
       <button class="map-filter map-symbol" type="button" data-layer="favorites" aria-label="Favorites" title="Favorites" aria-pressed="false" aria-controls="mapResults"><svg viewBox="0 0 183.6 176.05" aria-hidden="true" class="map-favorite-star"><path class="star-outline" fill="currentColor" fill-rule="evenodd" d="M183.6,67.14h-70.23L91.81,0l-21.59,67.14H0l56.81,41.66-21.63,67.25,56.57-40.35h.02l56.65,40.35-21.63-67.25,56.82-41.66ZM123.41,141.53l-31.64-23.15-31.59,23.15,12.08-38.6-31.72-23.91h39.21l12.06-38.53,12.05,38.53h39.21l-31.73,23.91,12.08,38.6h0Z"/><path class="star-solid" fill="currentColor" d="M183.6,67.14h-70.23L91.81,0l-21.59,67.14H0l56.81,41.66-21.63,67.25,56.57-40.35h.02l56.65,40.35-21.63-67.25,56.82-41.66Z"/></svg></button>
-      <button class="map-filter map-symbol" type="button" data-layer="bucket" aria-label="Bucket list" title="Bucket list" aria-pressed="false" aria-controls="mapResults"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 10C5 5.8 8.1 3 12 3s7 2.8 7 7" stroke-linecap="round"/><path d="M10 3h4" stroke-width="3" stroke-linecap="round"/><path class="bucket-body" d="M5 11h14l-2 10H7L5 11Z" stroke-linejoin="round"/><path d="M4 10h16" stroke-linecap="round"/></svg></button>
+      <button class="map-filter map-symbol" type="button" data-layer="bucket" aria-label="Bucket list" title="Bucket list" aria-pressed="false" aria-controls="mapResults"><svg viewBox="0 0 48 48" aria-hidden="true" class="bucket-icon"><path d="M6 21V16L13 7L19 6L21 3H27L29 6L35 7L42 16V21" fill="none" stroke="#909196" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M21 3H27" stroke="#606268" stroke-width="4.6" stroke-linecap="round"/><path d="M7 20L11 43Q24 48 37 43L41 20Z" fill="#ff641d"/><ellipse cx="24" cy="19" rx="17.5" ry="5.6" fill="#a5390d" stroke="#ff8248" stroke-width="1.8"/><path d="M7 24Q24 32 41 24M8 28Q24 36 40 28" fill="none" stroke="#ff9258" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       <button id="mapFilterBtn" class="map-filter map-filter-control" type="button" aria-label="Map filters" title="Map filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg><span>Filters</span><small id="filterCount" hidden></small></button>
       <button class="map-filter" type="button" data-layer="lists" aria-pressed="false" aria-expanded="false" aria-controls="mapResults">Lists</button>
     </div>
@@ -47,7 +47,7 @@
       </div>
 
       <button id="cardFavBtn" class="map-card-fav" type="button" aria-label="Favorite shop"><svg viewBox="0 0 183.6 176.05" aria-hidden="true" class="map-favorite-star"><path class="star-outline" fill="currentColor" fill-rule="evenodd" d="M183.6,67.14h-70.23L91.81,0l-21.59,67.14H0l56.81,41.66-21.63,67.25,56.57-40.35h.02l56.65,40.35-21.63-67.25,56.82-41.66ZM123.41,141.53l-31.64-23.15-31.59,23.15,12.08-38.6-31.72-23.91h39.21l12.06-38.53,12.05,38.53h39.21l-31.73,23.91,12.08,38.6h0Z"/><path class="star-solid" fill="currentColor" d="M183.6,67.14h-70.23L91.81,0l-21.59,67.14H0l56.81,41.66-21.63,67.25,56.57-40.35h.02l56.65,40.35-21.63-67.25,56.82-41.66Z"/></svg></button>
-      <button id="cardBucketBtn" class="map-card-bucket" type="button" aria-label="Add to bucket list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 10C5 5.8 8.1 3 12 3s7 2.8 7 7" stroke-linecap="round"/><path d="M10 3h4" stroke-width="3" stroke-linecap="round"/><path class="bucket-body" d="M5 11h14l-2 10H7L5 11Z" stroke-linejoin="round"/><path d="M4 10h16" stroke-linecap="round"/></svg></button>
+      <button id="cardBucketBtn" class="map-card-bucket" type="button" aria-label="Add to bucket list" aria-pressed="false"><svg viewBox="0 0 48 48" aria-hidden="true" class="bucket-icon"><path d="M6 21V16L13 7L19 6L21 3H27L29 6L35 7L42 16V21" fill="none" stroke="#909196" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M21 3H27" stroke="#606268" stroke-width="4.6" stroke-linecap="round"/><path d="M7 20L11 43Q24 48 37 43L41 20Z" fill="#ff641d"/><ellipse cx="24" cy="19" rx="17.5" ry="5.6" fill="#a5390d" stroke="#ff8248" stroke-width="1.8"/><path d="M7 24Q24 32 41 24M8 28Q24 36 40 28" fill="none" stroke="#ff9258" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       <button id="cardListAdd" class="map-card-list-add" type="button" aria-label="Add shop to custom list"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
       
     </div>
@@ -66,7 +66,7 @@
   <dialog id="mapSheet" class="map-sheet" aria-labelledby="mapSheetTitle"><h2 id="mapSheetTitle" tabindex="-1"></h2><div id="mapSheetBody"></div><button id="mapSheetClose" class="map-sheet-action" type="button">Cancel</button></dialog>
 
   <script src="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.js"></script>
-  <script src="/map/map.js?v=73"></script>
+  <script src="/map/map.js?v=75"></script>
 </body>
 </html>
 

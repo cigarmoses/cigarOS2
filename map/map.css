@@ -985,7 +985,7 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 #shopCard .map-card-list-add{width:22px;height:24px;font-size:23px;}
 .map-card-bucket{display:grid;place-items:center;width:22px;height:24px;padding:0;border:0;background:transparent;color:var(--sub);cursor:pointer;flex:none;}
 .map-card-bucket svg{width:19px;height:19px;display:block;}
-.map-card-bucket.active{color:var(--blue);}.map-card-bucket.active .bucket-body{fill:var(--blue);fill-opacity:.28;}
+.map-card-bucket.active{color:var(--blue);}
 #shopCard .map-card-details{display:block;padding:23px 8px 0;}
 #shopCard .map-card-icon-section{margin:0 0 23px;}
 #shopCard .map-detail-section-title{font-size:19px;font-weight:750;line-height:1.2;margin:0 0 14px;letter-spacing:-.02em;}
@@ -1044,7 +1044,7 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 .map-page .map-search input{min-height:44px;}
 .map-page .map-header-backdrop{height:calc(env(safe-area-inset-top) + 122px);}
 .map-page .map-results{max-height:min(78dvh,calc(100dvh - 161px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));}
-.map-page .map-filter[data-layer="bucket"].active .bucket-body{fill:currentColor;fill-opacity:.3;}
+
 
 /* v73: POS favorites artwork and shared day/night appearance. */
 .map-favorite-star .star-solid{display:none;}
@@ -1064,3 +1064,6 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 /* v74: improve readability of the two labeled map controls. */
 .map-page #mapFilterBtn,.map-page .map-filter[data-layer="lists"]{font-size:16px!important;}
 @media(max-width:350px){.map-page #mapFilterBtn,.map-page .map-filter[data-layer="lists"]{font-size:14px!important;}}
+
+/* Orange bucket artwork, option B. Retain an explicit selection cue on shop cards. */
+#shopCard .map-card-bucket.active{background:color-mix(in srgb,#ff641d 18%,transparent)!important;border-radius:7px;}
