@@ -810,13 +810,14 @@
       if(!saveLists(updated)){error.textContent="Could not save this list on this device.";return;}
       openListSheet(shop);
     }
-    const chooseBuiltIn=(layer)=>{closeSheet();selectMapLayer(layer,true);};
+    const chooseBuiltIn=(layer)=>{closeSheet();if(layer==="shops"){listOpen=false;const search=$("#mapSearch");if(search){search.value="";search.blur();}selectMapLayer("shops",false);return;}selectMapLayer(layer,true);};
     if(!shop){
       const createRow=(label,layer,icon,kind)=>{const row=sheetButton(label,()=>chooseBuiltIn(layer));row.classList.add("map-list-row");const mark=document.createElement("span");mark.className="map-list-mark "+kind;mark.innerHTML=icon;row.prepend(mark);const chevron=document.createElement("span");chevron.className="map-list-chevron";chevron.setAttribute("aria-hidden","true");chevron.textContent="›";row.append(chevron);body.append(row);};
       createRow("Favorites","favorites",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20S3 14.4 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 14.4 12 20 12 20Z" stroke-linejoin="round"/></svg>',"favorite");
-      createRow("Bucket List","bucket",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8h16l-2 12H6L4 8Z" stroke-linejoin="round"/><path d="M7 8a5 5 0 0 1 10 0 M3 8h18" stroke-linecap="round"/></svg>',"bucket");
+      createRow("Bucket List","bucket",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 10C5 5.8 8.1 3 12 3s7 2.8 7 7" stroke-linecap="round"/><path d="M10 3h4" stroke-width="3" stroke-linecap="round"/><path class="bucket-body" d="M5 11h14l-2 10H7L5 11Z" stroke-linejoin="round"/><path d="M4 10h16" stroke-linecap="round"/></svg>',"bucket");
       createRow("Visited","visited",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.6 2.6L16 9" stroke-linecap="round" stroke-linejoin="round"/></svg>',"visited");
       createRow("TAA","taa",'<img src="/img/icons/taa.svg" alt="">',"taa");
+      createRow("USA Map","shops",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>',"usa");
       createRow("Pittsburgh","pittsburgh",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>',"pittsburgh");
     }else {
       for(const name of BUILTIN_MAP_LISTS)body.append(sheetButton((personalList(name).includes(key)?"✓  ":"＋  ")+name,()=>{if(togglePersonal(name,key)){updateBucketButton(shop);openListSheet(shop);}}));
@@ -1039,7 +1040,7 @@
   }
 
   function fitToUSA(duration = 650) {
-    map.fitBounds(USA_BOUNDS, { padding: { top: 168, bottom: 52, left: 18, right: 18 }, pitch: 0, bearing: 0, duration });
+    map.fitBounds(USA_BOUNDS, { padding: { top: 116, bottom: 52, left: 18, right: 18 }, pitch: 0, bearing: 0, duration });
   }
 
   function fitToPittsburgh(duration = 900) {
@@ -1047,7 +1048,7 @@
     if (!local.length) { fitToUSA(duration); return; }
     const bounds = new mapboxgl.LngLatBounds();
     local.forEach(shop => bounds.extend([shop._lng, shop._lat]));
-    map.fitBounds(bounds, {padding:{top:176,left:24,right:24,bottom:44},maxZoom:11,pitch:0,bearing:0,duration});
+    map.fitBounds(bounds, {padding:{top:124,left:24,right:24,bottom:44},maxZoom:11,pitch:0,bearing:0,duration});
   }
 
   function fitToShops(list = shops) {
@@ -1057,7 +1058,7 @@
     list.forEach((shop) => bounds.extend([shop._lng, shop._lat]));
 
     map.fitBounds(bounds, {
-      padding: { top: 170, left: 60, right: 60, bottom: 160 },
+      padding: { top: 118, left: 60, right: 60, bottom: 160 },
       maxZoom: list.length === 1 ? 12 : 8.5,
       duration: 900
     });
@@ -1163,16 +1164,6 @@
     });
     $("#mapFilterBtn")?.addEventListener("click",openFilters);
 
-    $("#mapUSABtn")?.addEventListener("click", () => {
-      const card = $("#shopCard");
-      if (card) card.hidden = true;
-      activeMarkerEl?.classList.remove("is-active");
-      activeMarkerEl = null;
-      listOpen = false;
-      const search = $("#mapSearch"); if (search) search.value = "";
-      selectMapLayer("shops",false);
-      if (map) fitToUSA();
-    });
     $("#mapLocateBtn")?.addEventListener("click", () => {
       const notice=$("#mapNotice");
       const showNotice=message=>{if(notice){notice.textContent=message;notice.hidden=false;setTimeout(()=>{notice.hidden=true;},4500);}};

@@ -1035,3 +1035,13 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 [data-theme="dark"] .map-sheet.map-my-lists-sheet[open]{background:rgba(18,41,76,.86);border-color:rgba(145,178,223,.28);}
 [data-theme="dark"] .map-my-lists-sheet #mapSheetBody,[data-theme="dark"] .map-my-lists-sheet #mapSheetClose{background:rgba(52,79,119,.55);}
 [data-theme="dark"] .map-my-lists-sheet .map-sheet-action{border-color:rgba(180,200,225,.16);}
+
+/* v72: integrated search and appearance control; more visible map. */
+.map-page .map-controls{top:calc(env(safe-area-inset-top) + 10px);}
+.map-page .map-search{min-height:52px;padding:0 8px 0 16px;gap:10px;}
+.map-page .map-search .map-theme{flex:0 0 58px;width:58px;height:34px;padding:3px;border:0;background:var(--control-quiet);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
+.map-page .map-search .map-theme-knob{font-size:16px;line-height:1;}
+.map-page .map-search input{min-height:44px;}
+.map-page .map-header-backdrop{height:calc(env(safe-area-inset-top) + 122px);}
+.map-page .map-results{max-height:min(78dvh,calc(100dvh - 161px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));}
+.map-page .map-filter[data-layer="bucket"].active .bucket-body{fill:currentColor;fill-opacity:.3;}
