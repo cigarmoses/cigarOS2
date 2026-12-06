@@ -1060,3 +1060,7 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 [data-theme="dark"] .map-page .map-search .map-theme-knob{transform:translateX(20px);background:transparent;}
 [data-theme="dark"] .map-page .map-search .map-theme-knob .icon-sun{display:none;}
 [data-theme="dark"] .map-page .map-search .map-theme-knob .icon-moon{display:block;}
+
+/* v74: improve readability of the two labeled map controls. */
+.map-page #mapFilterBtn,.map-page .map-filter[data-layer="lists"]{font-size:16px!important;}
+@media(max-width:350px){.map-page #mapFilterBtn,.map-page .map-filter[data-layer="lists"]{font-size:14px!important;}}
