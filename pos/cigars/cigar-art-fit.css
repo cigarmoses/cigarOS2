@@ -1,0 +1,8 @@
+/* Fit visible cigar art, not transparent source margins. Original files stay untouched. */
+#cdCard .cd-left { overflow:hidden; min-height:0; }
+#cdCard .cd-stick { inset:0; height:100%; max-height:min(60dvh,620px); object-fit:contain; object-position:top center; }
+#cdCard .cd-stick[data-art-fit] { inset:auto; max-width:none; max-height:none; object-fit:fill; }
+#cdCard .cd-right { grid-template-rows:repeat(7,minmax(min-content,auto)) auto auto auto; align-content:stretch; }
+@media(max-height:750px) {
+ #cdCard .cd-pair-card,#cdCard .cd-mini--single,#cdCard .cd-shade-card,#cdCard .cd-tobacco-row {min-height:40px;padding-block:5px;}
+}
