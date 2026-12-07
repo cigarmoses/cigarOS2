@@ -1355,15 +1355,21 @@
   btnBands?.addEventListener('click',()=>{
     if(btnBands.disabled)return;
     openChoiceDialog('Band art',btnBands,dialog=>{
-      const clear=document.createElement('button');clear.type='button';clear.textContent='All band art';dialog.append(clear);
-      clear.addEventListener('click',()=>{state.bandSelection.clear();dialog.querySelectorAll('[data-band]').forEach(b=>b.setAttribute('aria-pressed','false'));applyAll();});
+      const show=dialog.querySelector('.band-show');
+      const updateShow=()=>{show.hidden=state.bandSelection.size===0;};
+      updateShow();
+      dialog.addEventListener('click',event=>{
+        if(event.target!==dialog)return;
+        const r=dialog.getBoundingClientRect();
+        if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
+      });
       const groups=new Map();for(const r of state.rowsAll){const art=bandArt(r);if(!groups.has(art))groups.set(art,[]);groups.get(art).push(r);}
       const grid=document.createElement('div');grid.className='band-art-grid';dialog.append(grid);
       for(const [art,rows] of groups){const button=document.createElement('button');button.type='button';button.dataset.band=art;button.setAttribute('aria-pressed',String(state.bandSelection.has(art)));
         const label=bandGroupLabel(art,rows);
         if(art){const img=document.createElement('img');img.src=art;img.alt='';img.loading='lazy';img.onerror=()=>{img.hidden=true;};button.append(img);}
         const text=document.createElement('span');text.textContent=label+' ('+rows.length+')';button.append(text);grid.append(button);
-        button.addEventListener('click',()=>{state.bandSelection.has(art)?state.bandSelection.delete(art):state.bandSelection.add(art);button.setAttribute('aria-pressed',String(state.bandSelection.has(art)));applyAll();});
+        button.addEventListener('click',()=>{state.bandSelection.has(art)?state.bandSelection.delete(art):state.bandSelection.add(art);button.setAttribute('aria-pressed',String(state.bandSelection.has(art)));updateShow();applyAll();});
       }
     });
   });
