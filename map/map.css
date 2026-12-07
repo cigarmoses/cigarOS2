@@ -1067,3 +1067,12 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 
 /* Orange bucket artwork, option B. Retain an explicit selection cue on shop cards. */
 #shopCard .map-card-bucket.active{background:color-mix(in srgb,#ff641d 18%,transparent)!important;border-radius:7px;}
+
+/* Reference-inspired compass rose; neutral in day, luminous blue in night. */
+.map-page #mapLocateBtn{color:#747780;}
+.map-page #mapLocateBtn .gps-compass{width:26px;height:26px;overflow:visible;}
+.gps-compass-facet{fill:#d3d4d8;}.gps-compass-center{fill:#eceef1;}
+[data-theme="dark"] .map-page #mapLocateBtn{color:#a9e5ff;}
+[data-theme="dark"] .gps-compass{filter:drop-shadow(0 0 2px #26a6ff) drop-shadow(0 0 4px #0872cd);}
+[data-theme="dark"] .gps-compass-facet{fill:#fff;opacity:.88;}
+[data-theme="dark"] .gps-compass-center{fill:#10294e;}
