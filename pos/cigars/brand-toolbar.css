@@ -18,3 +18,10 @@
 html[data-theme=light] .brand-choice-dialog{background:#fff;color:#10131b}
 html[data-theme=light] .brand-controls .pill-btn{color:#626674}
 .brand-page button:focus-visible{outline:3px solid #5f9ddd;outline-offset:3px}
+
+/* Keep the band filter's confirmation action visible for long art lists. */
+.brand-choice-dialog.band-choice-dialog{padding-top:0}
+.band-choice-dialog .band-choice-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 12px;background:#101d30}
+.band-choice-dialog .band-choice-header h2{margin:0;font-size:24px}
+.brand-choice-dialog .band-show{min-width:70px;min-height:44px;border:0;border-radius:24px;background:#0a84ff;color:#fff;font-size:17px;font-weight:600;padding:10px 19px;box-shadow:none;flex-shrink:0}
+html[data-theme=light] .band-choice-dialog .band-choice-header{background:#fff}

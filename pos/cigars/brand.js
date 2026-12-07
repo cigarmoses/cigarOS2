@@ -1345,9 +1345,11 @@
   }
   function openChoiceDialog(title,trigger,fill){
     const dialog=document.createElement('dialog');dialog.className='brand-choice-dialog';
-    const heading=document.createElement('h2');heading.textContent=title;if(title==='Sort'){heading.tabIndex=-1;heading.setAttribute('autofocus','');}dialog.append(heading);
-    const close=document.createElement('button');close.type='button';close.className='choice-close';close.textContent='Done';close.addEventListener('click',()=>dialog.close());
-    fill(dialog);dialog.append(close);document.body.append(dialog);
+    const band=title==='Band art';
+    const heading=document.createElement('h2');heading.textContent=title;if(title==='Sort'){heading.tabIndex=-1;heading.setAttribute('autofocus','');}
+    const close=document.createElement('button');close.type='button';close.textContent=band?'Show':'Done';close.className=band?'band-show':'choice-close';close.addEventListener('click',()=>dialog.close());
+    if(band){dialog.classList.add('band-choice-dialog');const header=document.createElement('header');header.className='band-choice-header';header.append(heading,close);dialog.append(header);}else dialog.append(heading);
+    fill(dialog);if(!band)dialog.append(close);document.body.append(dialog);
     dialog.setAttribute('aria-label',title);dialog.addEventListener('close',()=>{dialog.remove();trigger?.focus();},{once:true});dialog.showModal();
   }
   btnBands?.addEventListener('click',()=>{
