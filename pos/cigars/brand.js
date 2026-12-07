@@ -1345,7 +1345,7 @@
   }
   function openChoiceDialog(title,trigger,fill){
     const dialog=document.createElement('dialog');dialog.className='brand-choice-dialog';
-    const band=title==='Band art';
+    const band=title==='Filter by band art';
     const heading=document.createElement('h2');heading.textContent=title;if(title==='Sort'){heading.tabIndex=-1;heading.setAttribute('autofocus','');}
     const close=document.createElement('button');close.type='button';close.textContent=band?'Show':'Done';close.className=band?'band-show':'choice-close';close.addEventListener('click',()=>dialog.close());
     if(band){dialog.classList.add('band-choice-dialog');const header=document.createElement('header');header.className='band-choice-header';header.append(heading,close);dialog.append(header);}else dialog.append(heading);
@@ -1354,7 +1354,7 @@
   }
   btnBands?.addEventListener('click',()=>{
     if(btnBands.disabled)return;
-    openChoiceDialog('Band art',btnBands,dialog=>{
+    openChoiceDialog('Filter by band art',btnBands,dialog=>{
       const show=dialog.querySelector('.band-show');
       const updateShow=()=>{show.hidden=state.bandSelection.size===0;};
       updateShow();
