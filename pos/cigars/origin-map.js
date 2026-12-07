@@ -29,7 +29,10 @@ function parse(value, role){
  }
  return result.filter(x=>x.region||!result.some(y=>y.code===x.code&&y.region));
 }
-let geoPromise, sdkPromise, map, popup, marker, mapReady, dialog, selectionToken=0;
+let geoPromise, sdkPromise, map, mapReady, dialog, selectionToken=0;
+let popups=[],markers=[];
+const iso2={NIC:'NI',DOM:'DO',HND:'HN',ECU:'EC',CUB:'CU',MEX:'MX',USA:'US',BRA:'BR',IDN:'ID',CMR:'CM',COL:'CO',PER:'PE',CRI:'CR',PAN:'PA',PHL:'PH',IND:'IN',CHN:'CN',ITA:'IT',ESP:'ES',JAM:'JM',GTM:'GT',PRY:'PY',ARG:'AR',TZA:'TZ'};
+function flag(code){return Array.from(iso2[code]||'').map(c=>String.fromCodePoint(127397+c.charCodeAt(0))).join('')}
 const geo=()=>geoPromise||=(fetch(PATH).then(r=>{if(!r.ok)throw Error("Map boundary data unavailable");return r.json()}));
 function sdk(){
  if(window.mapboxgl)return Promise.resolve(window.mapboxgl);
@@ -41,7 +44,7 @@ function sdk(){
 function getDialog(){
  if(dialog)return dialog;
  dialog=document.createElement("dialog");dialog.id="origin-map-dialog";dialog.setAttribute("aria-label","Tobacco Origin");
- dialog.innerHTML='<div id="origin-map-canvas"></div><div class="origin-map-header"><span class="origin-map-title">Tobacco Origin</span><button class="origin-map-close" type="button" aria-label="Close map">×</button></div><div class="origin-map-choices"></div><div class="origin-map-status" role="status">Loading terrain…</div>';
+ dialog.innerHTML='<div id="origin-map-canvas"></div><div class="origin-map-header"><button class="origin-map-close" type="button" aria-label="Close map">×</button></div><div class="origin-map-status" role="status">Loading terrain…</div>';
  document.body.append(dialog);dialog.querySelector(".origin-map-close").onclick=()=>dialog.close();
  dialog.addEventListener("close",()=>{selectionToken++;});
  return dialog;
@@ -57,8 +60,9 @@ function ensureMap(gl){
    clearTimeout(timer);
    try{map.addSource("origin-dem",{type:"raster-dem",url:"mapbox://mapbox.mapbox-terrain-dem-v1",tileSize:512,maxzoom:14});map.setTerrain({source:"origin-dem",exaggeration:1.5});}catch(e){console.warn("Terrain unavailable",e)}
    map.addSource("origin-selection",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-   map.addLayer({id:"origin-fill",type:"fill",source:"origin-selection",paint:{"fill-color":"#f5cf73","fill-opacity":0.12}});
-   map.addLayer({id:"origin-outline",type:"line",source:"origin-selection",paint:{"line-color":"#ffdd92","line-width":2.4,"line-opacity":0.95}});
+   map.addLayer({id:"origin-fill",type:"fill",source:"origin-selection",paint:{"fill-color":"#f6ce6a","fill-opacity":0.28}});
+   map.addLayer({id:"origin-outline-shadow",type:"line",source:"origin-selection",paint:{"line-color":"#392b18","line-width":7.2,"line-opacity":0.9}});
+   map.addLayer({id:"origin-outline",type:"line",source:"origin-selection",paint:{"line-color":"#f4c95f","line-width":4.2,"line-opacity":1}});
    resolve(map);
   });
  });
@@ -71,7 +75,7 @@ function bounds(f){
 }
 async function open(value,role,targets){
  const d=getDialog();if(!d.open)d.showModal();status("Loading terrain…");
- const box=d.querySelector(".origin-map-choices");box.replaceChildren();
+
  const current=++selectionToken;
  try{
  const [data,gl]=await Promise.all([geo(),sdk()]);
@@ -80,31 +84,39 @@ async function open(value,role,targets){
  if(!available.length){status("No verified geographic location in this field.");return}
  await ensureMap(gl);if(current!==selectionToken)return;
  map.resize();
- function choose(item){
-  box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.choice===item.code+(item.region||""))));
-  const f=item.feature, name=f.properties.name, center=item.coords||f.properties.label;
-  map.getSource("origin-selection").setData({type:"FeatureCollection",features:[f]});
-  const b=bounds(f);
-  if(center&&Number.isFinite(center[0])&&Number.isFinite(center[1])){
-   // Wide context, not a close crop. Large countries retain broad country context.
-   const span=Math.max(b[1][0]-b[0][0],b[1][1]-b[0][1]);
-   const zoom=span>60?2.5:span>25?3.2:span>11?4:span>5?5:5.6;
+ popups.forEach(p=>p.remove());markers.forEach(m=>m.remove());popups=[];markers=[];
+ const groups=[...new Map(available.map(item=>[item.code,{code:item.code,feature:item.feature,items:available.filter(t=>t.code===item.code)}])).values()];
+ map.getSource("origin-selection").setData({type:"FeatureCollection",features:groups.map(g=>g.feature)});
+ const extents=groups.map(g=>bounds(g.feature));
+ const combined=[[Math.min(...extents.map(b=>b[0][0])),Math.min(...extents.map(b=>b[0][1]))],[Math.max(...extents.map(b=>b[1][0])),Math.max(...extents.map(b=>b[1][1]))]];
+ const span=Math.max(combined[1][0]-combined[0][0],combined[1][1]-combined[0][1]);
+ const zoom=span>60?2.5:span>25?3.2:span>11?4:span>5?5:5.6;
+ if(groups.length===1){
+   const g=groups[0],center=g.items.length===1&&g.items[0].coords||g.feature.properties.label;
    map.jumpTo({center,zoom,pitch:35,bearing:0});
-   popup?.remove();marker?.remove();
-   const dot=document.createElement("div");dot.className="origin-map-dot";
-   marker=new gl.Marker({element:dot,anchor:"center"}).setLngLat(center).addTo(map);
-   const content=document.createElement("div"),heading=document.createElement("div"),caption=document.createElement("div");
-   heading.className="origin-map-country";heading.textContent=item.region||name;
-   caption.className="origin-map-caption";caption.textContent=item.region?name+" • "+role:role==="Origin"?"Rolling country":role+" • Country";
-   content.append(heading,caption);
-   popup=new gl.Popup({closeButton:false,closeOnClick:false,anchor:"bottom",offset:13,maxWidth:"240px"}).setLngLat(center).setDOMContent(content).addTo(map);
-  }
-  status("");
+ }else{
+   // Fit all countries together before placing callouts, keeping surrounding countries visible.
+   const w=map.getContainer().clientWidth,h=map.getContainer().clientHeight;
+   map.jumpTo({pitch:0,bearing:0});
+   map.fitBounds(combined,{padding:{top:Math.min(130,h*.22),bottom:Math.min(125,h*.22),left:Math.min(48,w*.12),right:Math.min(48,w*.12)},maxZoom:zoom,duration:0});
  }
- if(available.length>1)available.forEach(item=>{
-  const b=document.createElement("button");b.type="button";b.className="origin-map-choice";b.dataset.choice=item.code+(item.region||"");b.textContent=item.region||item.feature.properties.name;b.onclick=()=>choose(item);box.append(b)
+ const roleLabel=role==="Origin"?"Rolled in":role.charAt(0).toUpperCase()+role.slice(1)+" origin";
+ const labelGroups=groups.map(g=>({...g,center:g.items.length===1&&g.items[0].coords||g.feature.properties.label})).filter(g=>g.center&&Number.isFinite(g.center[0])&&Number.isFinite(g.center[1])).sort((a,b)=>map.project(a.center).y-map.project(b.center).y);
+ labelGroups.forEach((g,i)=>{
+   const center=g.center,name=g.feature.properties.name,regionNames=g.items.filter(x=>x.region).map(x=>x.region);
+   const dot=document.createElement("div");dot.className="origin-map-dot";
+   markers.push(new gl.Marker({element:dot,anchor:"center"}).setLngLat(center).addTo(map));
+   const content=document.createElement("div"),heading=document.createElement("div"),caption=document.createElement("div"),emoji=document.createElement("span"),nameText=document.createElement("span");
+   heading.className="origin-map-country";emoji.className="origin-map-flag";emoji.textContent=flag(g.code);emoji.setAttribute("aria-hidden","true");nameText.textContent=name;
+   heading.append(emoji,nameText);
+   caption.className="origin-map-caption";caption.textContent=roleLabel;
+   content.append(heading,caption);
+   if(regionNames.length){const region=document.createElement("div");region.className="origin-map-region";region.textContent=regionNames.join(" · ");content.append(region);}
+   // Alternate label directions in a combined view to avoid covering neighboring callouts.
+   const anchor=labelGroups.length>1&&i%2===1?"top":"bottom";
+   popups.push(new gl.Popup({closeButton:false,closeOnClick:false,anchor,offset:16,maxWidth:"250px"}).setLngLat(center).setDOMContent(content).addTo(map));
  });
- choose(available[0]);
+ status("");
  }catch(e){if(current===selectionToken)status("Map unavailable. "+role+": "+value);}
 }
 const icon='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5" stroke-linecap="round"/><circle cx="10" cy="6" r=".65" fill="currentColor" stroke="none"/></svg>';
