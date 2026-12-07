@@ -16,7 +16,7 @@ const regions=[
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function has(s,v){return new RegExp("(^|[^a-z])"+norm(v).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z])","i").test(s)}
 function parse(value, role){
- const s=norm(value).replace(/\b(cuban|habano|sumatra|connecticut|cameroon|ecuadorian|nicaraguan|dominican|honduran|mexican|brazilian|indonesian)\s*[- ]?seed\b/g,""), result=[];
+ const s=norm(value).replace(/\bpiloto\s+cuban(?:o)?\b/g,"piloto").replace(/\b(cuban|habano|sumatra|connecticut|cameroon|ecuadorian|nicaraguan|dominican|honduran|mexican|brazilian|indonesian)\s*[- ]?seed\b/g,""), result=[];
  for(const [code,list] of Object.entries(aliases)){
    // Connecticut may be a wrapper seed from Ecuador, not a US origin.
    const v=code==="USA"?list.filter(a=>!["connecticut","pennsylvania","kentucky","broadleaf connecticut"].includes(a)):list;
@@ -113,7 +113,9 @@ async function open(value,role,targets){
    content.append(heading,caption);
    if(regionNames.length){const region=document.createElement("div");region.className="origin-map-region";region.textContent=regionNames.join(" · ");content.append(region);}
    // Alternate label directions in a combined view to avoid covering neighboring callouts.
-   const anchor=labelGroups.length>1&&i%2===1?"top":"bottom";
+   const vertical=labelGroups.length>1&&i%2===1?"top":"bottom";
+   const x=map.project(center).x,w=map.getContainer().clientWidth;
+   const anchor=x<135?vertical+"-left":x>w-135?vertical+"-right":vertical;
    popups.push(new gl.Popup({closeButton:false,closeOnClick:false,anchor,offset:16,maxWidth:"250px"}).setLngLat(center).setDOMContent(content).addTo(map));
  });
  status("");
