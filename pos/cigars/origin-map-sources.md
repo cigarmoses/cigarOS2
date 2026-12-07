@@ -1,0 +1,2 @@
+# Geographic sources
+Country boundaries and label points: Natural Earth, 1:110m Admin 0 Countries (public domain), https://www.naturalearthdata.com/about/terms-of-use/; source https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson. Generalized country outlines are not survey boundaries. Satellite imagery, terrain and base map: existing Mapbox GL JS integration, attribution retained. Regional pins refer to named places, not a precise farm. No region inferred when only a country is documented.

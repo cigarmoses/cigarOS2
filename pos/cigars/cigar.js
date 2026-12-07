@@ -1268,7 +1268,7 @@
             <div class="cd-tobacco-row"><div class="cd-card-label">Wrapper</div><div class="cd-tobacco-value wrap-text">${escapeHTML(wrapper)}</div></div>
             <div class="cd-tobacco-row"><div class="cd-card-label">Binder</div><div class="cd-tobacco-value wrap-text">${escapeHTML(binder)}</div></div>
             <div class="cd-tobacco-row"><div class="cd-card-label">Filler</div><div class="cd-tobacco-value wrap-text">${escapeHTML(filler)}</div></div>
-            <div class="cd-origin-inline"><span class="cd-origin-inline-text">Rolled in ${escapeHTML(origin)}</span>${flag?`<span class="cd-flag" aria-hidden="true">${flag}</span>`:""}</div>
+            <div class="cd-origin-inline">${flag?`<span class="cd-flag" aria-hidden="true">${flag}</span>`:""}<span class="cd-origin-inline-text">Rolled in ${escapeHTML(origin)}</span></div>
           </div>
           ${accolades.length?`<div class="cd-accolades-inline">${renderAccolades(accolades)}</div>`:""}
           <div class="cd-actions">
