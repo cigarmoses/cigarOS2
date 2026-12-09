@@ -35,6 +35,28 @@
   let listOpen = false;
   let clusterEventsWired = false;
   let currentTheme = "light";
+  // Permanently closed location identities (verified audit, 2026-12-09).
+  // Match address and ZIP as well as slug so a later relocation is not hidden.
+  const closedMapIdentity = shop => [shop.slug, shop.address1, shop.zip]
+    .map(value => String(value ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "")).join("|");
+  const CLOSED_MAP_LOCATIONS = new Set([
+    "capitol|919ecolfaxave|80218",
+    "thompsoncigarco|5401hangarcourt|33634",
+    "cigarjazz|2820peachtreeindustrialblvdstej|30097",
+    "cigaryinc|139skokieblvd|60091",
+    "michaelscigarbar|1exhangest|01608",
+    "vitola121|121mainstreet|21401",
+    "davidoffgenevadowntown|225libertystreet|10281",
+    "natsherman|12e42ndstreet|100176901",
+    "mthoodcigarco|37333us26|97055",
+    "blendbardavidoffcigarsnashvilletennessee37219|508churchst|37219",
+    "churchillsfinecigarsv|640smillavenue|85281",
+    "churchillsfinecigarsv|640smillave117|85281",
+    "cigarboxberwick|131frontstreet|18603",
+    "cigarboxberwick|131wfrontst|18603",
+    "warfightertobacco|625madisonstreet|68317",
+    "michaelscigarbar|1exchangest|01608"
+  ]);
   const PITTSBURGH = new Set(["cigarsinternationalbridgeville","smokecigarshopandlounge","smokestack","cigarvaultoakdale","bloomcigarcompany","burnrockypatelpittsburgh","cigarro","jernigans","leafandbeanstripdistrict","oldalleghenysmokeshop","justthetip","trialanderrorcigarlounge","tobaccolore","kapnospremiumcigars","leaninghousefinecigars","dirtydogcigarshoppe","puffsnstuff","superiorsmokeshoppes","superiorsmokeshoppeshomestead","napaprimechophouseandcigarbar","theblindfox","litcigarloungepittsburgh","1930cigarbar","smokinbrews","cigarbaratthelotedgewater","sassyashcigar","noblemencigar","nelsonloguastoirwin","nelsonloguastogreensburg","thedrawingroom","clubleafandbeanwashington","clubleafandbeancranberry","leafandbeanmcmurray","elfumador","veronanews","cigarfathers","smokerfriendlypennhills"]);
   const isPittsburgh = shop => PITTSBURGH.has(shopKey(shop));
   const isTAA = shop => isTruthy(shop.features?.taa || shop.TAA || shop.amenities?.taa);
@@ -454,6 +476,7 @@
       if (response.ok) verified = await response.json();
     } catch {}
     directory = data
+      .filter(shop => !CLOSED_MAP_LOCATIONS.has(closedMapIdentity(shop)))
       .filter(shop => isPittsburgh(shop) || isTAA(shop) || isTruthy(shop.features?.davidoff))
       .map((shop) => {
         const v = verified[shop.slug];
