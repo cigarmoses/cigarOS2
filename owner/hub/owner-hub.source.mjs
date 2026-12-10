@@ -1,0 +1,62 @@
+import {getUser,login,logout,handleAuthCallback,acceptInvite} from '@netlify/identity';
+const $=id=>document.getElementById(id);
+const status=msg=>{$('status').textContent=msg};
+let invitation=null,pickerReady=null;
+function display(user){
+ $('signin').hidden=!!user;
+ $('connected').hidden=!user;
+ $('ownerLabel').textContent=user?'Signed in as '+user.email:'';
+}
+async function initialize(){
+ try{
+  const result=await handleAuthCallback();
+  if(result?.type==='invite'&&result.token){invitation=result.token;$('login').hidden=true;$('invite').hidden=false;return}
+  display(await getUser());
+ }catch{status('Sign-in could not be verified. Please sign in again.')}
+}
+$('login').addEventListener('submit',async e=>{
+ e.preventDefault();try{await login($('email').value,$('password').value);$('password').value='';display(await getUser());status('Signed in.')}catch{status('Sign-in failed. Check your email and password.')}
+});
+$('invite').addEventListener('submit',async e=>{
+ e.preventDefault();if(!invitation)return;try{await acceptInvite(invitation,$('newpassword').value);invitation=null;$('newpassword').value='';display(await getUser());status('Invitation accepted.')}catch{status('Invitation could not be accepted.')}
+});
+$('logout').addEventListener('click',async()=>{try{await logout();display(null);status('Signed out.')}catch{status('Sign-out failed. Please close this tab.')}});
+function loadPicker(){
+ if(!pickerReady)pickerReady=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='https://apis.google.com/js/api.js';script.onload=()=>gapi.load('picker',{callback:resolve,onerror:reject,timeout:10000,ontimeout:reject});script.onerror=reject;document.head.append(script)
+ });return pickerReady;
+}
+async function post(endpoint,body={}){
+ const res=await fetch('/.netlify/functions/'+endpoint,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+ const response=await res.json();if(!res.ok)throw Error(response.error||'Connection unavailable.');return response
+}
+$('pick').addEventListener('click',async()=>{
+ $('pick').disabled=true;
+ try{
+ const config=await post('google-hub-picker-config');
+ await loadPicker();
+ const view=new google.picker.DocsView(google.picker.ViewId.SPREADSHEETS).setMode(google.picker.DocsViewMode.LIST);
+ const picker=new google.picker.PickerBuilder().addView(view).setOAuthToken(config.accessToken).setDeveloperKey(config.developerKey).setAppId(config.appId).setOrigin(location.origin).setCallback(async data=>{
+  if(data[google.picker.Response.ACTION]===google.picker.Action.CANCEL){$('pick').disabled=false;status('Selection cancelled.');return}
+  if(data[google.picker.Response.ACTION]!==google.picker.Action.PICKED)return;
+  try{const docs=data[google.picker.Response.DOCUMENTS];if(!Array.isArray(docs)||docs.length!==1)throw Error('Select one workbook only.');await post('google-hub-select',{fileId:docs[0][google.picker.Document.ID]});$('qa').disabled=false;status('Approved workbook verified. No data was changed.')}catch(e){status(e.message||'The selected workbook could not be verified.')}finally{$('pick').disabled=false}
+ }).build();
+ picker.setVisible(true);
+ }catch(e){$('pick').disabled=false;status(e.message||'Google Picker is unavailable.')}
+});
+$('qa').addEventListener('click',async()=>{
+ $('qa').disabled=true;
+ try{
+  const key='demo-test-001';
+  const current=await post('owner-hub-write',{action:'read',key});
+  const original=current.manufacturerBoxUPC;
+  if(original!=='000000000000'&&original!=='000000000017')throw Error('The fictional test barcode does not match the expected values. Nothing was changed.');
+  const expected=original==='000000000000'?'000000000017':'000000000000';
+  const result=await post('owner-hub-write',{key,previousUPC:original,manufacturerBoxUPC:expected});
+  if(result.manufacturerBoxUPC!==expected)throw Error('Save was not verified.');
+  const verified=await post('owner-hub-write',{action:'read',key});
+  if(verified.manufacturerBoxUPC!==expected)throw Error('The test barcode was not read back correctly.');
+  status('Test save verified in the private Google workbook. No live HUB data was affected.');
+ }catch(e){status(e.message||'The test could not be completed.')}finally{$('qa').disabled=false}
+});
+initialize();
