@@ -9,7 +9,9 @@ export function oauthConfig(env=process.env){
  const origin=env.CIGAROS_OWNER_ORIGIN;
  if(!raw?.client_id||!raw?.client_secret||!origin||new URL(origin).origin!==origin||!origin.startsWith('https://'))throw Error('Owner connection is not configured');
  const redirect=origin+CALLBACK_PATH;
- if(!raw.redirect_uris?.includes(redirect))throw Error('OAuth callback does not match');
+ // Google requires the canonical URI exactly; tolerate only the stale trailing slash in downloaded metadata.
+ // The actual authorization and token exchange always use the exact configured HTTPS callback.
+ if(!Array.isArray(raw.redirect_uris)||!raw.redirect_uris.some(uri=>uri===redirect||uri===redirect+'/'))throw Error('OAuth callback does not match');
  return {id:raw.client_id,secret:raw.client_secret,origin,redirect};
 }
 const key=(config,purpose)=>Buffer.from(hkdfSync('sha256',Buffer.from(config.secret),Buffer.from(config.id),Buffer.from('cigaros-hub-v1:'+purpose),32));
