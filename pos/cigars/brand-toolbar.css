@@ -31,3 +31,36 @@ html[data-theme=light] .band-choice-dialog .band-choice-header{background:#fff}
 .brand-page .brand-controls .stack-view-button{min-width:44px;padding:10px 12px;display:grid;place-items:center}.brand-page .stack-view-button[aria-pressed=true]{background:#57a87530;color:inherit;border-color:#72b78d}.brand-list.is-photo-stack{display:block}.stack-cigar-row{margin:0 0 30px;padding:0 8px}.stack-cigar-toggle{position:relative;width:100%;display:block;background:none;border:0;padding:18px 0 0;color:inherit;cursor:pointer}.stack-expand-mark{position:absolute;right:8px;top:-4px;font-size:25px;font-weight:600}.stack-cigar-toggle .favorite-photo-art{display:block;width:100%;height:auto;max-height:150px;filter:drop-shadow(0 8px 8px #0003)}.stack-cigar-detail{border-radius:22px;background:rgba(135,145,165,.14);padding:16px;margin-top:14px}.stack-cigar-detail[hidden]{display:none!important}.stack-cigar-detail h3{margin:0 0 12px;font-size:21px}.stack-cigar-detail dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}.stack-cigar-detail dt{color:var(--muted,#9299a7)}.stack-cigar-detail dd{margin:0;text-align:right}.stack-actions{display:flex;gap:10px}.stack-actions>*{flex:1;display:grid;place-items:center;border:0;border-radius:18px;min-height:44px;background:#007aff20;color:inherit;font:600 16px -apple-system,BlinkMacSystemFont,sans-serif;text-decoration:none}
 
 .inline-band-art{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 12px}.inline-band-art[hidden],.inline-band-art button[hidden]{display:none!important}.inline-band-art button{border:0;background:transparent;border-radius:14px;min-width:0;padding:6px;display:grid;place-items:center}.inline-band-art button[aria-pressed=true]{background:#5aaf7940;box-shadow:inset 0 0 0 1px #60ad80}.inline-band-art img{width:100%;height:60px;object-fit:contain;display:block}
+
+/* Compact native-looking controls and bottom sheets, scoped to brand browsing. */
+.brand-page .brand-controls{gap:8px;flex-wrap:wrap}
+.brand-page .brand-controls .pill-btn:not(.band-icon-button){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;height:42px;min-height:42px;border-radius:999px;padding:0 13px;font:500 16px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;box-shadow:none;border:1px solid rgba(141,147,160,.34);background:transparent;color:var(--text)}
+.brand-page .brand-controls .pill-btn svg{width:18px;height:18px;flex:none}
+html[data-theme=light] .brand-page .brand-controls .pill-btn:not(.band-icon-button){color:#4b4d52;border-color:#d2d3d7}
+dialog.brand-slide-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(640px,100vw);max-width:100vw;height:75vh;height:75dvh;max-height:75dvh;box-sizing:border-box;border:0;border-radius:24px 24px 0 0;padding:0 16px max(12px,env(safe-area-inset-bottom));background:#101d30;color:#eff2f7;overflow:auto;overscroll-behavior:contain;box-shadow:0 -12px 50px #0003}
+dialog.brand-slide-sheet:not(.brand-filter-dialog)[open]{display:flex;flex-direction:column}
+dialog.brand-slide-sheet::backdrop{background:rgba(0,0,0,.48);backdrop-filter:blur(3px)}
+dialog.brand-slide-sheet::before{content:"";display:block;width:36px;height:4px;border-radius:999px;margin:11px auto 8px;background:#8d929a;opacity:.65;flex:none}
+html[data-theme=light] dialog.brand-slide-sheet{background:#fff;color:#17191f}
+.brand-slide-sheet .choice-sheet-header{position:sticky;top:0;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;min-height:48px;z-index:4;background:inherit;border-bottom:1px solid rgba(150,155,165,.20);margin:0 -16px;padding:0 16px}
+.brand-slide-sheet .choice-sheet-header h2{grid-column:2;margin:0;text-align:center;font:600 21px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;letter-spacing:-.02em}
+.brand-slide-sheet .choice-sheet-header .choice-exit{grid-column:3;border:0;background:transparent;color:inherit;padding:0;font:400 26px/1 system-ui;min-height:44px}
+.brand-slide-sheet .sort-choice{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin:0;text-align:left;border:0;border-bottom:1px solid rgba(155,160,170,.22);border-radius:0;padding:16px 0;background:transparent;color:inherit;font:400 18px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;flex:none;min-height:54px}
+.brand-slide-sheet .sort-choice[aria-pressed=true]{background:transparent;border-bottom:1px solid rgba(155,160,170,.22)}
+.brand-slide-sheet .sort-choice::after{content:"";display:block;width:20px;height:20px;border:2px solid currentColor;border-radius:50%;opacity:.50;flex:none;box-sizing:border-box}
+.brand-slide-sheet .sort-choice[aria-pressed=true]::after{opacity:1;background:currentColor;box-shadow:inset 0 0 0 3px #101d30}
+html[data-theme=light] .brand-slide-sheet .sort-choice[aria-pressed=true]::after{box-shadow:inset 0 0 0 3px #fff}
+.brand-slide-sheet .choice-text{display:flex;flex-direction:column;gap:7px}
+.brand-slide-sheet .choice-text small{font-size:15px;font-weight:400;line-height:1.25;opacity:.65}
+.brand-slide-sheet .choice-sheet-footer{position:sticky;bottom:0;margin-top:auto;padding:12px 0 0;background:inherit;z-index:3}
+.brand-slide-sheet .choice-close{border:0;border-radius:999px;background:#007aff;color:#fff;min-height:44px;margin:0;padding:10px 18px;font:600 17px system-ui}
+.brand-filter-dialog.brand-slide-sheet{padding:0 max(12px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom))}
+.brand-filter-dialog.brand-slide-sheet form{padding:8px 6px 12px}
+.brand-filter-dialog.brand-slide-sheet header{position:sticky;top:0;background:inherit;z-index:5;min-height:48px}
+.brand-filter-dialog.brand-slide-sheet footer{position:sticky;bottom:0;padding:12px 0 0;background:inherit;z-index:5}
+.brand-filter-dialog.brand-slide-sheet header h2{font-size:21px;font-weight:600}
+.brand-filter-dialog.brand-slide-sheet header button{border:0;background:transparent;font-size:27px;font-weight:400}
+.brand-filter-dialog.brand-slide-sheet footer button{border-radius:999px}
+html[data-theme=light] .brand-filter-dialog.brand-slide-sheet header,html[data-theme=light] .brand-filter-dialog.brand-slide-sheet footer{background:#fff}
+html[data-theme=dark] .brand-filter-dialog.brand-slide-sheet header,html[data-theme=dark] .brand-filter-dialog.brand-slide-sheet footer{background:#101d30}
+@media(prefers-reduced-motion:no-preference){dialog.brand-slide-sheet[open]{animation:brand-slide-in .22s ease-out}@keyframes brand-slide-in{from{transform:translateY(100%)}to{transform:translateY(0)}}}

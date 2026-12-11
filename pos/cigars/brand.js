@@ -1285,10 +1285,17 @@
   const stackExpanded=new Set();
   const stackButton=document.createElement("button");
   stackButton.type="button";stackButton.className="pill-btn stack-view-button";
-  stackButton.setAttribute("aria-label","Stacked cigar photos");stackButton.setAttribute("aria-pressed","false");
-  stackButton.innerHTML='<svg viewBox="0 0 28 24" width="27" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="22" height="5" rx="2.5"/><rect x="3" y="9.5" width="22" height="5" rx="2.5"/><rect x="3" y="17" width="22" height="5" rx="2.5"/></svg>';
+  stackButton.setAttribute("aria-label","View");stackButton.setAttribute("aria-haspopup","dialog");stackButton.setAttribute("aria-expanded","false");
+  stackButton.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>View</span>';
   document.querySelector("#btn-sort")?.after(stackButton);
-  stackButton.addEventListener("click",()=>{stackMode=!stackMode;stackExpanded.clear();stackButton.setAttribute("aria-pressed",String(stackMode));stackButton.setAttribute("aria-label",stackMode?"Return to standard list":"Stacked cigar photos");applyAll();});
+  function setStackView(enabled){if(stackMode===enabled)return;stackMode=enabled;stackExpanded.clear();applyAll();}
+  stackButton.addEventListener("click",()=>openChoiceDialog("View",stackButton,dialog=>{
+    for(const [enabled,label,description] of [[false,"List","Compact rows with cigar specifications"],[true,"Stacked","Cigar photos, front and center"]]){
+      const choice=document.createElement("button");choice.type="button";choice.className="sort-choice view-choice";choice.setAttribute("aria-pressed",String(stackMode===enabled));
+      const content=document.createElement("span");content.className="choice-text";const title=document.createElement("span");title.textContent=label;const subtitle=document.createElement("small");subtitle.textContent=description;content.append(title,subtitle);choice.append(content);dialog.append(choice);
+      choice.addEventListener("click",()=>{setStackView(enabled);dialog.close();});
+    }
+  }));
   async function stackPhoto(r,revision){
     const item=favoritePayload(r);let local=null;try{local=await Favorites.localImage(resolveDetailKey(r)||resolveFavoriteKey(r));}catch{}
     if(revision!==stackRevision)return null;
@@ -1406,9 +1413,19 @@
     const band=title==='Filter by band art';
     const heading=document.createElement('h2');heading.textContent=title;if(title==='Sort'){heading.tabIndex=-1;heading.setAttribute('autofocus','');}
     const close=document.createElement('button');close.type='button';close.textContent=band?'Show':'Done';close.className=band?'band-show':'choice-close';close.addEventListener('click',()=>dialog.close());
-    if(band){dialog.classList.add('band-choice-dialog');const header=document.createElement('header');header.className='band-choice-header';header.append(heading,close);dialog.append(header);}else dialog.append(heading);
-    fill(dialog);if(!band)dialog.append(close);document.body.append(dialog);
-    dialog.setAttribute('aria-label',title);dialog.addEventListener('close',()=>{dialog.remove();trigger?.focus();},{once:true});dialog.showModal();
+    if(band){dialog.classList.add('band-choice-dialog');const header=document.createElement('header');header.className='band-choice-header';header.append(heading,close);dialog.append(header);}else{
+      dialog.classList.add('brand-slide-sheet');
+      const header=document.createElement('header');header.className='choice-sheet-header';
+      const exitButton=document.createElement('button');exitButton.type='button';exitButton.className='choice-exit';exitButton.textContent='×';exitButton.setAttribute('aria-label','Close '+title);exitButton.addEventListener('click',()=>dialog.close());
+      header.append(heading,exitButton);dialog.append(header);
+    }
+    fill(dialog);if(!band){const footer=document.createElement('footer');footer.className='choice-sheet-footer';footer.append(close);dialog.append(footer);}
+    document.body.append(dialog);
+    dialog.setAttribute('aria-label',title);
+    const oldOverflow=document.body.style.overflow;
+    dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
+    dialog.addEventListener('close',()=>{document.body.style.overflow=oldOverflow;dialog.remove();trigger?.setAttribute('aria-expanded','false');trigger?.focus();},{once:true});
+    dialog.showModal();document.body.style.overflow='hidden';trigger?.setAttribute('aria-expanded','true');
   }
   btnBands?.addEventListener('click',()=>{
     if(btnBands.disabled)return;
@@ -1442,17 +1459,17 @@
   // Live filters: Cancel/Escape restores the complete pre-dialog selection.
   const brandFilterFields=[['vitola','Vitola',resolveVitola],['strength','Strength',resolveStrength],['shape','Shape',resolveShape],['shade','Wrapper shade',resolveShade]];
   let brandFiltersDialog=null;
-  function updateFilterLabel(){const count=Object.values(state.filters).reduce((sum,set)=>sum+set.size,0)+Object.values(state.ranges).filter(Boolean).length+(state.lengthAbove8?1:0);if(btnFilters)btnFilters.textContent=count?`Filters (${count})`:'Filters';}
+  function updateFilterLabel(){const count=Object.values(state.filters).reduce((sum,set)=>sum+set.size,0)+Object.values(state.ranges).filter(Boolean).length+(state.lengthAbove8?1:0);if(btnFilters){const label=count?`Filter (${count})`:'Filter';const text=btnFilters.querySelector('.control-label');if(text)text.textContent=label;else btnFilters.textContent=label;btnFilters.setAttribute('aria-label',label);}}
   function openBrandFilters(){
     if(brandFiltersDialog?.open)return;
     const originalFilters=Object.fromEntries(Object.entries(state.filters).map(([key,set])=>[key,new Set(set)]));
     const originalRanges=Object.fromEntries(Object.entries(state.ranges).map(([key,value])=>[key,value?[...value]:null]));
     const originalLengthAbove8=state.lengthAbove8,originalSearch=state.search,originalBandSelection=new Set(state.bandSelection);
     let committed=false;
-    const dialog=document.createElement('dialog');dialog.className='brand-filter-dialog brand-filter-visual';dialog.setAttribute('aria-labelledby','brand-filter-title');
+    const dialog=document.createElement('dialog');dialog.className='brand-filter-dialog brand-filter-visual brand-slide-sheet';dialog.setAttribute('aria-labelledby','brand-filter-title');
     dialog.innerHTML='<form method="dialog"><header><h2 id="brand-filter-title">Filters</h2><button type="button" data-filter-cancel aria-label="Cancel and close filters">×</button></header><p class="brand-filter-live" role="status" aria-live="polite"></p><label class="brand-filter-search-label"><input type="search" aria-label="Search filter options" class="brand-filter-search" placeholder="Search" autocomplete="off"></label><div class="brand-filter-options"></div><p class="brand-filter-empty" hidden>No matching options.</p><footer><button type="button" data-filter-clear>Clear Filters</button><button type="button" data-filter-cancel>Cancel</button><button type="submit" class="brand-filter-apply">Done</button></footer></form>';
     const options=dialog.querySelector('.brand-filter-options');
-    const live=()=>{applyAll();updateFilterLabel();const count=listEl?.querySelectorAll('.brand-row').length||0;dialog.querySelector('.brand-filter-live').textContent=`${count} cigar${count===1?'':'s'}`;};
+    const live=()=>{applyAll();updateFilterLabel();};
     const asset='/pos/cigars/filter-assets/';
     const rangeRefresh=[];
     function addRange(key,label,low,high,step,defaults){
