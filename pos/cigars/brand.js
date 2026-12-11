@@ -1385,9 +1385,15 @@
     const controls=$(".brand-controls");if(!controls)return;
     if(!inlineBandRail){inlineBandRail=document.createElement("div");inlineBandRail.className="inline-band-art";inlineBandRail.setAttribute("role","group");inlineBandRail.setAttribute("aria-label","Filter by band art");controls.before(inlineBandRail);}
     const groups=new Map();for(const r of state.rowsAll){const art=bandArt(r);if(!art)continue;if(!groups.has(art))groups.set(art,[]);groups.get(art).push(r);}
-    const signature=[...groups.keys()].join("|");
+    const entries=[...groups];
+    if(brandIdentity(state.brand)==="cohiba"){
+      const order=["bandblack","bandblue","bandconnecticut","bandrubicon","bandnicaragua","bandpurodominicana","bandreddot","bandriviera","bandroyale","bandmacassar"];
+      const rank=art=>{const file=art.split("/").pop()?.replace(/\.[^.]+$/,"").toLowerCase(),i=order.indexOf(file);return art.includes("/bandart/cohiba/")&&i>=0?i:order.length;};
+      entries.sort(([a],[b])=>rank(a)-rank(b));
+    }
+    const signature=entries.map(([art])=>art).join("|");
     if(signature!==inlineBandSignature){inlineBandSignature=signature;inlineBandRail.replaceChildren();
-      for(const [art,rows] of groups){const button=document.createElement("button");button.type="button";button.dataset.band=art;button.setAttribute("aria-label",bandGroupLabel(art,rows));button.hidden=true;
+      for(const [art,rows] of entries){const button=document.createElement("button");button.type="button";button.dataset.band=art;button.setAttribute("aria-label",bandGroupLabel(art,rows));button.hidden=true;
         const img=document.createElement("img");img.alt="";img.onload=()=>{button.hidden=false;inlineBandRail.hidden=false;};img.onerror=()=>{button.remove();if(state.bandSelection.delete(art))applyAll();inlineBandRail.hidden=!inlineBandRail.querySelector("button:not([hidden])");};img.src=art;button.append(img);
         button.addEventListener("click",()=>{if(state.bandSelection.has(art))state.bandSelection.delete(art);else state.bandSelection.add(art);applyAll();});inlineBandRail.append(button);
       }
