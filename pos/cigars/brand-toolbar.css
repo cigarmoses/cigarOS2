@@ -218,3 +218,26 @@ html[data-theme=light] .brand-filter-dialog.brand-slide-sheet footer [data-filte
 .brand-filter-dialog .ring-stage{aspect-ratio:1.4}
 .brand-filter-dialog .coin-caption{margin-top:7px;font-size:14px}
 .brand-filter-dialog .range-help{margin:5px 0 0}
+
+/* Bare SF Pro controls leave the live result count its own space. */
+.brand-page .brand-controls{
+  column-gap:clamp(2px,1vw,5px);padding:0 4px 4px;
+}
+html[data-theme] .brand-page .brand-controls .pill-btn:not(.band-icon-button){
+  flex:0 1 auto;min-width:44px;padding:0 clamp(5px,1.7vw,10px);
+  border:0;background:transparent;box-shadow:none;
+}
+html[data-theme=dark] .brand-page .brand-controls .pill-btn:not(.band-icon-button){color:#e9eef6}
+html[data-theme=light] .brand-page .brand-controls .pill-btn:not(.band-icon-button){color:#303b4d}
+html[data-theme] .brand-page .brand-controls .pill-btn:not(.band-icon-button):is(:active,[aria-expanded=true]){background:var(--glass2)}
+.brand-page .brand-controls .brand-result-count{
+  flex:0 0 auto;margin-inline-start:auto;padding-inline-start:8px;
+  font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+@media(max-width:365px){
+  .brand-page .brand-controls .brand-result-count{font-size:12px;padding-inline-start:4px}
+}
+/* Let the assigned artwork, not an image mask, define its corners. */
+.brand-page .brand-row > .brand-card-summary{column-gap:clamp(13px,4.3vw,19px)}
+.brand-page .brand-card-summary > .brand-icon-toggle,
+.brand-page .brand-card-summary .row-ico{border-radius:0;clip-path:none;mask:none}
