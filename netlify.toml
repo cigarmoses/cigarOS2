@@ -101,3 +101,8 @@
   from = "/shops/*"
   to = "/shops/index.html"
   status = 200
+
+# Native PNG rasterizer for the public link preview function only
+[functions."link-preview"]
+  node_bundler = "esbuild"
+  external_node_modules = ["sharp"]
