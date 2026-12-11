@@ -66,6 +66,8 @@
   let markers = [];
   let activeMarkerEl = null;
   let userMarker = null;
+  const requestedView = new URLSearchParams(location.search).get("view");
+  const initialShopView = ["favorites","bucket"].includes(requestedView) ? requestedView : null;
   let currentFilter = "shops";
   let openingPittsburgh = true;
   let dragStartY = null;
@@ -528,7 +530,11 @@
       add3DBuildings();
       addClusterLayers();
       addShopMarkers();
-      fitToPittsburgh(0);
+      if (!initialShopView) fitToPittsburgh(0);
+      else if (currentFilter === initialShopView) {
+        const savedShops = mappedSelection();
+        if (savedShops.length) fitToShops(savedShops);
+      }
 
       map.on("zoom", updateMarkerVisibility);
       map.on("moveend", updateMarkerVisibility);
@@ -1136,7 +1142,7 @@
     const results = directory.filter(matchesFilter).filter(s => !query || [shopName(s),shopCityState(s),shopAddress(s),s.state,s.zip].join(" ").toLowerCase().includes(query)).sort((a,b)=>shopName(a).localeCompare(shopName(b)));
     panel.hidden = !(listOpen || query);
     document.querySelectorAll(".map-filter[data-layer]").forEach(b => b.setAttribute("aria-expanded",String((b.dataset.layer===currentFilter||(b.dataset.layer==="lists"&&["taa","pittsburgh","visited"].includes(currentFilter))) && !panel.hidden)));
-    if (head) head.textContent = (currentFilter==="lists"?selectedList+" · ":currentFilter==="visited"?"Visited · ":currentFilter==="bucket"?"Bucket list · ":"")+results.length + (results.length===1 ? " shop" : " shops");
+    if (head) head.textContent = (currentFilter==="lists"?selectedList+" · ":currentFilter==="visited"?"Visited · ":currentFilter==="bucket"?"Bucket list · ":currentFilter==="favorites"?"Favorites · ":"")+results.length + (results.length===1 ? " shop" : " shops");
     list.replaceChildren();
     for (const shop of results) {
       const btn = document.createElement("button");
@@ -1227,6 +1233,7 @@
     applyTheme(savedTheme,false);
     await loadShops();
     wireUI();
+    if (initialShopView) selectMapLayer(initialShopView,true);
     initMap();
   }
 
