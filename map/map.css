@@ -1062,8 +1062,8 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 [data-theme="dark"] .map-page .map-search .map-theme-knob .icon-moon{display:block;}
 
 /* v74: improve readability of the two labeled map controls. */
-.map-page #mapFilterBtn,.map-page .map-filter[data-layer="lists"]{font-size:16px!important;}
-@media(max-width:350px){.map-page #mapFilterBtn,.map-page .map-filter[data-layer="lists"]{font-size:14px!important;}}
+.map-page #mapFilterBtn,.map-page #mapViewportListBtn{font-size:16px!important;}
+@media(max-width:350px){.map-page #mapFilterBtn,.map-page #mapViewportListBtn{font-size:14px!important;}}
 
 /* Orange bucket artwork, option B. Retain an explicit selection cue on shop cards. */
 #shopCard .map-card-bucket.active{background:color-mix(in srgb,#ff641d 18%,transparent)!important;border-radius:7px;}
@@ -1076,3 +1076,8 @@ html[data-theme="dark"] {--surface:rgba(18,40,76,.96);--ink:#f5f7fb;--sub:#aebdd
 [data-theme="dark"] .gps-compass{filter:drop-shadow(0 0 2px #26a6ff) drop-shadow(0 0 4px #0872cd);}
 [data-theme="dark"] .gps-compass-facet{fill:#fff;opacity:.88;}
 [data-theme="dark"] .gps-compass-center{fill:#10294e;}
+
+/* The toolbar opens the current map area; saved lists remain one tap away. */
+.map-results-toolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.map-saved-lists {min-height:44px;flex-shrink:0;padding:0 4px;border:0;background:transparent;color:var(--blue);font:inherit;font-size:14px;font-weight:600;}
+#mapViewportListBtn[aria-expanded="true"] {background:var(--control-active);color:white;}

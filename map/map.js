@@ -33,6 +33,7 @@
   let shops = [];
   let directory = [];
   let listOpen = false;
+  let viewportListOpen = false;
   let clusterEventsWired = false;
   let currentTheme = "light";
   // Permanently closed location identities (verified audit, 2026-12-09).
@@ -538,7 +539,13 @@
       }
 
       map.on("zoom", updateMarkerVisibility);
-      map.on("moveend", updateMarkerVisibility);
+      const updateViewport = () => {
+        updateMarkerVisibility();
+        if (viewportListOpen) renderResults();
+      };
+      map.on("moveend", updateViewport);
+      map.on("resize", updateViewport);
+      if (viewportListOpen) renderResults();
     });
     map.on("style.load", () => {
       if (!mapReady) return;
@@ -789,6 +796,7 @@
     });
 
     listOpen = false;
+    viewportListOpen = false;
     const search = $("#mapSearch");
     if (search) search.value = "";
     renderResults();
@@ -825,6 +833,7 @@
     const lists=getLists();
     const key=shop&&shopKey(shop);
     function select(name) {
+      viewportListOpen=false;
       selectedList=name;
       document.querySelectorAll(".map-filter[data-layer]").forEach(b=>{const active=b.dataset.layer==="lists";b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
       closeSheet();applyFilter("lists");listOpen=true;renderResults();
@@ -863,6 +872,7 @@
   }
 
   function selectMapLayer(layer,open=true,preserveViewport=false){
+    viewportListOpen=false;
     listOpen=open;
     const buttonLayer=["taa","pittsburgh","visited","lists"].includes(layer)?"lists":layer;
     document.querySelectorAll(".map-filter[data-layer]").forEach(b=>{const active=b.dataset.layer===buttonLayer;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
@@ -891,7 +901,7 @@
     makeGroup("Carries",BRAND_FILTERS.map(k=>[k,k]),draftBrands,k=>k!=="Davidoff",true);
     body.append(groups);
     const actions=document.createElement("div");actions.className="map-filter-sheet-actions";
-    actions.append(sheetButton("Clear",()=>{draftAmenities.clear();draftBrands.clear();groups.querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);}),sheetButton("Done",()=>{chosenAmenities=draftAmenities;chosenBrands=draftBrands;closeSheet();refreshMapFilter();if(chosenBrands.has("Davidoff")&&currentFilter==="shops"){openingPittsburgh=false;fitToUSA();}listOpen=true;renderResults();updateFilterCount();}));
+    actions.append(sheetButton("Clear",()=>{draftAmenities.clear();draftBrands.clear();groups.querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);}),sheetButton("Done",()=>{chosenAmenities=draftAmenities;chosenBrands=draftBrands;closeSheet();refreshMapFilter();if(!viewportListOpen&&chosenBrands.has("Davidoff")&&currentFilter==="shops"){openingPittsburgh=false;fitToUSA();}listOpen=true;renderResults();updateFilterCount();}));
     body.append(actions);
   }
   function updateFilterCount(){const n=chosenAmenities.size+chosenBrands.size;const badge=$("#filterCount");if(badge){badge.textContent=n;badge.hidden=!n;}$("#mapFilterBtn")?.classList.toggle("active",n>0);}
@@ -1150,15 +1160,30 @@
     }).sort((a,b) => (metro ? Number(isAtlantaCity(b)) - Number(isAtlantaCity(a)) : 0) || shopName(a).localeCompare(shopName(b)));
   }
 
+  function viewportResults(results) {
+    if (!mapReady) return [];
+    const bounds = map.getBounds();
+    const west = bounds.getWest(), east = bounds.getEast();
+    const south = bounds.getSouth(), north = bounds.getNorth();
+    return results.filter(shop => {
+      if (!hasCoords(shop) || shop._lat < south || shop._lat > north) return false;
+      // The camera may be over a wrapped copy of the world.
+      const lng = shop._lng + 360 * Math.ceil((west - shop._lng) / 360);
+      return lng <= east;
+    });
+  }
+
   function renderResults() {
     const panel = $("#mapResults"), list = $("#mapResultList"), head = $("#mapResultsHead");
     if (!panel || !list) return;
     const query = clean($("#mapSearch")?.value).toLowerCase();
-    const results = resultsFor(query);
     panel.hidden = !(listOpen || query);
+    $("#mapViewportListBtn")?.setAttribute("aria-expanded", String(viewportListOpen && !panel.hidden));
     document.querySelectorAll(".map-filter[data-layer]").forEach(b => b.setAttribute("aria-expanded",String((b.dataset.layer===currentFilter||(b.dataset.layer==="lists"&&["taa","pittsburgh","visited"].includes(currentFilter))) && !panel.hidden)));
     if (panel.hidden) { list.replaceChildren(); return; }
-    if (head) head.textContent = (atlantaSearch(query) ? "Atlanta area · " : "") + (currentFilter==="lists"?selectedList+" · ":currentFilter==="visited"?"Visited · ":currentFilter==="bucket"?"Bucket list · ":currentFilter==="favorites"?"Favorites · ":"")+results.length + (results.length===1 ? " shop" : " shops");
+    const matched = resultsFor(query);
+    const results = viewportListOpen ? viewportResults(matched) : matched;
+    if (head) head.textContent = (viewportListOpen ? "On this map · " : atlantaSearch(query) ? "Atlanta area · " : "") + (currentFilter==="lists"?selectedList+" · ":currentFilter==="visited"?"Visited · ":currentFilter==="bucket"?"Bucket list · ":currentFilter==="favorites"?"Favorites · ":"")+results.length + (results.length===1 ? " shop" : " shops");
     list.replaceChildren();
     const addResult = shop => {
       const btn = document.createElement("button");
@@ -1181,7 +1206,7 @@
       btn.onclick = () => setActiveShop(shop,markers.get(shop)?.getElement());
       list.append(btn);
     };
-    if (!results.length) { list.textContent = "No matching shops."; return; }
+    if (!results.length) { list.textContent = viewportListOpen ? (mapReady ? "No matching shops in this map area." : "Loading map…") : "No matching shops."; return; }
     let next = 0;
     const more = document.createElement("button");
     more.type = "button";
@@ -1226,10 +1251,21 @@
       const panel=$("#mapResults");
       if (!panel || panel.hidden || e.target.closest(".mapboxgl-ctrl, .shop-pin")) return;
       listOpen=false;
+      viewportListOpen=false;
       const search=$("#mapSearch"); if(search){search.value="";search.blur();}
       renderResults();
     });
     $("#mapFilterBtn")?.addEventListener("click",openFilters);
+    $("#mapSavedListsBtn")?.addEventListener("click", () => openListSheet());
+    $("#mapViewportListBtn")?.addEventListener("click", () => {
+      viewportListOpen = !viewportListOpen;
+      listOpen = viewportListOpen;
+      if (viewportListOpen) {
+        searchBox?.blur();
+        $("#shopCard").hidden = true;
+      }
+      renderResults();
+    });
 
     $("#mapLocateBtn")?.addEventListener("click", () => {
       const notice=$("#mapNotice");
@@ -1256,11 +1292,11 @@
       btn.addEventListener("click", () => {
         const layer=btn.dataset.layer || "shops";
         const active=btn.getAttribute("aria-pressed")==="true";
+        if(layer==="lists"){openListSheet();return;}
         if(active){
           const search=$("#mapSearch"); if(search){search.value="";search.blur();}
           selectMapLayer("shops",false,true);return;
         }
-        if(layer==="lists"){openListSheet();return;}
         selectMapLayer(layer,true);
       });
     });

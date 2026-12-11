@@ -7,7 +7,7 @@
 
   <link rel="stylesheet" href="/css/type.css" />
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/map/map.css?v=76" />
+  <link rel="stylesheet" href="/map/map.css?v=80" />
 </head>
 
 <body class="map-page">
@@ -25,9 +25,9 @@
       <button class="map-filter map-symbol" type="button" data-layer="favorites" aria-label="Favorites" title="Favorites" aria-pressed="false" aria-controls="mapResults"><svg viewBox="0 0 183.6 176.05" aria-hidden="true" class="map-favorite-star"><path class="star-outline" fill="currentColor" fill-rule="evenodd" d="M183.6,67.14h-70.23L91.81,0l-21.59,67.14H0l56.81,41.66-21.63,67.25,56.57-40.35h.02l56.65,40.35-21.63-67.25,56.82-41.66ZM123.41,141.53l-31.64-23.15-31.59,23.15,12.08-38.6-31.72-23.91h39.21l12.06-38.53,12.05,38.53h39.21l-31.73,23.91,12.08,38.6h0Z"/><path class="star-solid" fill="currentColor" d="M183.6,67.14h-70.23L91.81,0l-21.59,67.14H0l56.81,41.66-21.63,67.25,56.57-40.35h.02l56.65,40.35-21.63-67.25,56.82-41.66Z"/></svg></button>
       <button class="map-filter map-symbol" type="button" data-layer="bucket" aria-label="Bucket list" title="Bucket list" aria-pressed="false" aria-controls="mapResults"><svg viewBox="0 0 48 48" aria-hidden="true" class="bucket-icon"><path d="M6 21V16L13 7L19 6L21 3H27L29 6L35 7L42 16V21" fill="none" stroke="#909196" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M21 3H27" stroke="#606268" stroke-width="4.6" stroke-linecap="round"/><path d="M7 20L11 43Q24 48 37 43L41 20Z" fill="#ff641d"/><ellipse cx="24" cy="19" rx="17.5" ry="5.6" fill="#a5390d" stroke="#ff8248" stroke-width="1.8"/><path d="M7 24Q24 32 41 24M8 28Q24 36 40 28" fill="none" stroke="#ff9258" stroke-width="1.6" stroke-linecap="round"/></svg></button>
       <button id="mapFilterBtn" class="map-filter map-filter-control" type="button" aria-label="Map filters" title="Map filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg><span>Filters</span><small id="filterCount" hidden></small></button>
-      <button class="map-filter" type="button" data-layer="lists" aria-pressed="false" aria-expanded="false" aria-controls="mapResults">Lists</button>
+      <button id="mapViewportListBtn" class="map-filter" type="button" aria-expanded="false" aria-controls="mapResults">Lists</button>
     </div>
-    <section id="mapResults" class="map-results" hidden aria-label="Shops"><div id="mapResultsHead" class="map-results-head"></div><div id="mapResultList"></div></section>
+    <section id="mapResults" class="map-results" hidden aria-label="Shops"><div class="map-results-toolbar"><div id="mapResultsHead" class="map-results-head" aria-live="polite"></div><button id="mapSavedListsBtn" type="button" class="map-saved-lists" aria-haspopup="dialog">My Lists</button></div><div id="mapResultList"></div></section>
   </div>
 
   <div id="mapNotice" class="map-notice" hidden role="status"></div>
@@ -66,7 +66,7 @@
   <dialog id="mapSheet" class="map-sheet" aria-labelledby="mapSheetTitle"><h2 id="mapSheetTitle" tabindex="-1"></h2><div id="mapSheetBody"></div><button id="mapSheetClose" class="map-sheet-action" type="button">Cancel</button></dialog>
 
   <script src="https://api.mapbox.com/mapbox-gl-js/v3.11.0/mapbox-gl.js"></script>
-  <script src="/map/map.js?v=79"></script>
+  <script src="/map/map.js?v=80"></script>
 </body>
 </html>
 
