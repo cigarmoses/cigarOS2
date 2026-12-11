@@ -13,7 +13,7 @@
     "favorites", "cs_favorites_v1", "cigaros_favorite_keys"
   ];
   const OLD_ORDER = "cigarSocialFavoritesOrder";
-  const CSV = "https://docs.google.com/spreadsheets/d/10-5j7vKT123WtNhqLynxX3n9BXpb1VlKcuPZHj9YxdM/gviz/tq?tqx=out:csv";
+  const CSV = "/.netlify/functions/public-catalog";
   const text = v => String(v ?? "").trim();
   const norm = v => text(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/&/g, " and ").replace(/["'’]/g, "").replace(/\s+/g, " ").trim();

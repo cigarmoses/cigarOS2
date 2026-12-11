@@ -13,7 +13,7 @@
     "favorites", "cs_favorites_v1", "cigaros_favorite_keys"
   ];
   const OLD_ORDER = "cigarSocialFavoritesOrder";
-  const CSV = "https://docs.google.com/spreadsheets/d/10-5j7vKT123WtNhqLynxX3n9BXpb1VlKcuPZHj9YxdM/gviz/tq?tqx=out:csv";
+  const CSV = "/.netlify/functions/public-catalog";
   const text = v => String(v ?? "").trim();
   const norm = v => text(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/&/g, " and ").replace(/["'’]/g, "").replace(/\s+/g, " ").trim();
@@ -375,8 +375,8 @@
    local storage keys, HUB write endpoint and explicit-save behavior. */
 (() => {
   "use strict";
-  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/10-5j7vKT123WtNhqLynxX3n9BXpb1VlKcuPZHj9YxdM/gviz/tq?tqx=out:csv";
-  const CIGAROS_HUB_WRITE_URL = "https://script.google.com/macros/s/AKfycbzJqlXzX9VpZUA2ZwrReXswto2K-fSdW_vm__xP1ir-xECCifZrpeyzaLQavUmRUYzpbA/exec";
+  const SHEET_CSV_URL = "/.netlify/functions/public-catalog";
+  const CIGAROS_HUB_WRITE_URL = "/.netlify/functions/owner-hub-write";
   const COMPARE_KEY = "cigaros_compare_keys";
   // Existing fallback column indices retained; named headers remain preferred.
   const LENGTH_COL_INDEX = 10;
@@ -629,20 +629,27 @@
     const db=await openPosDatabase();
     await new Promise((resolve,reject)=>{const tx=db.transaction("records","readwrite");tx.oncomplete=()=>{db.close();resolve();};tx.onabort=()=>{db.close();reject(tx.error);};tx.objectStore("records").put(record);});
   }
-  async function saveManufacturerBoxUPCToHub(key,manufacturerBoxUPC) {
+  async function loadManufacturerBoxUPCFromHub(key) {
+    const response=await fetch(CIGAROS_HUB_WRITE_URL,{method:"POST",mode:"same-origin",credentials:"same-origin",redirect:"error",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"read",key})});
+    if(!response.ok)throw Error("Owner HUB sign-in is required.");
+    const result=await response.json();
+    if(!result||result.ok!==true||result.key!==key||typeof result.manufacturerBoxUPC!=="string")throw Error("Could not verify the current HUB barcode.");
+    return result.manufacturerBoxUPC;
+  }
+  async function saveManufacturerBoxUPCToHub(key,manufacturerBoxUPC,previousUPC) {
     const cigarKey=String(key??"").trim(),boxUPC=String(manufacturerBoxUPC??"").trim();
     if(!cigarKey)throw new Error("A cigar key is required for the HUB save.");
     if(boxUPC&&!isValidManufacturerUPC(boxUPC))throw new Error("Manufacturer Box UPC must be a valid 12-digit UPC-A, including its check digit.");
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
     try{
-      const response=await fetch(CIGAROS_HUB_WRITE_URL,{method:"POST",mode:"cors",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({key:cigarKey,manufacturerBoxUPC:boxUPC}),signal:controller.signal});
+      const response=await fetch(CIGAROS_HUB_WRITE_URL,{method:"POST",mode:"same-origin",credentials:"same-origin",redirect:"error",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:cigarKey,manufacturerBoxUPC:boxUPC,previousUPC}),signal:controller.signal});
       if(!response.ok)throw new Error(`HUB returned HTTP ${response.status}. Check the web-app deployment and try Save again.`);
-      let result;try{result=await response.json();}catch(error){if(error?.name==="AbortError")throw error;throw new Error("HUB did not return a readable confirmation. Check that the web app is deployed with access set to Anyone, then try Save again.");}
+      let result;try{result=await response.json();}catch(error){if(error?.name==="AbortError")throw error;throw new Error("HUB did not return a readable confirmation. Sign in to the authorized owner account before saving.");}
       if(!result||result.ok!==true)throw new Error(typeof result?.error==="string"&&result.error.trim()?`HUB: ${result.error}`:"HUB did not confirm the save. Please try Save again.");
       if(result.key!==cigarKey||result.manufacturerBoxUPC!==boxUPC)throw new Error("HUB returned a confirmation for a different key or UPC. Check the HUB writer deployment before trying again.");
     }catch(error){
       if(error?.name==="AbortError")throw new Error("HUB confirmation timed out. The UPC may already have been written; check your connection and try Save again to confirm it.");
-      if(error instanceof TypeError)throw new Error("Could not confirm the HUB save. Check your connection and that the web app allows Anyone access. If this continues, check the deployment's cross-origin access. The UPC may already have been written; you can retry Save.");
+      if(error instanceof TypeError)throw new Error("Could not confirm the HUB save. Check your connection and owner sign-in. If this continues, check your owner account connection. The UPC may already have been written; you can retry Save.");
       throw error;
     }finally{clearTimeout(timeout);}
   }
@@ -759,23 +766,26 @@
       catch{showError("This image could not be opened. Please choose another file.");}
       finally{URL.revokeObjectURL(candidateUrl);selectingImage=false;saveButton.disabled=false;uploadButton.disabled=false;}
     });
+    let verifiedHubUPC=null,boxDirty=false;
+    $("#manufacturerBoxUPC",sheet).addEventListener("input",()=>{boxDirty=true;});
     saveButton.addEventListener("click",async()=>{
       if(!ready||saving||selectingImage)return;
       const record={key,image:selectedImage};
       for(const field of fields){const input=$("#"+field.id,sheet);if(!input.reportValidity())return;record[field.id]=field.type==="number"&&input.value!==""?Number(input.value):input.value;}
       record.manufacturerBoxUPC=String(record.manufacturerBoxUPC??"").trim();
+      if(boxDirty && verifiedHubUPC===null){showError("Owner HUB sign-in is required before changing a box barcode.");return;}
       if(record.manufacturerBoxUPC&&!isValidManufacturerUPC(record.manufacturerBoxUPC)){showError("Manufacturer Box UPC must contain exactly 12 digits with a valid UPC-A check digit, or be left blank.");$("#manufacturerBoxUPC",sheet).focus();return;}
       saving=true;uploadButton.disabled=true;saveButton.disabled=true;saveButton.textContent="Saving…";fields.forEach(field=>{$("#"+field.id,sheet).disabled=true;});status.hidden=true;
       let savedLocally=false,savedToHub=false;
       try{
         await savePosRecord(record);savedLocally=true;
-        await saveManufacturerBoxUPCToHub(record.key,record.manufacturerBoxUPC);savedToHub=true;
+        if(boxDirty && record.manufacturerBoxUPC!==verifiedHubUPC){await saveManufacturerBoxUPCToHub(record.key,record.manufacturerBoxUPC,verifiedHubUPC);savedToHub=true;verifiedHubUPC=record.manufacturerBoxUPC;boxDirty=false;}
         cachePosImage(key,record.image);showPosImage(rec);saving=false;closeEditor();
       }catch(error){
         const detail=error?.message||"Please try again.";
         showError(savedToHub?`Your record and UPC were saved, but the image could not be refreshed. ${detail}`:savedLocally?`Your full record and image are saved in this browser, but the HUB UPC save was not confirmed. ${detail} Your entries are still here.`:`Could not save in this browser, so the HUB write was not attempted. ${detail} Your entries are still here.`);
         console.warn("[POS editor] Save failed:",error);
-      }finally{saving=false;uploadButton.disabled=false;saveButton.disabled=false;saveButton.textContent="Save";fields.forEach(field=>{$("#"+field.id,sheet).disabled=false;});}
+      }finally{saving=false;uploadButton.disabled=false;saveButton.disabled=false;saveButton.textContent="Save";fields.forEach(field=>{$("#"+field.id,sheet).disabled=field.id==="manufacturerBoxUPC"&&verifiedHubUPC===null;});}
     });
     overlay.addEventListener("click",event=>{if(event.target===overlay)closeEditor();});
     sheet.addEventListener("click",event=>event.stopPropagation());
@@ -784,6 +794,9 @@
       const saved=await loadPosRecord(key);if(!overlay.isConnected)return;
       selectedImage=saved?.image||null;displayPreview(selectedImage);
       fields.forEach(field=>{const input=$("#"+field.id,sheet);input.value=getPosFieldValue(rec,saved,field);input.disabled=false;});
+      const boxInput=$("#manufacturerBoxUPC",sheet);boxInput.disabled=true;
+      try{verifiedHubUPC=await loadManufacturerBoxUPCFromHub(key);if(!overlay.isConnected)return;boxInput.value=verifiedHubUPC;boxInput.disabled=false;}
+      catch{if(!overlay.isConnected)return;showError("Owner sign-in is required to view or change the HUB box barcode.");}
       updateManufacturerBarcodes();ready=true;uploadButton.disabled=false;saveButton.disabled=false;
     }catch(error){showError(key?"Could not load saved values. Please allow browser storage and reopen Edit.":"This cigar has no record key, so changes cannot be saved.");console.warn("[POS editor] Load failed:",error);}
   }

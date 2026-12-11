@@ -9,13 +9,10 @@
 
 (function () {
   "use strict";
-
-  const SHEET_ID = "10-5j7vKT123WtNhqLynxX3n9BXpb1VlKcuPZHj9YxdM";
-  const GID = "822697742";
-  const HUB_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}`;
+  const HUB_CSV_URL = `/.netlify/functions/public-catalog`;
 
   function withNoCache(url) {
-    const u = new URL(url);
+    const u = new URL(url,location.origin);
     u.searchParams.set("_ts", Date.now().toString());
     return u.toString();
   }

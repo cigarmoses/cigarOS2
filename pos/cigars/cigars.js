@@ -17,7 +17,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 const CSV_URL =
-"https://docs.google.com/spreadsheets/d/10-5j7vKT123WtNhqLynxX3n9BXpb1VlKcuPZHj9YxdM/gviz/tq?tqx=out:csv";
+"/.netlify/functions/public-catalog";
 
 const searchInput = $("#cigars-search-input");
 const listRoot = $("#cigarsList");

@@ -13,7 +13,7 @@
     "favorites", "cs_favorites_v1", "cigaros_favorite_keys"
   ];
   const OLD_ORDER = "cigarSocialFavoritesOrder";
-  const CSV = "https://docs.google.com/spreadsheets/d/10-5j7vKT123WtNhqLynxX3n9BXpb1VlKcuPZHj9YxdM/gviz/tq?tqx=out:csv";
+  const CSV = "/.netlify/functions/public-catalog";
   const text = v => String(v ?? "").trim();
   const norm = v => text(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/&/g, " and ").replace(/["'’]/g, "").replace(/\s+/g, " ").trim();
@@ -375,7 +375,7 @@
    Favorite writes now use the same store as detail and Favorites pages. */
 (() => {
   "use strict";
-  const CSV_URL = "https://docs.google.com/spreadsheets/d/10-5j7vKT123WtNhqLynxX3n9BXpb1VlKcuPZHj9YxdM/gviz/tq?tqx=out:csv";
+  const CSV_URL = "/.netlify/functions/public-catalog";
   const BRANDS_URL = "/data/brands.json";
   const Favorites = window.CigarFavorites;
   const $ = (sel,root=document) => root.querySelector(sel);
@@ -1281,7 +1281,50 @@
     }catch{if(row.isConnected)holder.textContent='Photo unavailable';}
     finally{row.classList.remove('is-photo-loading');}
   }
+  let stackMode=false, stackRevision=0;
+  const stackExpanded=new Set();
+  const stackButton=document.createElement("button");
+  stackButton.type="button";stackButton.className="pill-btn stack-view-button";
+  stackButton.setAttribute("aria-label","Stacked cigar photos");stackButton.setAttribute("aria-pressed","false");
+  stackButton.innerHTML='<svg viewBox="0 0 28 24" width="27" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2" width="22" height="5" rx="2.5"/><rect x="3" y="9.5" width="22" height="5" rx="2.5"/><rect x="3" y="17" width="22" height="5" rx="2.5"/></svg>';
+  document.querySelector("#btn-sort")?.after(stackButton);
+  stackButton.addEventListener("click",()=>{stackMode=!stackMode;stackExpanded.clear();stackButton.setAttribute("aria-pressed",String(stackMode));stackButton.setAttribute("aria-label",stackMode?"Return to standard list":"Stacked cigar photos");applyAll();});
+  async function stackPhoto(r,revision){
+    const item=favoritePayload(r);let local=null;try{local=await Favorites.localImage(resolveDetailKey(r)||resolveFavoriteKey(r));}catch{}
+    if(revision!==stackRevision)return null;
+    const paths=Favorites.imageCandidates(item).filter(p=>!/placeholder|blueprint|default|\/icons\//i.test(p));
+    if(local){const url=URL.createObjectURL(local);brandPhotoURLs.add(url);paths.unshift(url);}
+    for(const src of paths){
+      if(revision!==stackRevision)return null;
+      const img=await new Promise(resolve=>{const im=new Image();let timer;const done=v=>{clearTimeout(timer);im.onload=im.onerror=null;resolve(v);};im.onload=()=>done(im.naturalWidth>1&&im.naturalHeight>1?im:null);im.onerror=()=>done(null);timer=setTimeout(()=>done(null),3500);im.src=src;});
+      if(img)return img;
+    }return null;
+  }
+  function stackRow(r,img){
+    const key=resolveFavoriteKey(r),name=resolveDisplayName(r)||"Cigar",row=document.createElement("article");
+    row.className="stack-cigar-row";
+    const toggle=document.createElement("button");toggle.type="button";toggle.className="stack-cigar-toggle";toggle.setAttribute("aria-expanded",String(stackExpanded.has(key)));toggle.setAttribute("aria-label","Expand details: "+name);
+    const mark=document.createElement("span");mark.className="stack-expand-mark";mark.textContent=stackExpanded.has(key)?"−":"+";
+    toggle.append(mark,makePhotoArt(img,r,null,true));
+    const panel=document.createElement("div");panel.className="stack-cigar-detail";panel.hidden=!stackExpanded.has(key);
+    const title=document.createElement("h3");title.textContent=name;panel.append(title);
+    const specs=document.createElement("dl");
+    for(const [label,value] of [["Vitola",resolveVitola(r)],["Length",resolveLength(r)],["Ring",resolveRing(r)],["Strength",resolveStrength(r)],["Wrapper shade",resolveShade(r)],["Wrapper",resolveWrapper(r)],["Binder",resolveBinder(r)],["Filler",resolveFiller(r)],["Rolled in",resolveOrigin(r)]]){if(!value)continue;const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=value;specs.append(dt,dd);}panel.append(specs);
+    const actions=document.createElement("div");actions.className="stack-actions";const details=document.createElement("a");details.href=makeDetailHref(r);details.textContent="View details";const add=document.createElement("button");add.type="button";add.textContent="Add to cart";add.addEventListener("click",()=>openActionSheet(r));actions.append(details,add);panel.append(actions);
+    toggle.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;mark.textContent=open?"−":"+";toggle.setAttribute("aria-expanded",String(open));if(open)stackExpanded.add(key);else stackExpanded.delete(key);});
+    row.append(toggle,panel);return row;
+  }
+  async function renderStack(rows){
+    const revision=++stackRevision;
+    listEl.classList.add("is-photo-stack");brandPhotoURLs.forEach(url=>URL.revokeObjectURL(url));brandPhotoURLs.clear();listEl.replaceChildren();
+    const count=document.querySelector("#brand-result-count");if(count)count.textContent="Loading cigar photos…";
+    const results=new Array(rows.length),workers=Array.from({length:Math.min(6,rows.length)},async(_,worker)=>{for(let i=worker;i<rows.length;i+=6){if(revision!==stackRevision)return;const img=await stackPhoto(rows[i],revision);if(img&&revision===stackRevision)results[i]=stackRow(rows[i],img);}});
+    await Promise.allSettled(workers);if(revision!==stackRevision||!stackMode)return;
+    const shown=results.filter(Boolean);listEl.replaceChildren(...shown);if(count)count.textContent=shown.length+" cigar"+(shown.length===1?"":"s")+" with photos";if(!shown.length){const empty=document.createElement("p");empty.className="empty";empty.textContent="No matching cigars with photos.";listEl.append(empty);}
+  }
   function renderList(rows){
+    if(stackMode){void renderStack(rows);return;}
+    ++stackRevision;listEl?.classList.remove('is-photo-stack');
     if(!listEl)return;
     brandPhotoURLs.forEach(url=>URL.revokeObjectURL(url));brandPhotoURLs.clear();listEl.replaceChildren();
     if(!rows.length){listEl.innerHTML=`<div class="empty">No cigars found for ${esc(brandDisplayName())}</div>`;return;}
@@ -1299,7 +1342,7 @@
     });
   }
   window.addEventListener('storage',refreshPublicationActionStates);
-  function applyAll(){let rows=[...state.rowsAll];rows=applyFilterSets(rows);rows=applySearch(rows);rows.sort(compareRows);renderList(rows);setBrandHeader();updateBandControl();const count=document.querySelector("#brand-result-count");if(count)count.textContent=`${rows.length} cigar${rows.length===1?"":"s"}`;const liveCount=document.querySelector(".brand-filter-live");if(liveCount)liveCount.textContent=`${rows.length} cigar${rows.length===1?"":"s"}`;}
+  function applyAll(){let rows=[...state.rowsAll];rows=applyFilterSets(rows);rows=applySearch(rows);rows.sort(compareRows);renderList(rows);setBrandHeader();updateBandControl();const count=document.querySelector("#brand-result-count");if(count&&!stackMode)count.textContent=`${rows.length} cigar${rows.length===1?"":"s"}`;const liveCount=document.querySelector(".brand-filter-live");if(liveCount)liveCount.textContent=`${rows.length} cigar${rows.length===1?"":"s"}`;}
   function ensureBrandManufacturerMeta(){const block=$(".brand-title-block");if(!block)return null;let meta=$(".brand-manufacturer",block);if(!meta){meta=document.createElement("div");meta.className="brand-manufacturer";block.appendChild(meta);}return meta;}
   function setBrandHeader(){const display=brandDisplayName();if(brandTitle)brandTitle.textContent=display||"Brand";const meta=ensureBrandManufacturerMeta(),first=state.rowsAll[0],maker=first?resolveManufacturerVal(first):"";if(meta){const show=maker&&normalizeBrand(maker)!==normalizeBrand(display),cuban=first&&resolveIsCuban(first);meta.textContent=show?`${cuban?"🇨🇺 ":""}${maker}`:"";meta.style.display=show?"":"none";}if(!brandIconImg)return;brandIconImg.alt=display||"Brand";bindImageFallback(brandIconImg,brandIconCandidates(),"hide");}
   function findBrandMeta(query,brands){const q=normalizeBrand(query);if(!q||!Array.isArray(brands))return null;return brands.find(b=>normalizeBrand(b.slug)===q)||brands.find(b=>normalizeBrand(b.name)===q)||brands.find(b=>{const slug=normalizeBrand(b.slug),name=normalizeBrand(b.name);return !!slug&&(slug.includes(q)||q.includes(slug)||name.includes(q)||q.includes(name));})||null;}
@@ -1336,12 +1379,21 @@
     return selectMarket(loose);
   }
 
+  let inlineBandRail=null,inlineBandSignature="";
   function updateBandControl(){
-    if(!btnBands)return;
-    const eligible=state.rowsAll.some(r=>bandArt(r));
-    btnBands.hidden=!eligible;btnBands.disabled=!eligible;
-    btnBands.setAttribute('aria-pressed',String(state.bandSelection.size>0));
-    btnBands.title=state.bandSelection.size?'Band art filter active':'Filter by band art';
+    if(btnBands){btnBands.hidden=true;btnBands.disabled=true;}
+    const controls=$(".brand-controls");if(!controls)return;
+    if(!inlineBandRail){inlineBandRail=document.createElement("div");inlineBandRail.className="inline-band-art";inlineBandRail.setAttribute("role","group");inlineBandRail.setAttribute("aria-label","Filter by band art");controls.before(inlineBandRail);}
+    const groups=new Map();for(const r of state.rowsAll){const art=bandArt(r);if(!art)continue;if(!groups.has(art))groups.set(art,[]);groups.get(art).push(r);}
+    const signature=[...groups.keys()].join("|");
+    if(signature!==inlineBandSignature){inlineBandSignature=signature;inlineBandRail.replaceChildren();
+      for(const [art,rows] of groups){const button=document.createElement("button");button.type="button";button.dataset.band=art;button.setAttribute("aria-label",bandGroupLabel(art,rows));button.hidden=true;
+        const img=document.createElement("img");img.alt="";img.onload=()=>{button.hidden=false;inlineBandRail.hidden=false;};img.onerror=()=>{button.remove();if(state.bandSelection.delete(art))applyAll();inlineBandRail.hidden=!inlineBandRail.querySelector("button:not([hidden])");};img.src=art;button.append(img);
+        button.addEventListener("click",()=>{if(state.bandSelection.has(art))state.bandSelection.delete(art);else state.bandSelection.add(art);applyAll();});inlineBandRail.append(button);
+      }
+    }
+    inlineBandRail.hidden=!inlineBandRail.querySelector("button:not([hidden])");
+    inlineBandRail.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed",String(state.bandSelection.has(button.dataset.band))));
   }
   function openChoiceDialog(title,trigger,fill){
     const dialog=document.createElement('dialog');dialog.className='brand-choice-dialog';

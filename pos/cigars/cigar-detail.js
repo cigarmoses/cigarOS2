@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/10-5j7vKT123WtNhqLynxX3n9BXpb1VlKcuPZHj9YxdM/gviz/tq?tqx=out:csv";
+  const SHEET_CSV_URL = "/.netlify/functions/public-catalog";
   const FAVORITES_KEY = "cigaros_favorite_keys";
   const WISHLIST_KEY = "cigaros_wishlist_keys";
   const COMPARE_KEY = "cigaros_compare_keys";

@@ -1456,7 +1456,7 @@ html[data-theme="dark"] .cigaros-publication-switcher .cps-logo {
     "favorites", "cs_favorites_v1", "cigaros_favorite_keys"
   ];
   const OLD_ORDER = "cigarSocialFavoritesOrder";
-  const CSV = "https://docs.google.com/spreadsheets/d/10-5j7vKT123WtNhqLynxX3n9BXpb1VlKcuPZHj9YxdM/gviz/tq?tqx=out:csv";
+  const CSV = "/.netlify/functions/public-catalog";
   const text = v => String(v ?? "").trim();
   const norm = v => text(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/&/g, " and ").replace(/["'’]/g, "").replace(/\s+/g, " ").trim();
@@ -2954,7 +2954,7 @@ window.CigarosPublicationLogos={"ca":"data:image/svg+xml;base64,PD94bWwgdmVyc2lv
       "use strict";
 
       const SHEET_CSV_URL =
-        "https://docs.google.com/spreadsheets/d/10-5j7vKT123WtNhqLynxX3n9BXpb1VlKcuPZHj9YxdM/gviz/tq?tqx=out:csv";
+        "/.netlify/functions/public-catalog";
 
       const POS_CIGAR_FAVORITES_KEY = "cigaros_pos_favorites_cigars";
       // Legacy order is imported once; the temporary local copy owns new ordering.
@@ -4757,7 +4757,7 @@ window.CigarosPublicationLogos={"ca":"data:image/svg+xml;base64,PD94bWwgdmVyc2lv
             if(!rows.length || !rows.some(row => resolveBrandVal(row) && resolveName(row))){
               throw new Error("The HUB did not return a readable cigar catalog.");
             }
-            rows = await recoverPublicationRanks(rows, {sheetUrl:SHEET_CSV_URL,signal:controller.signal,headers:csv[0]});
+            // Snapshot retains formatted rank text; no secondary master-sheet request.
             state.records = rows;
             rebuildPublicationLists(rows);
             state.catalogLoaded = true;

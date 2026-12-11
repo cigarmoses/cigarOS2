@@ -4,7 +4,7 @@
   "use strict";
 
   const CSV_URL =
-    "https://docs.google.com/spreadsheets/d/10-5j7vKT123WtNhqLynxX3n9BXpb1VlKcuPZHj9YxdM/gviz/tq?tqx=out:csv";
+    "/.netlify/functions/public-catalog";
 
   const FAVORITES_KEY = "cigaros_favorite_keys";
 
