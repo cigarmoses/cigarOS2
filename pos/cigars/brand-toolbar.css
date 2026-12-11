@@ -241,3 +241,44 @@ html[data-theme] .brand-page .brand-controls .pill-btn:not(.band-icon-button):is
 .brand-page .brand-row > .brand-card-summary{column-gap:clamp(13px,4.3vw,19px)}
 .brand-page .brand-card-summary > .brand-icon-toggle,
 .brand-page .brand-card-summary .row-ico{border-radius:0;clip-path:none;mask:none}
+
+/* One continuous search/controls bar. Light-mode fade follows the band grid. */
+html[data-theme="light"] body.brand-page{background:#fff}
+.brand-page .brand-main{padding-bottom:0}
+.brand-page .brand-header .inline-band-art{margin-bottom:0}
+.brand-page .brand-results{
+  position:relative;isolation:isolate;padding:15px 0 calc(118px + var(--safe-bottom,0px));
+}
+html[data-theme="light"] .brand-page .brand-results::before{
+  content:"";position:absolute;z-index:-1;inset:0 auto 0 50%;
+  width:100vw;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(180deg,#fff 0,#edf3fa 65px,#e9eff8 160px);
+}
+.brand-page .brand-results .brand-controls{
+  display:flex;flex-wrap:nowrap;gap:2px;align-items:center;min-height:48px;
+  padding:0 5px;border-radius:20px;background:#203957;
+}
+html[data-theme="light"] .brand-page .brand-results .brand-controls{
+  background:#fff;box-shadow:0 2px 12px #293d5a0a;
+}
+.brand-page .brand-controls .brand-search{flex:1 1 0;min-width:0;padding:0}
+.brand-page .brand-controls .search-wrap{
+  min-height:44px;padding:0 5px;gap:4px;background:none;box-shadow:none;
+}
+.brand-page .brand-controls .search-wrap:focus-within{box-shadow:inset 0 0 0 1px var(--stroke)}
+.brand-page .brand-controls .search-ico{font-size:14px;flex:none}
+.brand-page .brand-controls #brand-search{min-width:0;padding:0;font-size:15px;letter-spacing:-.01em}
+html[data-theme] .brand-page .brand-results .brand-controls .pill-btn:not(.band-icon-button){
+  padding:0 clamp(4px,1.25vw,9px);gap:4px;min-width:44px;flex:0 0 auto;
+  font:500 15px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+}
+.brand-page .brand-results .brand-controls .pill-btn svg{width:16px;height:16px}
+.brand-page .brand-results .brand-result-count{
+  margin:5px 5px 0;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;
+}
+.brand-page .brand-results .brand-result-count:empty{display:none}
+@media(max-width:365px){
+  html[data-theme] .brand-page .brand-results .brand-controls .pill-btn:not(.band-icon-button){font-size:13px}
+  .brand-page .brand-controls #brand-search{font-size:13px}
+  .brand-page .brand-results .brand-controls .pill-btn svg{width:14px;height:14px}
+}

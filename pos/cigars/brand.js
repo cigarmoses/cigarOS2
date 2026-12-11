@@ -1409,7 +1409,7 @@
   function updateBandControl(){
     if(btnBands){btnBands.hidden=true;btnBands.disabled=true;}
     const controls=$(".brand-controls");if(!controls)return;
-    if(!inlineBandRail){inlineBandRail=document.createElement("div");inlineBandRail.className="inline-band-art";inlineBandRail.setAttribute("role","group");inlineBandRail.setAttribute("aria-label","Filter by band art");controls.before(inlineBandRail);}
+    if(!inlineBandRail){inlineBandRail=document.createElement("div");inlineBandRail.className="inline-band-art";inlineBandRail.setAttribute("role","group");inlineBandRail.setAttribute("aria-label","Filter by band art");($("#brand-band-anchor")||controls).before(inlineBandRail);}
     const groups=new Map();for(const r of state.rowsAll){const art=bandArt(r);if(!art)continue;if(!groups.has(art))groups.set(art,[]);groups.get(art).push(r);}
     const entries=[...groups];
     if(brandIdentity(state.brand)==="cohiba"){
