@@ -39,7 +39,7 @@ $('pick').addEventListener('click',async()=>{
  const picker=new google.picker.PickerBuilder().addView(view).setOAuthToken(config.accessToken).setDeveloperKey(config.developerKey).setAppId(config.appId).setOrigin(location.origin).setCallback(async data=>{
   if(data[google.picker.Response.ACTION]===google.picker.Action.CANCEL){$('pick').disabled=false;status('Selection cancelled.');return}
   if(data[google.picker.Response.ACTION]!==google.picker.Action.PICKED)return;
-  try{const docs=data[google.picker.Response.DOCUMENTS];if(!Array.isArray(docs)||docs.length!==1)throw Error('Select one workbook only.');await post('google-hub-select',{fileId:docs[0][google.picker.Document.ID]});$('qa').disabled=false;status('Approved workbook verified. No data was changed.')}catch(e){status(e.message||'The selected workbook could not be verified.')}finally{$('pick').disabled=false}
+  try{const docs=data[google.picker.Response.DOCUMENTS];if(!Array.isArray(docs)||docs.length!==1)throw Error('Select one workbook only.');const selected=await post('google-hub-select',{fileId:docs[0][google.picker.Document.ID]});$('qa').disabled=selected.mode!=='qa';status(selected.mode==='master'?'Master HUB access verified. No data was changed.':'Approved test workbook verified. No data was changed.')}catch(e){status(e.message||'The selected workbook could not be verified.')}finally{$('pick').disabled=false}
  }).build();
  picker.setVisible(true);
  }catch(e){$('pick').disabled=false;status(e.message||'Google Picker is unavailable.')}

@@ -1145,9 +1145,9 @@ $("pick").addEventListener("click", async () => {
       try {
         const docs = data[google.picker.Response.DOCUMENTS];
         if (!Array.isArray(docs) || docs.length !== 1) throw Error("Select one workbook only.");
-        await post("google-hub-select", { fileId: docs[0][google.picker.Document.ID] });
-        $("qa").disabled = false;
-        status("Approved workbook verified. No data was changed.");
+        const selected = await post("google-hub-select", { fileId: docs[0][google.picker.Document.ID] });
+        $("qa").disabled = selected.mode !== "qa";
+        status(selected.mode === "master" ? "Master HUB access verified. No data was changed." : "Approved test workbook verified. No data was changed.");
       } catch (e) {
         status(e.message || "The selected workbook could not be verified.");
       } finally {
