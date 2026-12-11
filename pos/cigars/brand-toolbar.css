@@ -152,3 +152,69 @@ html[data-theme=light] .brand-page .active-filter-chip,html[data-theme=light] .b
 .active-filter-x{font-size:19px;line-height:1;font-weight:600;flex:none}
 .brand-filter-dialog .active-filter-chips{max-height:136px;overflow:auto;overscroll-behavior:contain}
 .brand-page #brand-active-filters{margin:0 2px 6px}
+
+/* Compact iOS brand controls and a clearer filter type hierarchy. */
+.brand-page .inline-band-art{row-gap:2px;column-gap:8px;margin:4px 0 12px}
+.brand-page .inline-band-art button{padding:2px 4px;min-height:44px}
+.brand-page .inline-band-art img{height:49px}
+.brand-page .brand-controls{gap:6px;padding-bottom:4px}
+.brand-page .brand-controls .pill-btn:not(.band-icon-button){
+  flex:1 1 0;min-width:0;height:44px;min-height:44px;
+  padding:0 6px;gap:5px;border:0;border-radius:999px;box-shadow:none;
+  background:rgba(255,255,255,.085);color:#e9eef6;
+  font:500 15px/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+}
+.brand-page .brand-controls .pill-btn:not(.band-icon-button)::before{box-shadow:none}
+html[data-theme=light] .brand-page .brand-controls .pill-btn:not(.band-icon-button){
+  background:#e6ebf3;color:#303b4d;border:0;
+}
+.brand-page .brand-controls .pill-btn:not(.band-icon-button)>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-page .brand-controls .brand-result-count{margin-left:4px;color:var(--muted);font-weight:500}
+@media(max-width:365px){
+  .brand-page .brand-controls{gap:4px}
+  .brand-page .brand-controls .pill-btn:not(.band-icon-button){font-size:13px;padding:0 4px;gap:4px}
+  .brand-page .brand-controls .brand-result-count{margin-left:2px}
+}
+.brand-filter-dialog.brand-slide-sheet{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
+}
+.brand-filter-dialog.brand-slide-sheet .brand-filter-sheet-top h2{
+  font:700 26px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  letter-spacing:-.025em;
+}
+.brand-filter-dialog.brand-slide-sheet .brand-filter-search-label{margin:7px 0 9px}
+.brand-filter-dialog.brand-slide-sheet .brand-filter-search{font:400 16px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;margin-top:0}
+.brand-filter-dialog.brand-slide-sheet .brand-filter-options fieldset{margin:9px 0;border-radius:18px}
+.brand-filter-dialog.brand-slide-sheet .filter-section-toggle{
+  min-height:54px;padding:12px 15px;
+  font:600 17px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;
+  letter-spacing:-.012em;color:#e2eaf6;
+}
+html[data-theme=light] .brand-filter-dialog.brand-slide-sheet .filter-section-toggle{color:#303a4a}
+.brand-filter-dialog.brand-slide-sheet .filter-section-body{padding:0 12px 12px}
+.brand-filter-dialog.brand-slide-sheet footer{gap:7px;padding-top:8px}
+.brand-filter-dialog.brand-slide-sheet footer button{
+  min-height:44px;border:0;box-shadow:none;white-space:nowrap;padding:7px 13px;
+  font:500 15px/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;
+}
+.brand-filter-dialog.brand-slide-sheet footer [data-filter-clear]{color:var(--muted);background:transparent}
+.brand-filter-dialog.brand-slide-sheet footer [data-filter-cancel]{color:#9ec9ff;background:#9ec9ff16}
+.brand-filter-dialog.brand-slide-sheet footer .brand-filter-apply{font-weight:600;background:#006ee6;color:#fff}
+html[data-theme=light] .brand-filter-dialog.brand-slide-sheet footer [data-filter-cancel]{color:#0064d2;background:#edf3fc}
+
+/* Label and editable value share the same field bubble. */
+.brand-filter-dialog .range-number-row{gap:10px;margin:0 0 10px}
+.brand-filter-dialog .range-number-row label{
+  display:flex;flex-direction:column;gap:3px;min-width:0;cursor:text;
+  padding:7px 11px 6px;border:1px solid var(--stroke);border-radius:13px;background:var(--bg2);
+  font:500 12px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;color:var(--muted);
+}
+.brand-filter-dialog .range-number-row label:focus-within{border-color:var(--blue)}
+.brand-filter-dialog .range-number-row input{
+  margin:0;padding:0;min-height:29px;border:0;outline:0;border-radius:0;background:transparent;
+  font:650 21px/1.12 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+}
+.brand-filter-dialog .ring-comparison{gap:10px;margin:0 0 10px}
+.brand-filter-dialog .ring-stage{aspect-ratio:1.4}
+.brand-filter-dialog .coin-caption{margin-top:7px;font-size:14px}
+.brand-filter-dialog .range-help{margin:5px 0 0}
