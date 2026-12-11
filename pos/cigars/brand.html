@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/pos/cigars/cigars.css?v=34" />
   <link rel="stylesheet" href="/pos/cigars/brand.css?v=20261211-header2" />
   <link rel="stylesheet" href="/pos/cigars/brand-controls.css?v=20261117-controls9" />
-  <link rel="stylesheet" href="/pos/cigars/brand-toolbar.css?v=20261211-slider4" />
+  <link rel="stylesheet" href="/pos/cigars/brand-toolbar.css?v=20261211-slider5" />
   <link rel="stylesheet" href="/css/theme-toggle-unified.css?v=1" />
 </head>
 
@@ -61,6 +61,8 @@
           <input id="brand-search" type="search" placeholder="Search…" autocomplete="off" />
         </div>
       </div>
+
+      <div id="brand-active-filters" class="active-filter-chips" role="group" aria-label="Selected filters" hidden></div>
 
       <div class="brand-controls">
         <button id="btn-bands" class="pill-btn band-icon-button" type="button" aria-label="Filter by band art" aria-haspopup="dialog" hidden disabled><img src="/pos/cigars/filter-assets/band-icon.svg" alt="" aria-hidden="true"></button>
@@ -120,7 +122,7 @@
 
   <script defer src="/pos/cart.js?v=34"></script>
   <script defer src="/pos/pos.js?v=34"></script>
-  <script defer src="/pos/cigars/brand.js?v=20261211-slider4"></script>
+  <script defer src="/pos/cigars/brand.js?v=20261211-slider5"></script>
   <script>
     (() => {
       const root = document.documentElement;

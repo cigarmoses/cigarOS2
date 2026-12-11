@@ -1368,7 +1368,7 @@
     });
   }
   window.addEventListener('storage',refreshPublicationActionStates);
-  function applyAll(){let rows=[...state.rowsAll];rows=applyFilterSets(rows);rows=applySearch(rows);rows.sort(compareRows);renderList(rows);setBrandHeader();updateBandControl();const count=document.querySelector("#brand-result-count");if(count&&!stackMode)count.textContent=`${rows.length} cigar${rows.length===1?"":"s"}`;const liveCount=document.querySelector(".brand-filter-live");if(liveCount)liveCount.textContent=`${rows.length} cigar${rows.length===1?"":"s"}`;}
+  function applyAll(){let rows=[...state.rowsAll];rows=applyFilterSets(rows);rows=applySearch(rows);rows.sort(compareRows);renderList(rows);setBrandHeader();updateBandControl();const count=document.querySelector("#brand-result-count");if(count&&!stackMode)count.textContent=`${rows.length} cigar${rows.length===1?"":"s"}`;const liveCount=document.querySelector(".brand-filter-live");if(liveCount)liveCount.textContent=`${rows.length} cigar${rows.length===1?"":"s"}`;updateFilterLabel();renderActiveFilters();}
   function ensureBrandManufacturerMeta(){const block=$(".brand-title-block");if(!block)return null;let meta=$(".brand-manufacturer",block);if(!meta){meta=document.createElement("div");meta.className="brand-manufacturer";block.appendChild(meta);}return meta;}
   function setBrandHeader(){const display=brandDisplayName();if(brandTitle)brandTitle.textContent=display||"Brand";const meta=ensureBrandManufacturerMeta(),first=state.rowsAll[0],maker=first?resolveManufacturerVal(first):"";if(meta){const show=maker&&normalizeBrand(maker)!==normalizeBrand(display),cuban=first&&resolveIsCuban(first);meta.textContent=show?`${cuban?"🇨🇺 ":""}${maker}`:"";meta.style.display=show?"":"none";}if(!brandIconImg)return;brandIconImg.alt=display||"Brand";bindImageFallback(brandIconImg,brandIconCandidates(),"hide");}
   function findBrandMeta(query,brands){const q=normalizeBrand(query);if(!q||!Array.isArray(brands))return null;return brands.find(b=>normalizeBrand(b.slug)===q)||brands.find(b=>normalizeBrand(b.name)===q)||brands.find(b=>{const slug=normalizeBrand(b.slug),name=normalizeBrand(b.name);return !!slug&&(slug.includes(q)||q.includes(slug)||name.includes(q)||q.includes(name));})||null;}
@@ -1477,7 +1477,37 @@
 
   // Live filters: Cancel/Escape restores the complete pre-dialog selection.
   const brandFilterFields=[['vitola','Vitola',resolveVitola],['strength','Strength',resolveStrength],['shape','Shape',resolveShape],['shade','Wrapper shade',resolveShade]];
-  let brandFiltersDialog=null;
+  let brandFiltersDialog=null,refreshActiveFilterControls=null;
+  function activeFilterEntries(){
+    const entries=[],labels={vitola:"Vitola",ring:"Ring",length:"Length",strength:"Strength",shape:"Shape",shade:"Wrapper shade"},strengths=["Mild","Mild–Medium","Medium","Medium–Full","Full"];
+    for(const [key,values] of Object.entries(state.filters))for(const value of values)entries.push({label:value,description:(labels[key]||key)+": "+value,remove:()=>state.filters[key].delete(value)});
+    for(const [key,range] of Object.entries(state.ranges)){
+      if(!range)continue;
+      const text=key==="strength"?range.map(n=>strengths[n]||String(n)):range.map(n=>String(Number(n)));
+      const value=text[0]===text[1]?text[0]:text.join("–");
+      const label=key==="strength"?value:(labels[key]||key)+": "+value+(key==="length"?'"':"");
+      entries.push({label,description:(labels[key]||key)+": "+value,remove:()=>{state.ranges[key]=null;}});
+    }
+    if(state.lengthAbove8)entries.push({label:'Length: >8"',description:"Length over 8 inches",remove:()=>{state.lengthAbove8=false;}});
+    for(const art of state.bandSelection){
+      const label=bandGroupLabel(art,state.rowsAll.filter(r=>bandArt(r)===art));
+      entries.push({label,description:"Band: "+label,remove:()=>state.bandSelection.delete(art)});
+    }
+    return entries;
+  }
+  function renderActiveFilters(){
+    const entries=activeFilterEntries();
+    for(const container of document.querySelectorAll(".active-filter-chips")){
+      const nodes=entries.map(entry=>{
+        const button=document.createElement("button");button.type="button";button.className="active-filter-chip";button.setAttribute("aria-label","Remove filter: "+entry.description);
+        const title=document.createElement("span");title.textContent=entry.label;
+        const x=document.createElement("span");x.className="active-filter-x";x.setAttribute("aria-hidden","true");x.textContent="×";button.append(title,x);
+        button.addEventListener("click",()=>{entry.remove();refreshActiveFilterControls?.();applyAll();});
+        return button;
+      });
+      container.replaceChildren(...nodes);container.hidden=!nodes.length;
+    }
+  }
   function updateFilterLabel(){const count=Object.values(state.filters).reduce((sum,set)=>sum+set.size,0)+Object.values(state.ranges).filter(Boolean).length+(state.lengthAbove8?1:0);if(btnFilters){const label=count?`Filter (${count})`:'Filter';const text=btnFilters.querySelector('.control-label');if(text)text.textContent=label;else btnFilters.textContent=label;btnFilters.setAttribute('aria-label',label);}}
   function openBrandFilters(){
     if(brandFiltersDialog?.open)return;
@@ -1486,7 +1516,7 @@
     const originalLengthAbove8=state.lengthAbove8,originalSearch=state.search,originalBandSelection=new Set(state.bandSelection);
     let committed=false;
     const dialog=document.createElement('dialog');dialog.className='brand-filter-dialog brand-filter-visual brand-slide-sheet';dialog.setAttribute('aria-labelledby','brand-filter-title');
-    dialog.innerHTML='<form method="dialog"><header><h2 id="brand-filter-title">Filters</h2><button type="button" data-filter-cancel aria-label="Cancel and close filters">×</button></header><p class="brand-filter-live" role="status" aria-live="polite"></p><label class="brand-filter-search-label"><input type="search" aria-label="Search filter options" class="brand-filter-search" placeholder="Search" autocomplete="off"></label><div class="brand-filter-options"></div><p class="brand-filter-empty" hidden>No matching options.</p><footer><button type="button" data-filter-clear>Clear Filters</button><button type="button" data-filter-cancel>Cancel</button><button type="submit" class="brand-filter-apply">Done</button></footer></form>';
+    dialog.innerHTML='<form method="dialog"><div class="brand-filter-sheet-top"><header><h2 id="brand-filter-title" tabindex="-1" autofocus>Filters</h2><p class="brand-filter-live" role="status" aria-live="polite"></p><button type="button" data-filter-cancel aria-label="Cancel and close filters">×</button></header><div class="active-filter-chips" role="group" aria-label="Selected filters" hidden></div></div><label class="brand-filter-search-label"><input type="search" aria-label="Search filter options" class="brand-filter-search" placeholder="Search" autocomplete="off"></label><div class="brand-filter-options"></div><p class="brand-filter-empty" hidden>No matching options.</p><footer><button type="button" data-filter-clear>Clear Filters</button><button type="button" data-filter-cancel>Cancel</button><button type="submit" class="brand-filter-apply">Done</button></footer></form>';
     const options=dialog.querySelector('.brand-filter-options');
     const live=()=>{applyAll();updateFilterLabel();};
     const asset='/pos/cigars/filter-assets/';
@@ -1546,6 +1576,7 @@
       const toggle=document.createElement('button');toggle.type='button';toggle.className='filter-section-toggle';toggle.textContent=label;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls',body.id);toggle.id=`brand-filter-toggle-${index}`;group.setAttribute('aria-labelledby',toggle.id);legend.remove();group.prepend(toggle);group.append(body);
       toggle.addEventListener('click',()=>{body.hidden=!body.hidden;toggle.setAttribute('aria-expanded',String(!body.hidden));});
     });
+    refreshActiveFilterControls=()=>{dialog.querySelectorAll('input[type="checkbox"][data-filter-key]').forEach(input=>{input.checked=state.filters[input.dataset.filterKey]?.has(input.value)||false;});rangeRefresh.forEach(fn=>fn());};
     const close=()=>dialog.close();dialog.querySelectorAll('[data-filter-cancel]').forEach(button=>button.addEventListener('click',close));
     dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
     dialog.querySelector('[data-filter-clear]').addEventListener('click',()=>{Object.values(state.filters).forEach(set=>set.clear());state.ranges.length=null;state.ranges.ring=null;state.ranges.strength=null;state.lengthAbove8=false;state.bandSelection.clear();state.search='';if(searchInput)searchInput.value='';const search=dialog.querySelector('.brand-filter-search');search.value='';search.dispatchEvent(new Event('input'));dialog.querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=false;});rangeRefresh.forEach(fn=>fn());live();});
@@ -1554,10 +1585,10 @@
     dialog.querySelector('form').addEventListener('submit',event=>{event.preventDefault();committed=true;close();});
     dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();}});
     const oldOverflow=document.body.style.overflow;
-    dialog.addEventListener('close',()=>{if(!committed){state.filters=originalFilters;state.ranges=originalRanges;state.lengthAbove8=originalLengthAbove8;state.bandSelection=originalBandSelection;state.search=originalSearch;if(searchInput)searchInput.value=originalSearch;applyAll();updateFilterLabel();}document.body.style.overflow=oldOverflow;dialog.remove();brandFiltersDialog=null;btnFilters?.setAttribute('aria-expanded','false');btnFilters?.focus();},{once:true});
+    dialog.addEventListener('close',()=>{if(!committed){state.filters=originalFilters;state.ranges=originalRanges;state.lengthAbove8=originalLengthAbove8;state.bandSelection=originalBandSelection;state.search=originalSearch;if(searchInput)searchInput.value=originalSearch;applyAll();updateFilterLabel();}document.body.style.overflow=oldOverflow;dialog.remove();brandFiltersDialog=null;refreshActiveFilterControls=null;btnFilters?.setAttribute('aria-expanded','false');btnFilters?.focus();},{once:true});
     document.body.append(dialog);brandFiltersDialog=dialog;
-    try{dialog.showModal();document.body.style.overflow='hidden';btnFilters?.setAttribute('aria-expanded','true');live();dialog.querySelector('[data-filter-cancel]').focus();}
-    catch(error){dialog.remove();brandFiltersDialog=null;showToast('Filters could not open. Please reload this page.');}
+    try{dialog.showModal();document.body.style.overflow='hidden';btnFilters?.setAttribute('aria-expanded','true');live();dialog.querySelector('#brand-filter-title').focus({preventScroll:true});}
+    catch(error){dialog.remove();brandFiltersDialog=null;refreshActiveFilterControls=null;showToast('Filters could not open. Please reload this page.');}
   }
   btnFilters?.setAttribute('aria-haspopup','dialog');btnFilters?.setAttribute('aria-expanded','false');btnFilters?.addEventListener('click',openBrandFilters);
 

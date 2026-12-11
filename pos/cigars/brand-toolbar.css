@@ -126,3 +126,29 @@ dialog.stack-detail-dialog .stack-actions{gap:12px}
 dialog.stack-detail-dialog .stack-actions>*{min-height:48px;border-radius:18px;font-weight:500}
 html[data-theme=light] dialog.stack-detail-dialog .stack-actions>*{background:#eef3fa;color:#1c508a}
 @media(max-width:365px){dialog.stack-detail-dialog{padding:14px 17px 20px}dialog.stack-detail-dialog dl{gap:10px 13px;font-size:15px}}
+
+/* The larger Filters sheet leaves a small dismissible shaded area above it. */
+dialog.brand-filter-dialog.brand-slide-sheet{
+  height:90vh;height:90dvh;max-height:90dvh;
+}
+.brand-filter-dialog.brand-slide-sheet .brand-filter-sheet-top{
+  position:sticky;top:0;z-index:6;padding:0 0 5px;background:#101d30;
+}
+html[data-theme=light] .brand-filter-dialog.brand-slide-sheet .brand-filter-sheet-top{background:#fff}
+.brand-filter-dialog.brand-slide-sheet .brand-filter-sheet-top header{position:static;display:flex;align-items:center;gap:10px;min-height:49px}
+.brand-filter-dialog.brand-slide-sheet .brand-filter-sheet-top h2{font:700 26px/1.18 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;letter-spacing:-.025em}
+.brand-filter-dialog.brand-slide-sheet .brand-filter-live{margin:0 0 0 auto;text-align:right;font-size:14px;line-height:1.2;white-space:nowrap}
+.brand-filter-dialog.brand-slide-sheet header [data-filter-cancel]{flex:0 0 40px;width:40px;min-height:44px;padding:0;display:grid;place-items:center}
+.active-filter-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 0 8px}
+.active-filter-chips[hidden]{display:none!important}
+.brand-page .active-filter-chip,.brand-filter-dialog .active-filter-chip{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  max-width:100%;min-height:35px;border:1px solid #62a97a80;border-radius:999px;padding:5px 11px;
+  color:#cdf5d9;background:#73bc8e28;font:500 14px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+html[data-theme=light] .brand-page .active-filter-chip,html[data-theme=light] .brand-filter-dialog .active-filter-chip{color:#216b42;background:#e7f6eb;border-color:#a6d3b3}
+.active-filter-chip>span:first-child{min-width:0;overflow-wrap:anywhere}
+.active-filter-x{font-size:19px;line-height:1;font-weight:600;flex:none}
+.brand-filter-dialog .active-filter-chips{max-height:136px;overflow:auto;overscroll-behavior:contain}
+.brand-page #brand-active-filters{margin:0 2px 6px}
