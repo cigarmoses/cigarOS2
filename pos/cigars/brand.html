@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta id="brand-theme-color" name="theme-color" content="#071b33" />
   <meta name="format-detection" content="telephone=no,email=no,address=no" />
   <title>POS • Brand</title>
 
@@ -11,7 +12,7 @@
   <link rel="stylesheet" href="/pos/cigars/cigars.css?v=34" />
   <link rel="stylesheet" href="/pos/cigars/brand.css?v=20261211-header2" />
   <link rel="stylesheet" href="/pos/cigars/brand-controls.css?v=20261117-controls9" />
-  <link rel="stylesheet" href="/pos/cigars/brand-toolbar.css?v=20261211-slider3" />
+  <link rel="stylesheet" href="/pos/cigars/brand-toolbar.css?v=20261211-slider4" />
   <link rel="stylesheet" href="/css/theme-toggle-unified.css?v=1" />
 </head>
 
@@ -71,10 +72,9 @@
           <button id="wrapper-switch" class="seg-switch" type="button" aria-label="Toggle wrapper"></button>
           <button class="seg-btn" type="button" data-state="natural">Natural</button>
         </div>
+        <p id="brand-result-count" class="brand-result-count" role="status" aria-live="polite"></p>
       </div>
     </section>
-
-    <p id="brand-result-count" class="brand-result-count" role="status" aria-live="polite"></p>
     <section class="brand-list" id="brand-list" aria-label="Cigars list"></section>
   </main>
 
@@ -120,7 +120,7 @@
 
   <script defer src="/pos/cart.js?v=34"></script>
   <script defer src="/pos/pos.js?v=34"></script>
-  <script defer src="/pos/cigars/brand.js?v=20261211-slider3"></script>
+  <script defer src="/pos/cigars/brand.js?v=20261211-slider4"></script>
   <script>
     (() => {
       const root = document.documentElement;
@@ -130,6 +130,7 @@
       function applyTheme(theme) {
         const next = theme === "light" ? "light" : "dark";
         root.setAttribute("data-theme", next);
+        document.getElementById("brand-theme-color")?.setAttribute("content", next === "light" ? "#ffffff" : "#071b33");
         localStorage.setItem("theme", next);
         if (toggle) toggle.setAttribute("aria-pressed", String(next === "dark"));
       }

@@ -1282,15 +1282,15 @@
     finally{row.classList.remove('is-photo-loading');}
   }
   let stackMode=false, stackRevision=0;
-  const stackExpanded=new Set();
+  let stackDetailDialog=null;
   const stackButton=document.createElement("button");
   stackButton.type="button";stackButton.className="pill-btn stack-view-button";
   stackButton.setAttribute("aria-label","View");stackButton.setAttribute("aria-haspopup","dialog");stackButton.setAttribute("aria-expanded","false");
   stackButton.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>View</span>';
   document.querySelector("#btn-sort")?.after(stackButton);
-  function setStackView(enabled){if(stackMode===enabled)return;stackMode=enabled;stackExpanded.clear();applyAll();}
+  function setStackView(enabled){if(stackMode===enabled)return;stackMode=enabled;stackDetailDialog?.close();applyAll();}
   stackButton.addEventListener("click",()=>openChoiceDialog("View",stackButton,dialog=>{
-    for(const [enabled,label,description] of [[false,"List","Compact rows with cigar specifications"],[true,"Stacked","Cigar photos, front and center"]]){
+    for(const [enabled,label,description] of [[false,"List","Compact rows with cigar specs and price. Click the row to view cigar image + additional info."],[true,"Stacked","Cigar photos only, front and center. Click image to reveal details and price."]]){
       const choice=document.createElement("button");choice.type="button";choice.className="sort-choice view-choice";choice.setAttribute("aria-pressed",String(stackMode===enabled));
       const content=document.createElement("span");content.className="choice-text";const title=document.createElement("span");title.textContent=label;const subtitle=document.createElement("small");subtitle.textContent=description;content.append(title,subtitle);choice.append(content);dialog.append(choice);
       choice.addEventListener("click",()=>{setStackView(enabled);dialog.close();});
@@ -1307,27 +1307,46 @@
       if(img)return img;
     }return null;
   }
-  function stackRow(r,img){
-    const key=resolveFavoriteKey(r),name=resolveDisplayName(r)||"Cigar",row=document.createElement("article");
-    row.className="stack-cigar-row";
-    const toggle=document.createElement("button");toggle.type="button";toggle.className="stack-cigar-toggle";toggle.setAttribute("aria-expanded",String(stackExpanded.has(key)));toggle.setAttribute("aria-label","Expand details: "+name);
-    const mark=document.createElement("span");mark.className="stack-expand-mark";mark.textContent=stackExpanded.has(key)?"−":"+";
-    toggle.append(mark,makePhotoArt(img,r,null,true));
-    const panel=document.createElement("div");panel.className="stack-cigar-detail";panel.hidden=!stackExpanded.has(key);
-    const title=document.createElement("h3");title.textContent=name;panel.append(title);
+  function openStackDetail(r,art,toggle){
+    if(stackDetailDialog?.open)return;
+    const name=resolveDisplayName(r)||"Cigar";
+    const dialog=document.createElement("dialog");dialog.className="stack-cigar-detail stack-detail-dialog";dialog.setAttribute("aria-label",name);
+    const header=document.createElement("header");header.className="stack-detail-header";
+    const title=document.createElement("h3");title.textContent=name;title.tabIndex=-1;title.setAttribute("autofocus","");
+    const close=document.createElement("button");close.type="button";close.className="stack-detail-close";close.textContent="×";close.setAttribute("aria-label","Close details");close.addEventListener("click",()=>dialog.close());
+    header.append(title,close);dialog.append(header);
+    const photo=document.createElement("div");photo.className="stack-detail-photo";photo.append(art.cloneNode(true));dialog.append(photo);
     const specs=document.createElement("dl");
-    for(const [label,value] of [["Vitola",resolveVitola(r)],["Length",resolveLength(r)],["Ring",resolveRing(r)],["Strength",resolveStrength(r)],["Wrapper shade",resolveShade(r)],["Wrapper",resolveWrapper(r)],["Binder",resolveBinder(r)],["Filler",resolveFiller(r)],["Rolled in",resolveOrigin(r)]]){if(!value)continue;const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=value;specs.append(dt,dd);}panel.append(specs);
-    const actions=document.createElement("div");actions.className="stack-actions";const details=document.createElement("a");details.href=makeDetailHref(r);details.textContent="View details";const add=document.createElement("button");add.type="button";add.textContent="Add to cart";add.addEventListener("click",()=>openActionSheet(r));actions.append(details,add);panel.append(actions);
-    toggle.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;mark.textContent=open?"−":"+";toggle.setAttribute("aria-expanded",String(open));if(open)stackExpanded.add(key);else stackExpanded.delete(key);});
-    row.append(toggle,panel);return row;
+    const price=resolvePriceNumber(r);
+    for(const [label,value] of [["Vitola",resolveVitola(r)],["Length",resolveLength(r)],["Ring",resolveRing(r)],["Strength",resolveStrength(r)],["Wrapper shade",resolveShade(r)],["Wrapper",resolveWrapper(r)],["Binder",resolveBinder(r)],["Filler",resolveFiller(r)],["Rolled in",resolveOrigin(r)],["MSRP",price>0?"$"+money(price):""]]){
+      if(!value)continue;const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;dd.textContent=value;specs.append(dt,dd);
+    }dialog.append(specs);
+    const actions=document.createElement("div");actions.className="stack-actions";
+    const details=document.createElement("a");details.href=makeDetailHref(r);details.textContent="View details";
+    const add=document.createElement("button");add.type="button";add.textContent="Add to cart";add.addEventListener("click",()=>{dialog.close();openActionSheet(r);});actions.append(details,add);dialog.append(actions);
+    const oldOverflow=document.body.style.overflow;
+    dialog.addEventListener("click",event=>{if(event.target!==dialog)return;const box=dialog.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();});
+    dialog.addEventListener("close",()=>{document.body.style.overflow=oldOverflow;dialog.remove();if(stackDetailDialog===dialog)stackDetailDialog=null;toggle.setAttribute("aria-expanded","false");if(toggle.isConnected)toggle.focus({preventScroll:true});},{once:true});
+    document.body.append(dialog);stackDetailDialog=dialog;dialog.showModal();document.body.style.overflow="hidden";toggle.setAttribute("aria-expanded","true");
+  }
+  function stackRow(r,img){
+    const name=resolveDisplayName(r)||"Cigar",row=document.createElement("article");
+    row.className="stack-cigar-row";
+    const toggle=document.createElement("button");toggle.type="button";toggle.className="stack-cigar-toggle";toggle.setAttribute("aria-haspopup","dialog");toggle.setAttribute("aria-expanded","false");toggle.setAttribute("aria-label","Expand details: "+name);
+    const mark=document.createElement("span");mark.className="stack-expand-mark";mark.textContent="+";
+    const art=makePhotoArt(img,r,null,true);
+    toggle.append(mark,art);
+    toggle.addEventListener("click",()=>openStackDetail(r,art,toggle));
+    row.append(toggle);return row;
   }
   async function renderStack(rows){
+    stackDetailDialog?.close();
     const revision=++stackRevision;
     listEl.classList.add("is-photo-stack");brandPhotoURLs.forEach(url=>URL.revokeObjectURL(url));brandPhotoURLs.clear();listEl.replaceChildren();
-    const count=document.querySelector("#brand-result-count");if(count)count.textContent="Loading cigar photos…";
+    const count=document.querySelector("#brand-result-count");if(count)count.textContent="Loading…";
     const results=new Array(rows.length),workers=Array.from({length:Math.min(6,rows.length)},async(_,worker)=>{for(let i=worker;i<rows.length;i+=6){if(revision!==stackRevision)return;const img=await stackPhoto(rows[i],revision);if(img&&revision===stackRevision)results[i]=stackRow(rows[i],img);}});
     await Promise.allSettled(workers);if(revision!==stackRevision||!stackMode)return;
-    const shown=results.filter(Boolean);listEl.replaceChildren(...shown);if(count)count.textContent=shown.length+" cigar"+(shown.length===1?"":"s")+" with photos";if(!shown.length){const empty=document.createElement("p");empty.className="empty";empty.textContent="No matching cigars with photos.";listEl.append(empty);}
+    const shown=results.filter(Boolean);listEl.replaceChildren(...shown);if(count)count.textContent=shown.length+" cigar"+(shown.length===1?"":"s");if(!shown.length){const empty=document.createElement("p");empty.className="empty";empty.textContent="No matching cigars with photos.";listEl.append(empty);}
   }
   function renderList(rows){
     if(stackMode){void renderStack(rows);return;}
@@ -1411,7 +1430,7 @@
   function openChoiceDialog(title,trigger,fill){
     const dialog=document.createElement('dialog');dialog.className='brand-choice-dialog';
     const band=title==='Filter by band art';
-    const heading=document.createElement('h2');heading.textContent=title;if(title==='Sort'){heading.tabIndex=-1;heading.setAttribute('autofocus','');}
+    const heading=document.createElement('h2');heading.textContent=title;if(!band){heading.tabIndex=-1;heading.setAttribute('autofocus','');}
     const close=document.createElement('button');close.type='button';close.textContent=band?'Show':'Done';close.className=band?'band-show':'choice-close';close.addEventListener('click',()=>dialog.close());
     if(band){dialog.classList.add('band-choice-dialog');const header=document.createElement('header');header.className='band-choice-header';header.append(heading,close);dialog.append(header);}else{
       dialog.classList.add('brand-slide-sheet');

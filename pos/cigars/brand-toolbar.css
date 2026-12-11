@@ -64,3 +64,65 @@ html[data-theme=light] .brand-slide-sheet .sort-choice[aria-pressed=true]::after
 html[data-theme=light] .brand-filter-dialog.brand-slide-sheet header,html[data-theme=light] .brand-filter-dialog.brand-slide-sheet footer{background:#fff}
 html[data-theme=dark] .brand-filter-dialog.brand-slide-sheet header,html[data-theme=dark] .brand-filter-dialog.brand-slide-sheet footer{background:#101d30}
 @media(prefers-reduced-motion:no-preference){dialog.brand-slide-sheet[open]{animation:brand-slide-in .22s ease-out}@keyframes brand-slide-in{from{transform:translateY(100%)}to{transform:translateY(0)}}}
+
+/* Keep the iOS status bar and title area continuous in light mode. */
+html[data-theme=light]{background:#fff}
+html[data-theme=light] body.brand-page{
+  background:linear-gradient(180deg,#fff 0,#fff 160px,#f7f9fd 235px,#eef3fb 390px);
+  background-attachment:fixed;
+}
+html[data-theme=light] .brand-topbar{background:transparent}
+.brand-page .brand-header{padding-bottom:0}
+.brand-page .inline-band-art{margin-bottom:30px}
+.brand-page .brand-controls{padding:0 0 2px;gap:6px;align-items:center;flex-wrap:wrap}
+.brand-page .brand-controls .pill-btn:not(.band-icon-button){padding:0 10px;gap:5px}
+.brand-page .brand-controls .brand-result-count{margin:0 0 0 auto;white-space:nowrap;text-align:right;flex:0 0 auto;font-size:12px;line-height:1.2}
+.brand-page .brand-controls #wrapper-seg{order:2}
+.brand-page .brand-list{padding-top:5px}
+@media(max-width:365px){
+  .brand-page .brand-controls{gap:4px}
+  .brand-page .brand-controls .pill-btn:not(.band-icon-button){padding:0 8px;font-size:14px;gap:4px}
+  .brand-page .brand-controls .pill-btn svg{width:15px;height:15px}
+  .brand-page .brand-controls .brand-result-count{font-size:11px}
+}
+
+/* A 75% sheet with neutral safe-area paint, inset radio buttons and clean close controls. */
+.brand-slide-sheet .sort-choice{padding-right:22px}
+.brand-slide-sheet .choice-text{min-width:0;max-width:calc(100% - 38px)}
+.brand-slide-sheet .choice-text small{line-height:1.35}
+.brand-slide-sheet .choice-sheet-header .choice-exit,
+.brand-filter-dialog.brand-slide-sheet header button,
+.stack-detail-close{
+  outline:none!important;box-shadow:none;-webkit-tap-highlight-color:transparent;
+}
+.brand-slide-sheet .choice-sheet-header .choice-exit:focus-visible,
+.brand-filter-dialog.brand-slide-sheet header button:focus-visible,
+.stack-detail-close:focus-visible{background:rgba(128,135,150,.10);border-radius:12px}
+.brand-slide-sheet .choice-sheet-footer{padding:12px 0 max(12px,env(safe-area-inset-bottom));margin-bottom:0}
+html[data-theme=light]:has(dialog.brand-slide-sheet[open]){background:#fff;color-scheme:light}
+html[data-theme=dark]:has(dialog.brand-slide-sheet[open]){background:#101d30;color-scheme:dark}
+
+/* Full-size isolated stacked-cigar popup, not an expanded neighbor row. */
+dialog.stack-detail-dialog{
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;
+  width:min(580px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+  max-height:87vh;max-height:87dvh;min-height:min(68dvh,560px);
+  padding:18px 22px 24px;border:0;border-radius:28px;
+  background:#14263e;color:#f2f5f9;overflow:auto;overscroll-behavior:contain;
+  box-shadow:0 18px 55px #0005;
+}
+html[data-theme=light] dialog.stack-detail-dialog{background:#fff;color:#101828;--muted:#737984;box-shadow:0 18px 55px #0003}
+dialog.stack-detail-dialog::backdrop{background:rgba(8,15,26,.70);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+dialog.stack-detail-dialog:not([open]){display:none}
+dialog.stack-detail-dialog .stack-detail-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+dialog.stack-detail-dialog h3{font-size:24px;line-height:1.2;margin:0;letter-spacing:-.025em}
+.stack-detail-close{flex:0 0 44px;min-height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:inherit;font:400 28px/1 system-ui}
+.stack-detail-photo{display:flex;align-items:center;justify-content:center;min-height:108px;padding:8px 0 22px}
+.stack-detail-photo .favorite-photo-art{width:100%;height:auto;max-height:120px;display:block;filter:drop-shadow(0 7px 8px #0002)}
+dialog.stack-detail-dialog dl{display:grid;grid-template-columns:minmax(95px,.88fr) minmax(0,1.12fr);gap:13px 19px;margin:0 0 24px;align-items:baseline;font-size:16px;line-height:1.35}
+dialog.stack-detail-dialog dt{color:var(--muted,#aab5c3)}
+dialog.stack-detail-dialog dd{margin:0;text-align:right;overflow-wrap:anywhere}
+dialog.stack-detail-dialog .stack-actions{gap:12px}
+dialog.stack-detail-dialog .stack-actions>*{min-height:48px;border-radius:18px;font-weight:500}
+html[data-theme=light] dialog.stack-detail-dialog .stack-actions>*{background:#eef3fa;color:#1c508a}
+@media(max-width:365px){dialog.stack-detail-dialog{padding:14px 17px 20px}dialog.stack-detail-dialog dl{gap:10px 13px;font-size:15px}}
