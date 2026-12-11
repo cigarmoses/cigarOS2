@@ -1181,8 +1181,7 @@
     $("#mapViewportListBtn")?.setAttribute("aria-expanded", String(viewportListOpen && !panel.hidden));
     document.querySelectorAll(".map-filter[data-layer]").forEach(b => b.setAttribute("aria-expanded",String((b.dataset.layer===currentFilter||(b.dataset.layer==="lists"&&["taa","pittsburgh","visited"].includes(currentFilter))) && !panel.hidden)));
     if (panel.hidden) { list.replaceChildren(); return; }
-    const matched = resultsFor(query);
-    const results = viewportListOpen ? viewportResults(matched) : matched;
+    const results = viewportListOpen ? viewportResults(resultsFor("")) : resultsFor(query);
     if (head) head.textContent = (viewportListOpen ? "On this map · " : atlantaSearch(query) ? "Atlanta area · " : "") + (currentFilter==="lists"?selectedList+" · ":currentFilter==="visited"?"Visited · ":currentFilter==="bucket"?"Bucket list · ":currentFilter==="favorites"?"Favorites · ":"")+results.length + (results.length===1 ? " shop" : " shops");
     list.replaceChildren();
     const addResult = shop => {
@@ -1237,7 +1236,13 @@
     $("#mapSheet")?.addEventListener("click",e=>{if(e.target===$("#mapSheet"))closeSheet();});
     $("#mapThemeBtn")?.addEventListener("click",()=>applyTheme(currentTheme==="dark"?"light":"dark"));
     const searchBox = $("#mapSearch");
-    searchBox?.addEventListener("input",renderResults);
+    searchBox?.addEventListener("input", () => {
+      if (viewportListOpen && clean(searchBox.value)) {
+        viewportListOpen = false;
+        listOpen = false;
+      }
+      renderResults();
+    });
     searchBox?.addEventListener("keydown", e => {
       const query = clean(searchBox.value).toLowerCase();
       if (e.key !== "Enter" || e.isComposing || !query || !mapReady) return;
@@ -1261,7 +1266,10 @@
       viewportListOpen = !viewportListOpen;
       listOpen = viewportListOpen;
       if (viewportListOpen) {
-        searchBox?.blur();
+        if (searchBox) {
+          searchBox.value = "";
+          searchBox.blur();
+        }
         $("#shopCard").hidden = true;
       }
       renderResults();
