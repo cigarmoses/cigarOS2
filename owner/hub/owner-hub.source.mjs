@@ -11,6 +11,8 @@ async function initialize(){
  try{
   const result=await handleAuthCallback();
   if(result?.type==='invite'&&result.token){invitation=result.token;$('login').hidden=true;$('invite').hidden=false;return}
+  // OAuth codes are consumed by the server. Remove obsolete URL parameters without touching Identity invite hashes.
+  const current=new URL(location.href);for(const name of ["code","state","iss"])current.searchParams.delete(name);if(current.href!==location.href)history.replaceState(null,"",current);
   display(await getUser());
  }catch{status('Sign-in could not be verified. Please sign in again.')}
 }
@@ -58,5 +60,10 @@ $('qa').addEventListener('click',async()=>{
   if(verified.manufacturerBoxUPC!==expected)throw Error('The test barcode was not read back correctly.');
   status('Test save verified in the private Google workbook. No live HUB data was affected.');
  }catch(e){status(e.message||'The test could not be completed.')}finally{$('qa').disabled=false}
+});
+$('sync').addEventListener('click',async()=>{
+ if(!confirm('Publish public cigar names, specifications, artwork, MSRP and rankings? Costs, inventory, notes and barcodes remain private.'))return;
+ $('sync').disabled=true;status('Updating the public catalog…');
+ try{const result=await post('owner-catalog-sync',{confirmPublicFields:true});status('Public catalog verified: '+result.rows.toLocaleString()+' records. Master data was not changed.')}catch(e){status(e.message||'Catalog sync could not be verified.')}finally{$('sync').disabled=false}
 });
 initialize();

@@ -5,7 +5,7 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// node_modules/gotrue-js/lib/index.js
+// private-catalog-cutover/staged/node_modules/gotrue-js/lib/index.js
 var HTTPError = class extends Error {
   constructor(response) {
     super(response.statusText);
@@ -450,7 +450,7 @@ if (typeof window !== "undefined") {
   window.GoTrue = GoTrue;
 }
 
-// node_modules/@netlify/identity/dist/main.js
+// private-catalog-cutover/staged/node_modules/@netlify/identity/dist/main.js
 var __require2 = /* @__PURE__ */ ((x) => typeof __require !== "undefined" ? __require : typeof Proxy !== "undefined" ? new Proxy(x, {
   get: (a, b) => (typeof __require !== "undefined" ? __require : a)[b]
 }) : x)(function(x) {
@@ -1054,7 +1054,7 @@ var acceptInvite = async (token, password) => {
   }
 };
 
-// owner/hub/owner-hub.source.mjs
+// private-catalog-cutover/release/owner/hub/owner-hub.source.mjs
 var $ = (id) => document.getElementById(id);
 var status = (msg) => {
   $("status").textContent = msg;
@@ -1075,6 +1075,9 @@ async function initialize() {
       $("invite").hidden = false;
       return;
     }
+    const current = new URL(location.href);
+    for (const name of ["code", "state", "iss"]) current.searchParams.delete(name);
+    if (current.href !== location.href) history.replaceState(null, "", current);
     display(await getUser());
   } catch {
     status("Sign-in could not be verified. Please sign in again.");
@@ -1177,6 +1180,19 @@ $("qa").addEventListener("click", async () => {
     status(e.message || "The test could not be completed.");
   } finally {
     $("qa").disabled = false;
+  }
+});
+$("sync").addEventListener("click", async () => {
+  if (!confirm("Publish public cigar names, specifications, artwork, MSRP and rankings? Costs, inventory, notes and barcodes remain private.")) return;
+  $("sync").disabled = true;
+  status("Updating the public catalog\u2026");
+  try {
+    const result = await post("owner-catalog-sync", { confirmPublicFields: true });
+    status("Public catalog verified: " + result.rows.toLocaleString() + " records. Master data was not changed.");
+  } catch (e) {
+    status(e.message || "Catalog sync could not be verified.");
+  } finally {
+    $("sync").disabled = false;
   }
 });
 initialize();
