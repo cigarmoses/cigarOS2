@@ -381,7 +381,7 @@
   const $ = (sel,root=document) => root.querySelector(sel);
   const $$ = (sel,root=document) => Array.from(root.querySelectorAll(sel));
   const brandTitle=$("#brand-title"),brandIconImg=$("#brand-icon-img"),searchInput=$("#brand-search"),btnFilters=$("#btn-filters"),btnBands=$("#btn-bands"),seg=$("#wrapper-seg"),segBtns=$$(".seg-btn",seg||document),listEl=$("#brand-list"),backBtn=$("#back-btn"),brandSearchBtn=$("#brandSearchBtn");
-  const state={brand:"",brandQuery:"",brandMeta:null,brandsAll:[],rowsAll:[],search:"",wrapperMode:"all",sort:"alphabetical",bandSelection:new Set(),ranges:{length:null,ring:null,strength:null},lengthAbove8:false,filters:{vitola:new Set(),ring:new Set(),length:new Set(),strength:new Set(),shape:new Set(),shade:new Set()},actionRow:null,singleQty:1,boxQty:0};
+  const state={brand:"",brandQuery:"",brandMeta:null,brandsAll:[],rowsAll:[],search:"",wrapperMode:"all",sort:"default",bandSelection:new Set(),ranges:{length:null,ring:null,strength:null},lengthAbove8:false,filters:{vitola:new Set(),ring:new Set(),length:new Set(),strength:new Set(),shape:new Set(),shade:new Set()},actionRow:null,singleQty:1,boxQty:0};
   let favoriteBusy=false;
   function norm(v){return String(v??"").trim().replace(/\s+/g," ");}
   function esc(s){return String(s??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");}
@@ -458,8 +458,22 @@
     const ranks={mild:0,mellow:0,light:0,mildmedium:1,mellowmedium:1,lightmedium:1,medium:2,mediumfull:3,full:4};
     return Object.prototype.hasOwnProperty.call(ranks,key)?ranks[key]:null;
   }
+  function usesCohibaDefaultOrder(){
+    return brandIdentity(state.brand)==='cohiba' && !!state.rowsAll[0] && !resolveIsCuban(state.rowsAll[0]);
+  }
+  function cohibaOrderKey(row){
+    const line=resolveLine(row),name=normalizeLoose(resolveName(row));
+    if(normalizeLoose(line)==='c8' && ['2021','2025'].includes(name))return ['Serie M',1];
+    if(normalizeLoose(line)==='macassar' && name==='toro grande')return ['Serie M',2];
+    return [line,0];
+  }
   function compareRows(a,b){
     const alpha=()=>resolveLine(a).localeCompare(resolveLine(b),undefined,{numeric:true,sensitivity:'base'})||resolveName(a).localeCompare(resolveName(b),undefined,{numeric:true,sensitivity:'base'});
+    if(state.sort==='default'){
+      if(!usesCohibaDefaultOrder())return alpha();
+      const [lineA,rankA]=cohibaOrderKey(a),[lineB,rankB]=cohibaOrderKey(b);
+      return lineA.localeCompare(lineB,undefined,{numeric:true,sensitivity:'base'})||rankA-rankB||alpha();
+    }
     if(state.sort==='alphabetical'||state.sort==='line')return alpha();
     if(state.sort==='vitola'){const av=resolveVitola(a),bv=resolveVitola(b);if(!av||!bv)return !av?(!bv?alpha():1):-1;return av.localeCompare(bv,undefined,{numeric:true,sensitivity:'base'})||alpha();}
     if(state.sort==='strength'){const av=strengthRank(resolveStrength(a)),bv=strengthRank(resolveStrength(b));if(av==null||bv==null)return av==null?(bv==null?alpha():1):-1;return av-bv||alpha();}
@@ -1433,7 +1447,7 @@
     const heading=document.createElement('h2');heading.textContent=title;if(!band){heading.tabIndex=-1;heading.setAttribute('autofocus','');}
     const close=document.createElement('button');close.type='button';close.textContent=band?'Show':'Done';close.className=band?'band-show':'choice-close';close.addEventListener('click',()=>dialog.close());
     if(band){dialog.classList.add('band-choice-dialog');const header=document.createElement('header');header.className='band-choice-header';header.append(heading,close);dialog.append(header);}else{
-      dialog.classList.add('brand-slide-sheet');
+      dialog.classList.add('brand-slide-sheet',title==='View'?'brand-view-sheet':'brand-sort-sheet');
       const header=document.createElement('header');header.className='choice-sheet-header';
       const exitButton=document.createElement('button');exitButton.type='button';exitButton.className='choice-exit';exitButton.textContent='×';exitButton.setAttribute('aria-label','Close '+title);exitButton.addEventListener('click',()=>dialog.close());
       header.append(heading,exitButton);dialog.append(header);
@@ -1469,8 +1483,12 @@
   });
   const btnSort=document.querySelector('#btn-sort');
   btnSort?.addEventListener('click',()=>openChoiceDialog('Sort',btnSort,dialog=>{
-    for(const [value,label] of [['alphabetical','Alphabetical'],['price-asc','Price (low–high)'],['price-desc','Price (high–low)'],['inventory-asc','Inventory (low–high)'],['inventory-desc','Inventory (high–low)'],['line','Line'],['vitola','Vitola'],['strength','Strength']]){
-      const button=document.createElement('button');button.type='button';button.className='sort-choice';button.textContent=label;button.setAttribute('aria-pressed',String(state.sort===value));dialog.append(button);
+    const hasCustomOrder=usesCohibaDefaultOrder();
+    const current=state.sort==='default'&&!hasCustomOrder?'alphabetical':state.sort;
+    const choices=[['alphabetical','Alphabetical'],['price-asc','Price (low–high)'],['price-desc','Price (high–low)'],['inventory-asc','Inventory (low–high)'],['inventory-desc','Inventory (high–low)'],['line','Line'],['vitola','Vitola'],['strength','Strength']];
+    if(hasCustomOrder)choices.unshift(['default','Default order']);
+    for(const [value,label] of choices){
+      const button=document.createElement('button');button.type='button';button.className='sort-choice';button.textContent=label;button.setAttribute('aria-pressed',String(current===value));dialog.append(button);
       button.addEventListener('click',()=>{state.sort=value;btnSort.title=label;applyAll();dialog.close();});
     }
   }));
