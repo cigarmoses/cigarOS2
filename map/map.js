@@ -67,7 +67,7 @@
   let activeMarkerEl = null;
   let userMarker = null;
   const requestedView = new URLSearchParams(location.search).get("view");
-  const initialShopView = ["favorites","bucket"].includes(requestedView) ? requestedView : null;
+  const initialShopView = ["favorites","bucket","taa"].includes(requestedView) ? requestedView : null;
   let currentFilter = "shops";
   let openingPittsburgh = true;
   let dragStartY = null;
