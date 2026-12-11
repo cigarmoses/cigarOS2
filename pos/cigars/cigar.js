@@ -1379,9 +1379,16 @@
       const records = rowsToObjects(parseCSV(input));
       const rec = recordForLocation(records);
       if (!rec) { card.innerHTML=`<div class="cd-loading">Cigar not found.</div>`; return; }
-      try { await Favorites.hydrateRecords(records); }
-      catch(error) { console.warn("[Favorites] Migration/enrichment failed:",error); }
+      // Render the selected cigar before optional favorites reconciliation.
+      // Existing favorites are preserved; enrichment must not block the detail page.
       startPortfolio(records,rec);
+      const enrichFavorites=()=>{
+        try {
+          if(Favorites.all().length) Favorites.hydrateRecords(records).catch(error=>console.warn("[Favorites] Migration/enrichment failed:",error));
+        } catch(error) { console.warn("[Favorites] Migration/enrichment failed:",error); }
+      };
+      if(typeof window.requestIdleCallback==="function") window.requestIdleCallback(enrichFavorites,{timeout:2000});
+      else setTimeout(enrichFavorites,0);
     } catch(error) {
       card.innerHTML=`<div class="cd-loading">Error loading cigar data. Please reload to try again.</div>`;
       console.warn("[cigar detail] load error:",error);
