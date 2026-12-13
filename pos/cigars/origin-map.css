@@ -34,3 +34,18 @@
 #origin-map-dialog .mapboxgl-popup-tip{border-top-color:#31566b;border-bottom-color:#31566b}
 .origin-map-dot{background:#57d9f7;box-shadow:0 0 10px #86eaff;border-color:white}
 .origin-map-close:focus:not(:focus-visible){outline:none}
+
+/* Floating exploded-view control; the map remains interactive outside it. */
+.origin-anatomy{position:absolute;z-index:3;bottom:max(27px,calc(env(safe-area-inset-bottom) + 13px));left:50%;transform:translateX(-50%);width:min(325px,calc(100% - 28px));box-sizing:border-box;padding:9px 12px 10px;border:1px solid #a9d5ed55;border-radius:20px;background:linear-gradient(150deg,#2d455be0,#101c2ae8);box-shadow:inset 0 1px #ffffff24,0 10px 28px #0007;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.origin-anatomy[hidden]{display:none}
+.origin-anatomy-heading{display:flex;align-items:center;justify-content:space-between;color:#e5f2fa;font-size:13px;font-weight:600;letter-spacing:.02em;padding-left:5px;height:28px}
+.origin-anatomy-turn{border:0;background:transparent;color:#dcebf7;font-family:inherit;font-size:26px;font-weight:400;line-height:1;width:44px;height:44px;padding:0;cursor:pointer;z-index:1}
+.origin-anatomy svg{display:block;width:100%;height:clamp(65px,12vh,96px);touch-action:none;user-select:none}
+.origin-anatomy-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.origin-anatomy-controls button{min-height:44px;padding:0 4px;border:1px solid transparent;border-radius:11px;background:#ffffff10;color:#e4edf5;font:600 14px/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;cursor:pointer}
+.origin-anatomy-controls button[aria-pressed=true]{background:#75d9fa29;border-color:#8fe4ff80;color:#ecfbff}
+.origin-anatomy-controls button:disabled{opacity:.46;cursor:default}
+.origin-anatomy button:focus-visible{outline:2px solid #9dedff;outline-offset:1px}
+@media(max-height:480px) and (min-width:500px){.origin-anatomy{left:12px;transform:none;width:245px;bottom:16px}.origin-anatomy svg{height:58px}}
+
+.origin-anatomy-heading small{font-size:11px;font-weight:500;color:#bacbda;letter-spacing:0}
