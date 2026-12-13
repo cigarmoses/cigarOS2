@@ -83,3 +83,19 @@
  .origin-map-multiple .origin-map-glass .origin-map-caption{font-size:13px}
  .origin-map-multiple .origin-map-glass .origin-map-flag{font-size:25px}
 }
+
+/* Deep Fade: only the map tiles recede; the anatomy and origin callouts stay crisp. */
+#origin-map-dialog:has(.origin-anatomy:not([hidden])) .mapboxgl-canvas-container{isolation:isolate}
+#origin-map-dialog:has(.origin-anatomy:not([hidden])) .mapboxgl-canvas-container::after{
+ content:"";position:absolute;inset:0 0 auto;height:min(52%,440px);pointer-events:none;
+ background:linear-gradient(180deg,
+  rgba(5,13,26,.99) 0%,
+  rgba(5,13,26,.98) 28%,
+  rgba(5,13,26,.91) 47%,
+  rgba(5,13,26,.65) 66%,
+  rgba(5,13,26,.28) 84%,
+  rgba(5,13,26,0) 100%);
+}
+@media(max-height:480px){
+ #origin-map-dialog:has(.origin-anatomy:not([hidden])) .mapboxgl-canvas-container::after{height:min(68%,270px)}
+}
