@@ -35,28 +35,43 @@
 .origin-map-dot{background:#57d9f7;box-shadow:0 0 10px #86eaff;border-color:white}
 .origin-map-close:focus:not(:focus-visible){outline:none}
 
-/* Model and callouts stay above the terrain, without covering the close button. */
+/* The cutaway occupies about 92% of the map width on a phone. */
 .origin-anatomy{
- position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));
- width:min(430px,calc(100% - 78px - env(safe-area-inset-left) - env(safe-area-inset-right)));box-sizing:border-box;
- padding:5px 11px 9px;border:1px solid #d7f3ff62;border-radius:23px;
+ position:absolute;z-index:3;top:calc(max(14px,env(safe-area-inset-top)) + 46px);left:50%;transform:translateX(-50%);
+ width:calc(100% - 28px);box-sizing:border-box;
+ padding:7px clamp(9px,3vw,14px) 9px;border:1px solid #d7f3ff62;border-radius:23px;
  background:linear-gradient(145deg,#e1f4ff30,#48677b27 44%,#1126385c);
  box-shadow:inset 0 1px 0 #ffffff5c,inset 0 -1px 0 #a4cee428,0 8px 28px #040e1b66;
  -webkit-backdrop-filter:blur(20px) saturate(1.45);backdrop-filter:blur(20px) saturate(1.45);
 }
 .origin-anatomy[hidden]{display:none}
-.origin-anatomy-cutaway{position:relative;display:grid;grid-template-columns:40fr 20fr 40fr;padding-top:1px}
-.origin-anatomy-cutaway img{position:absolute;inset:auto 0 0;width:100%;height:auto;max-height:75px;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 4px 5px #0007)}
-.origin-anatomy-cutaway button{
- min-width:0;min-height:calc(43px + clamp(35px,12vw,68px));position:relative;
- display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:2px;
- padding:5px 1px 0;border:0;border-radius:13px;background:none;color:#f3f8fc;
- font:600 clamp(12px,3.45vw,15px)/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+.origin-anatomy-cutaway{position:relative;padding-top:clamp(39px,12vw,55px)}
+.origin-anatomy-art{position:relative;pointer-events:none;filter:drop-shadow(0 4px 5px #0007)}
+.origin-anatomy-art img{display:block;width:100%;height:auto;user-select:none}
+.origin-anatomy-art i{
+ position:absolute;inset:0;background:var(--origin-tint);opacity:var(--origin-opacity);
+ -webkit-mask:url("/pos/cigars/origin-cutaway-v6.webp") center / 100% 100% no-repeat;
+ mask:url("/pos/cigars/origin-cutaway-v6.webp") center / 100% 100% no-repeat;
+}
+.origin-anatomy[data-active="Wrapper"] .origin-anatomy-art i{clip-path:polygon(0 0,46% 0,37% 100%,0 100%)}
+.origin-anatomy[data-active="Binder"] .origin-anatomy-art i{clip-path:polygon(46% 0,66% 0,52% 100%,37% 100%)}
+.origin-anatomy[data-active="Filler"] .origin-anatomy-art i{clip-path:polygon(66% 0,100% 0,100% 100%,52% 100%)}
+.origin-anatomy-controls{position:absolute;inset:0;display:grid;grid-template-columns:40fr 20fr 40fr}
+.origin-anatomy-controls button{
+ min-width:0;min-height:44px;position:relative;display:flex;align-items:center;flex-direction:column;gap:2px;
+ padding:4px 1px 0;border:0;border-radius:13px;background:none;color:#f3f8fc;
+ font:650 clamp(13px,3.85vw,17px)/1.13 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
  text-shadow:0 1px 4px #0b1928;cursor:pointer;touch-action:manipulation;
 }
-.origin-anatomy-cutaway button[aria-pressed="true"]{color:#a4eeff;background:linear-gradient(#a7edff20 0%,#a7edff12 25%,transparent 75%)}
-.origin-anatomy-cutaway button:disabled{opacity:.45;cursor:default}
-.origin-anatomy-arrow{width:14px;height:28px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #0b1928)}
+.origin-anatomy-controls button[aria-pressed="true"]{color:#a4eeff}
+.origin-anatomy-controls button:disabled{opacity:.45;cursor:default}
+.origin-anatomy-arrow{width:14px;height:clamp(19px,5.7vw,27px);fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #0b1928)}
 .origin-anatomy button:focus-visible{outline:2px solid #9dedff;outline-offset:-2px}
 .origin-map-header{right:max(15px,env(safe-area-inset-right))}
-@media (max-height:480px){.origin-anatomy{width:min(305px,calc(100% - 78px));padding-bottom:5px}.origin-anatomy-cutaway button{min-height:76px}}
+@media(max-height:480px){.origin-anatomy{width:min(320px,calc(100% - 28px));top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));transform:none}.origin-anatomy-cutaway{padding-top:43px}}
+@media(max-width:499px){
+ #origin-map-dialog .origin-map-multiple .mapboxgl-popup-content{padding:10px 9px;min-width:0;border-radius:19px}
+ .origin-map-multiple .origin-map-country{font-size:16px}
+ .origin-map-multiple .origin-map-glass .origin-map-caption{font-size:13px}
+ .origin-map-multiple .origin-map-glass .origin-map-flag{font-size:25px}
+}

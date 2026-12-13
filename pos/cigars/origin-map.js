@@ -2,6 +2,7 @@
 "use strict";
 const TOKEN="pk.eyJ1IjoiY2lnYXJzb2NpYWwiLCJhIjoiY21ianl5bHd1MGxicTJqcHdhb3dpZ3ZwNCJ9.ijIrVkm0sLmv9xApK1zxBw";
 const PATH="/pos/cigars/origin-countries.geojson";
+const originTint="#49cde9",originOpacity=.48;
 const aliases={NIC:["nicaragua","nicaraguan"],DOM:["dominican republic","dominican","d.r."],HND:["honduras","honduran"],ECU:["ecuador","ecuadorian"],CUB:["cuba","cuban"],MEX:["mexico","mexican","méxico"],USA:["united states","usa","u.s.a.","u.s.","connecticut","pennsylvania","kentucky","broadleaf connecticut"],BRA:["brazil","brazilian"],IDN:["indonesia","indonesian"],CMR:["cameroon","cameroonian"],COL:["colombia","colombian"],PER:["peru","peruvian"],CRI:["costa rica","costa rican"],PAN:["panama","panamanian"],PHL:["philippines","philippine","filipino"],IND:["india","indian"],CHN:["china","chinese"],ITA:["italy","italian"],ESP:["spain","spanish"],JAM:["jamaica","jamaican"],GTM:["guatemala","guatemalan"],PRY:["paraguay","paraguayan"],ARG:["argentina","argentinian"],TZA:["tanzania","tanzanian"]};
 // Only actual place names explicitly appearing in the source text are eligible. Seed names alone are not geography.
 const regions=[
@@ -45,10 +46,19 @@ function sdk(){
 const anatomyRoles=["Wrapper","Binder","Filler"];
 const anatomyArrow='<svg class="origin-anatomy-arrow" viewBox="0 0 12 24" aria-hidden="true"><path d="M6 1v20m-4-4 4 5 4-5"/></svg>';
 let anatomyActive="", anatomyFields={};
+function cutawayRole(x,y){
+ const wrapperEdge=46-9*y;
+ const fillerEdge=66-14*y;
+ return x<wrapperEdge?"Wrapper":x<fillerEdge?"Binder":"Filler";
+}
 function setupAnatomy(d){
  const buttons=d.querySelectorAll("[data-anatomy-role]");
- buttons.forEach(b=>b.onclick=()=>{
-  const role=b.dataset.anatomyRole,data=anatomyFields[role];
+ const art=d.querySelector(".origin-anatomy-art");
+ buttons.forEach(b=>b.onclick=e=>{
+  const rect=art.getBoundingClientRect();
+  const inArt=e.detail>0&&rect.width>0&&rect.height>0&&e.clientY>=rect.top&&e.clientY<=rect.bottom;
+  const role=inArt?cutawayRole(100*(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height):b.dataset.anatomyRole;
+  const data=anatomyFields[role];
   if(data?.targets.length&&role!==anatomyActive)open(data.value,role,data.targets);
  });
 }
@@ -57,6 +67,7 @@ function updateAnatomy(d,role){
  panel.hidden=!anatomyRoles.includes(role);
  if(panel.hidden)return;
  anatomyActive=role;
+ panel.dataset.active=role;
  anatomyFields={};
  document.querySelectorAll("#cdCard .cd-tobacco-row").forEach(row=>{
   const label=row.querySelector(".cd-card-label")?.textContent?.trim();
@@ -76,7 +87,9 @@ function updateAnatomy(d,role){
 function getDialog(){
  if(dialog)return dialog;
  dialog=document.createElement("dialog");dialog.id="origin-map-dialog";dialog.setAttribute("aria-label","Tobacco Origin");
- dialog.innerHTML='<div id="origin-map-canvas"></div><div class="origin-map-header"><button class="origin-map-close" type="button" aria-label="Close map">×</button></div><div class="origin-map-status" role="status">Loading terrain…</div><section class="origin-anatomy" aria-label="Interactive cigar cutaway" hidden><div class="origin-anatomy-cutaway" role="group" aria-label="Show tobacco origin by layer"><img src="/pos/cigars/origin-cutaway-v6.webp" width="1000" height="139" alt="" draggable="false" decoding="async">'+anatomyRoles.map(role=>'<button type="button" data-anatomy-role="'+role+'"><span>'+role+'</span>'+anatomyArrow+'</button>').join('')+'</div></section>';
+ dialog.innerHTML='<div id="origin-map-canvas"></div><div class="origin-map-header"><button class="origin-map-close" type="button" aria-label="Close map">×</button></div><div class="origin-map-status" role="status">Loading terrain…</div><section class="origin-anatomy" aria-label="Interactive cigar cutaway" hidden><div class="origin-anatomy-cutaway" role="group" aria-label="Show tobacco origin by layer"><div class="origin-anatomy-art"><img src="/pos/cigars/origin-cutaway-v6.webp" width="1000" height="139" alt="" draggable="false" decoding="async"><i aria-hidden="true"></i></div><div class="origin-anatomy-controls">'+anatomyRoles.map(role=>'<button type="button" data-anatomy-role="'+role+'"><span>'+role+'</span>'+anatomyArrow+'</button>').join('')+'</div></div></section>';
+ dialog.style.setProperty("--origin-tint",originTint);
+ dialog.style.setProperty("--origin-opacity",originOpacity);
  document.body.append(dialog);setupAnatomy(dialog);dialog.querySelector(".origin-map-close").onclick=()=>dialog.close();
  dialog.addEventListener("close",()=>{selectionToken++;});
  return dialog;
@@ -99,7 +112,7 @@ function ensureMap(gl){
      else if(style.sources.composite){const before=style.layers.find(l=>l.type==="line"||l.type==="symbol");map.addLayer({id:"origin-water-mask",type:"fill",source:"composite","source-layer":"water",paint:{"fill-color":"#08111e","fill-opacity":1}},before?.id);}
    }catch(e){console.warn("Water masking unavailable",e);}
    map.addSource("origin-selection",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
-   map.addLayer({id:"origin-fill",type:"fill",source:"origin-selection",paint:{"fill-color":"#49cde9","fill-opacity":0.48}});
+   map.addLayer({id:"origin-fill",type:"fill",source:"origin-selection",paint:{"fill-color":originTint,"fill-opacity":originOpacity}});
    map.addLayer({id:"origin-outline-shadow",type:"line",source:"origin-selection",paint:{"line-color":"#126078","line-width":5.5,"line-opacity":0.9}});
    map.addLayer({id:"origin-outline",type:"line",source:"origin-selection",paint:{"line-color":"#86eaff","line-width":2.8,"line-opacity":1}});
    resolve(map);
@@ -135,10 +148,13 @@ async function open(value,role,targets){
  map.jumpTo({pitch:0,bearing:0});
  const panel=d.querySelector(".origin-anatomy");
  const panelBottom=panel.hidden?0:panel.getBoundingClientRect().bottom-d.getBoundingClientRect().top;
- map.fitBounds(combined,{padding:{top:panel.hidden?Math.min(125,h*.20):Math.min(panelBottom+Math.min(115,h*.17),h*.50),bottom:Math.min(100,h*.16),left:Math.min(54,w*.13),right:Math.min(54,w*.13)},maxZoom:zoom,duration:0});
+ const bottomRoom=Math.min(groups.length>1?198:167,h*.33);
+ map.fitBounds(combined,{padding:{top:Math.min(panelBottom+24,h*.45),bottom:bottomRoom,left:Math.min(54,w*.13),right:Math.min(54,w*.13)},maxZoom:zoom,duration:0});
  const roleLabel=role==="Origin"?"Rolled in:":role.charAt(0).toUpperCase()+role.slice(1)+" from:";
- const labelGroups=groups.map(g=>({...g,center:g.items.length===1&&g.items[0].coords||g.feature.properties.label})).filter(g=>g.center&&Number.isFinite(g.center[0])&&Number.isFinite(g.center[1])).sort((a,b)=>map.project(a.center).y-map.project(b.center).y);
- labelGroups.forEach((g,i)=>{
+ const labelGroups=groups.map((g,i)=>({...g,south:extents[i][0][1],center:g.items.length===1&&g.items[0].coords||g.feature.properties.label})).filter(g=>g.center&&Number.isFinite(g.center[0])&&Number.isFinite(g.center[1])).sort((a,b)=>map.project([a.center[0],a.south]).y-map.project([b.center[0],b.south]).y);
+ const occupied=[];
+ const popupWidth=groups.length>1&&w<500?Math.min(154,Math.floor(w/2)-14):Math.min(220,w-28);
+ labelGroups.forEach(g=>{
    const center=g.center,name=g.feature.properties.name,regionNames=g.items.filter(x=>x.region).map(x=>x.region);
    const dot=document.createElement("div");dot.className="origin-map-dot";
    markers.push(new gl.Marker({element:dot,anchor:"center"}).setLngLat(center).addTo(map));
@@ -148,15 +164,19 @@ async function open(value,role,targets){
    caption.className="origin-map-caption";caption.textContent=roleLabel;
    content.className='origin-map-glass';content.append(caption,heading,emoji);
    if(regionNames.length){const region=document.createElement("div");region.className="origin-map-region";region.textContent=regionNames.join(" · ");content.append(region);}
-   // Alternate label directions in a combined view to avoid covering neighboring callouts.
-   const screen=map.project(center);
-   const roomAbove=screen.y-panelBottom,roomBelow=h-screen.y;
-   const preferBelow=labelGroups.length>1&&i%2===1;
-   const vertical=panel.hidden?(preferBelow?"top":"bottom"):
-     roomAbove<146&&roomBelow>roomAbove||preferBelow&&roomBelow>=138?"top":"bottom";
-   const x=screen.x;
-   const anchor=x<120?vertical+"-left":x>w-120?vertical+"-right":vertical;
-   popups.push(new gl.Popup({closeButton:false,closeOnClick:false,anchor,offset:16,maxWidth:"220px"}).setLngLat(center).setDOMContent(content).addTo(map));
+   // Start at the polygon's southern edge, not at the marker inside the country.
+   const shore=[center[0],g.south],screen=map.project(shore);
+   const popup=new gl.Popup({closeButton:false,closeOnClick:false,anchor:"top",offset:10,maxWidth:popupWidth+"px",className:groups.length>1?"origin-map-multiple":""}).setLngLat(shore).setDOMContent(content).addTo(map);
+   const box=popup.getElement().querySelector(".mapboxgl-popup-content").getBoundingClientRect();
+   const half=box.width/2,mid=Math.max(half+8,Math.min(w-half-8,screen.x)),left=mid-half,right=mid+half;
+   let y=screen.y+10;
+   for(const prev of occupied){
+    if(left<prev.right+8&&right>prev.left-8&&y<prev.bottom+7&&y+box.height>prev.y-7)y=prev.bottom+7;
+   }
+   if(y+box.height>h-10&&screen.y+10+box.height<=h-10)y=screen.y+10;
+   popup.setOffset({top:[mid-screen.x,y-screen.y]});
+   occupied.push({left,right,y,bottom:y+box.height});
+   popups.push(popup);
  });
  status("");
  }catch(e){if(current===selectionToken)status("Map unavailable. "+role+": "+value);}
