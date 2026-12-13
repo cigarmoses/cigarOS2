@@ -2,7 +2,7 @@
 "use strict";
 const TOKEN="pk.eyJ1IjoiY2lnYXJzb2NpYWwiLCJhIjoiY21ianl5bHd1MGxicTJqcHdhb3dpZ3ZwNCJ9.ijIrVkm0sLmv9xApK1zxBw";
 const PATH="/pos/cigars/origin-countries.geojson";
-const originTint="#49cde9",originOpacity=.48;
+const originTint="#49cde9",originOpacity=.48,originStroke="#86eaff",originStrokeEdge="#126078";
 const aliases={NIC:["nicaragua","nicaraguan"],DOM:["dominican republic","dominican","d.r."],HND:["honduras","honduran"],ECU:["ecuador","ecuadorian"],CUB:["cuba","cuban"],MEX:["mexico","mexican","méxico"],USA:["united states","usa","u.s.a.","u.s.","connecticut","pennsylvania","kentucky","broadleaf connecticut"],BRA:["brazil","brazilian"],IDN:["indonesia","indonesian"],CMR:["cameroon","cameroonian"],COL:["colombia","colombian"],PER:["peru","peruvian"],CRI:["costa rica","costa rican"],PAN:["panama","panamanian"],PHL:["philippines","philippine","filipino"],IND:["india","indian"],CHN:["china","chinese"],ITA:["italy","italian"],ESP:["spain","spanish"],JAM:["jamaica","jamaican"],GTM:["guatemala","guatemalan"],PRY:["paraguay","paraguayan"],ARG:["argentina","argentinian"],TZA:["tanzania","tanzanian"]};
 // Only actual place names explicitly appearing in the source text are eligible. Seed names alone are not geography.
 const regions=[
@@ -43,6 +43,7 @@ function sdk(){
  });
 }
 
+const anatomyOutline="<svg class=\"origin-anatomy-outline\" viewBox=\"0 0 1000 139\" aria-hidden=\"true\"><g data-outline-role=\"Wrapper\"><path class=\"origin-anatomy-outline-edge\" d=\"M457 5H115C50 5 4 31 4 69S27 133 109 133H374Z\"/><path class=\"origin-anatomy-outline-core\" d=\"M457 5H115C50 5 4 31 4 69S27 133 109 133H374Z\"/></g><g data-outline-role=\"Binder\"><path class=\"origin-anatomy-outline-edge\" d=\"M457 5H655L526 133H374Z\"/><path class=\"origin-anatomy-outline-core\" d=\"M457 5H655L526 133H374Z\"/></g><g data-outline-role=\"Filler\"><path class=\"origin-anatomy-outline-edge\" d=\"M655 5H977Q992 5 993 22L996 104Q996 133 980 133H526Z\"/><path class=\"origin-anatomy-outline-core\" d=\"M655 5H977Q992 5 993 22L996 104Q996 133 980 133H526Z\"/></g></svg>";
 const anatomyRoles=["Wrapper","Binder","Filler"];
 const anatomyArrow='<svg class="origin-anatomy-arrow" viewBox="0 0 12 24" aria-hidden="true"><path d="M6 1v20m-4-4 4 5 4-5"/></svg>';
 let anatomyActive="", anatomyFields={};
@@ -87,9 +88,11 @@ function updateAnatomy(d,role){
 function getDialog(){
  if(dialog)return dialog;
  dialog=document.createElement("dialog");dialog.id="origin-map-dialog";dialog.setAttribute("aria-label","Tobacco Origin");
- dialog.innerHTML='<div id="origin-map-canvas"></div><div class="origin-map-header"><button class="origin-map-close" type="button" aria-label="Close map">×</button></div><div class="origin-map-status" role="status">Loading terrain…</div><section class="origin-anatomy" aria-label="Interactive cigar cutaway" hidden><div class="origin-anatomy-cutaway" role="group" aria-label="Show tobacco origin by layer"><div class="origin-anatomy-art"><img src="/pos/cigars/origin-cutaway-v6.webp" width="1000" height="139" alt="" draggable="false" decoding="async"><i aria-hidden="true"></i></div><div class="origin-anatomy-controls">'+anatomyRoles.map(role=>'<button type="button" data-anatomy-role="'+role+'"><span>'+role+'</span>'+anatomyArrow+'</button>').join('')+'</div></div></section>';
+ dialog.innerHTML='<div id="origin-map-canvas"></div><div class="origin-map-header"><button class="origin-map-close" type="button" aria-label="Close map">×</button></div><div class="origin-map-status" role="status">Loading terrain…</div><section class="origin-anatomy" aria-label="Interactive cigar cutaway" hidden><div class="origin-anatomy-cutaway" role="group" aria-label="Show tobacco origin by layer"><div class="origin-anatomy-art"><img src="/pos/cigars/origin-cutaway-v6.webp" width="1000" height="139" alt="" draggable="false" decoding="async"><i aria-hidden="true"></i>'+anatomyOutline+'</div><div class="origin-anatomy-controls">'+anatomyRoles.map(role=>'<button type="button" data-anatomy-role="'+role+'"><span>'+role+'</span>'+anatomyArrow+'</button>').join('')+'</div></div></section>';
  dialog.style.setProperty("--origin-tint",originTint);
  dialog.style.setProperty("--origin-opacity",originOpacity);
+ dialog.style.setProperty("--origin-stroke",originStroke);
+ dialog.style.setProperty("--origin-stroke-edge",originStrokeEdge);
  document.body.append(dialog);setupAnatomy(dialog);dialog.querySelector(".origin-map-close").onclick=()=>dialog.close();
  dialog.addEventListener("close",()=>{selectionToken++;});
  return dialog;
@@ -113,8 +116,8 @@ function ensureMap(gl){
    }catch(e){console.warn("Water masking unavailable",e);}
    map.addSource("origin-selection",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
    map.addLayer({id:"origin-fill",type:"fill",source:"origin-selection",paint:{"fill-color":originTint,"fill-opacity":originOpacity}});
-   map.addLayer({id:"origin-outline-shadow",type:"line",source:"origin-selection",paint:{"line-color":"#126078","line-width":5.5,"line-opacity":0.9}});
-   map.addLayer({id:"origin-outline",type:"line",source:"origin-selection",paint:{"line-color":"#86eaff","line-width":2.8,"line-opacity":1}});
+   map.addLayer({id:"origin-outline-shadow",type:"line",source:"origin-selection",paint:{"line-color":originStrokeEdge,"line-width":5.5,"line-opacity":0.9}});
+   map.addLayer({id:"origin-outline",type:"line",source:"origin-selection",paint:{"line-color":originStroke,"line-width":2.8,"line-opacity":1}});
    resolve(map);
   });
  });
