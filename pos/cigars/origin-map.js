@@ -43,97 +43,14 @@ function sdk(){
 }
 
 const anatomyRoles=["Wrapper","Binder","Filler"];
-const svgNS="http://www.w3.org/2000/svg";
-const TAU=2*Math.PI;
-// A compact exploded model: wrapper and binder are open shells, filler is a bundle.
-function cigarMesh(){
- const faces=[];
- const add=(role,points,tone)=>faces.push({role,points,tone});
- const pipe=(role,x0,x1,r,inner,start,arc,seams=0)=>{
-  const n=inner?28:12, point=(x,rad,t)=>[x,rad*Math.cos(t),rad*Math.sin(t)];
-  for(let i=0;i<n;i++){
-   const a=start+arc*i/n,b=start+arc*(i+1)/n, shade=Math.cos((a+b)/2);
-   const A=point(x0,r,a), B=point(x1,r,a), C=point(x1,r,b), D=point(x0,r,b);
-   const E=point(x0,inner,a), F=point(x1,inner,a), G=point(x1,inner,b), H=point(x0,inner,b);
-   add(role,[A,B,C,D],.59+.25*shade+(i%5===0?.045:0));
-   if(inner)add(role,[H,G,F,E],.49+.16*shade);
-   add(role,[A,D,H,E],.73+.12*shade);
-   add(role,[B,F,G,C],.84+.13*shade);
-   if(seams&&i===0)add(role,[A,E,F,B],.94);
-   if(seams&&i===n-1)add(role,[C,G,H,D],.94);
-  }
- };
- pipe("Wrapper",-129,-55,23,18,-2.4,TAU-.95,1);
- pipe("Binder",-43,30,18,13,-2.8,TAU-1.20,1);
- // Seven individual tobacco folds give the core a distinct end grain.
- for(let i=0;i<7;i++){
-  const theta=(i-1)*TAU/6, y=i?9*Math.cos(theta):0,z=i?9*Math.sin(theta):0;
-  const before=faces.length, x=39+(i%3)*2, r=i?4.65:5;
-  pipe("Filler",x,115+i%4*3,r,0,0,TAU);
-  for(let j=before;j<faces.length;j++){
-   faces[j].points=faces[j].points.map(([a,b,c])=>[a,b+y,c+z]);
-   faces[j].tone*=.86+(i%4)*.07;
-  }
- }
- return faces;
-}
-const anatomyMesh=cigarMesh();
-let anatomyAngle=.48, anatomyActive="", anatomyFields={}, anatomyPolygons=[];
-function drawAnatomy(svg){
- const yaw=.40, pitch=-.24, roll=anatomyAngle, sy=Math.sin(yaw),cy=Math.cos(yaw);
- const cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
- const project=([x,y,z])=>{
-  const yy=y*cr-z*sr,zz=y*sr+z*cr;
-  const a=x*cy-zz*sy,b=x*sy+zz*cy;
-  const py=yy*cp-b*sp, depth=yy*sp+b*cp, p=440/(440-depth);
-  return [146+a*p,47-py*p,depth];
- };
- const colors={Wrapper:[151,75,45],Binder:[214,145,77],Filler:[235,185,107]};
- const surfaces=anatomyMesh.map(f=>{
-  const ps=f.points.map(project);
-  return {f,ps,depth:ps.reduce((sum,p)=>sum+p[2],0)/ps.length};
- }).sort((a,b)=>a.depth-b.depth);
- for(let i=0;i<surfaces.length;i++){
-  const {f,ps}=surfaces[i], active=anatomyActive===f.role, known=!!anatomyFields[f.role]?.targets.length;
-  const rgb=colors[f.role].map((v,i)=>Math.min(255,Math.round(v*(f.tone+.25)+(active?[23,24,17][i]:0))));
-  const p=anatomyPolygons[i]||(anatomyPolygons[i]=document.createElementNS(svgNS,"polygon"));
-  p.dataset.role=f.role;
-  p.setAttribute("points",ps.map(a=>a.slice(0,2).map(x=>x.toFixed(2)).join(",")).join(" "));
-  p.setAttribute("fill","rgb("+rgb.join(",")+")");
-  p.setAttribute("stroke","rgb("+rgb.join(",")+")");
-  p.setAttribute("stroke-width",".34");
-  p.setAttribute("opacity",known?"1":".43");
-  p.style.cursor=known?"pointer":"default";
-  if(!p.parentNode)svg.append(p);
- }
-}
+const anatomyArrow='<svg class="origin-anatomy-arrow" viewBox="0 0 12 24" aria-hidden="true"><path d="M6 1v20m-4-4 4 5 4-5"/></svg>';
+let anatomyActive="", anatomyFields={};
 function setupAnatomy(d){
- const panel=d.querySelector(".origin-anatomy"), svg=panel.querySelector("svg");
- const choose=role=>{
-  const data=anatomyFields[role];
+ const buttons=d.querySelectorAll("[data-anatomy-role]");
+ buttons.forEach(b=>b.onclick=()=>{
+  const role=b.dataset.anatomyRole,data=anatomyFields[role];
   if(data?.targets.length&&role!==anatomyActive)open(data.value,role,data.targets);
- };
- panel.querySelectorAll("[data-anatomy-role]").forEach(b=>b.onclick=()=>choose(b.dataset.anatomyRole));
- panel.querySelector(".origin-anatomy-turn").onclick=()=>{anatomyAngle+=Math.PI/3;drawAnatomy(svg)};
- let pointer=null;
- svg.addEventListener("pointerdown",e=>{
-  if(!e.isPrimary||e.button!==0)return;
-  pointer={id:e.pointerId,x:e.clientX,angle:anatomyAngle,role:e.target.dataset.role,moved:false};
-  svg.setPointerCapture(e.pointerId);
  });
- svg.addEventListener("pointermove",e=>{
-  if(pointer?.id!==e.pointerId)return;
-  const dx=e.clientX-pointer.x;
-  if(Math.abs(dx)>5)pointer.moved=true;
-  if(pointer.moved){anatomyAngle=pointer.angle+dx*.019;drawAnatomy(svg);}
- });
- svg.addEventListener("pointerup",e=>{
-  if(pointer?.id!==e.pointerId)return;
-  const {moved,role}=pointer;pointer=null;
-  if(!moved&&role)choose(role);
- });
- svg.addEventListener("pointercancel",()=>{pointer=null});
- svg.addEventListener("lostpointercapture",()=>{pointer=null});
 }
 function updateAnatomy(d,role){
  const panel=d.querySelector(".origin-anatomy");
@@ -153,13 +70,13 @@ function updateAnatomy(d,role){
   b.setAttribute("aria-pressed",String(name===role));
   b.title=b.disabled?"Origin not listed for this part":"Show "+name.toLowerCase()+" origin";
  });
- drawAnatomy(panel.querySelector("svg"));
+
 }
 
 function getDialog(){
  if(dialog)return dialog;
  dialog=document.createElement("dialog");dialog.id="origin-map-dialog";dialog.setAttribute("aria-label","Tobacco Origin");
- dialog.innerHTML='<div id="origin-map-canvas"></div><div class="origin-map-header"><button class="origin-map-close" type="button" aria-label="Close map">×</button></div><div class="origin-map-status" role="status">Loading terrain…</div><section class="origin-anatomy" aria-label="Interactive cigar cutaway" hidden><div class="origin-anatomy-heading"><span>Cigar anatomy <small>· Drag to rotate</small></span><button class="origin-anatomy-turn" type="button" aria-label="Rotate cigar" title="Rotate cigar">↻</button></div><svg viewBox="0 0 292 94" aria-hidden="true"></svg><div class="origin-anatomy-controls" role="group" aria-label="Choose a tobacco layer"><button type="button" data-anatomy-role="Wrapper">Wrapper</button><button type="button" data-anatomy-role="Binder">Binder</button><button type="button" data-anatomy-role="Filler">Filler</button></div></section>';
+ dialog.innerHTML='<div id="origin-map-canvas"></div><div class="origin-map-header"><button class="origin-map-close" type="button" aria-label="Close map">×</button></div><div class="origin-map-status" role="status">Loading terrain…</div><section class="origin-anatomy" aria-label="Interactive cigar cutaway" hidden><div class="origin-anatomy-cutaway" role="group" aria-label="Show tobacco origin by layer"><img src="/pos/cigars/origin-cutaway-v6.webp" width="1000" height="139" alt="" draggable="false" decoding="async">'+anatomyRoles.map(role=>'<button type="button" data-anatomy-role="'+role+'"><span>'+role+'</span>'+anatomyArrow+'</button>').join('')+'</div></section>';
  document.body.append(dialog);setupAnatomy(dialog);dialog.querySelector(".origin-map-close").onclick=()=>dialog.close();
  dialog.addEventListener("close",()=>{selectionToken++;});
  return dialog;
@@ -196,7 +113,7 @@ function bounds(f){
  return [[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]];
 }
 async function open(value,role,targets){
- const d=getDialog();if(!d.open){anatomyAngle=.48;d.showModal();}updateAnatomy(d,role);status("Loading terrain…");
+ const d=getDialog();if(!d.open)d.showModal();updateAnatomy(d,role);status("Loading terrain…");
 
  const current=++selectionToken;
  try{
@@ -216,7 +133,9 @@ async function open(value,role,targets){
  const w=map.getContainer().clientWidth,h=map.getContainer().clientHeight;
  // Frame the complete geometry, including Indonesia's outlying islands, rather than centering on a single pin.
  map.jumpTo({pitch:0,bearing:0});
- map.fitBounds(combined,{padding:{top:Math.min(125,h*.20),bottom:anatomyRoles.includes(role)?Math.min(210,h*.40):Math.min(100,h*.16),left:Math.min(54,w*.13),right:Math.min(54,w*.13)},maxZoom:zoom,duration:0});
+ const panel=d.querySelector(".origin-anatomy");
+ const panelBottom=panel.hidden?0:panel.getBoundingClientRect().bottom-d.getBoundingClientRect().top;
+ map.fitBounds(combined,{padding:{top:panel.hidden?Math.min(125,h*.20):Math.min(panelBottom+Math.min(115,h*.17),h*.50),bottom:Math.min(100,h*.16),left:Math.min(54,w*.13),right:Math.min(54,w*.13)},maxZoom:zoom,duration:0});
  const roleLabel=role==="Origin"?"Rolled in:":role.charAt(0).toUpperCase()+role.slice(1)+" from:";
  const labelGroups=groups.map(g=>({...g,center:g.items.length===1&&g.items[0].coords||g.feature.properties.label})).filter(g=>g.center&&Number.isFinite(g.center[0])&&Number.isFinite(g.center[1])).sort((a,b)=>map.project(a.center).y-map.project(b.center).y);
  labelGroups.forEach((g,i)=>{
@@ -230,8 +149,12 @@ async function open(value,role,targets){
    content.className='origin-map-glass';content.append(caption,heading,emoji);
    if(regionNames.length){const region=document.createElement("div");region.className="origin-map-region";region.textContent=regionNames.join(" · ");content.append(region);}
    // Alternate label directions in a combined view to avoid covering neighboring callouts.
-   const vertical=labelGroups.length>1&&i%2===1?"top":"bottom";
-   const x=map.project(center).x,w=map.getContainer().clientWidth;
+   const screen=map.project(center);
+   const roomAbove=screen.y-panelBottom,roomBelow=h-screen.y;
+   const preferBelow=labelGroups.length>1&&i%2===1;
+   const vertical=panel.hidden?(preferBelow?"top":"bottom"):
+     roomAbove<146&&roomBelow>roomAbove||preferBelow&&roomBelow>=138?"top":"bottom";
+   const x=screen.x;
    const anchor=x<120?vertical+"-left":x>w-120?vertical+"-right":vertical;
    popups.push(new gl.Popup({closeButton:false,closeOnClick:false,anchor,offset:16,maxWidth:"220px"}).setLngLat(center).setDOMContent(content).addTo(map));
  });
