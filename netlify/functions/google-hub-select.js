@@ -12,9 +12,11 @@ export default async function(request){
   if(!token||token.owner!==owner.id)return json(401,{error:'Connect your Google account first.'});
   const body=await request.text();
   if(body.length>512)return json(413,{error:'Request too large.'});
-  const fileId=JSON.parse(body).fileId;
+  const selection=JSON.parse(body);
   const approved=[{mode:'qa',id:process.env.CIGAROS_HUB_SHEET_ID,tab:process.env.CIGAROS_HUB_TAB},{mode:'master',id:process.env.CIGAROS_MASTER_SHEET_ID,tab:process.env.CIGAROS_MASTER_TAB}].filter(item=>item.id&&item.tab);
-  const target=approved.find(item=>typeof fileId==='string'&&item.id===fileId);
+  // Reuse only a Google grant that already covers the configured master file.
+  const savedMaster=selection.approvedMaster===true&&Object.keys(selection).length===1;
+  const target=approved.find(item=>savedMaster?item.mode==='master':typeof selection.fileId==='string'&&item.id===selection.fileId);
   if(!target)return json(403,{error:'Select an approved HUB workbook.'});
   const {id:expectedId,tab,mode}=target;
   const range="'"+tab.replaceAll("'","''")+"'!1:1";
@@ -22,7 +24,7 @@ export default async function(request){
   if(!result.ok)return json(403,{error:'Google has not granted access to the approved sheet.'});
   const headers=(await result.json()).values?.[0]||[];
   if(['Key','Manufacturer Box UPC'].some(name=>headers.filter(h=>String(h).trim()===name).length!==1))return json(409,{error:'The selected workbook has incorrect or duplicate headers.'});
-  const selected=seal({owner:owner.id,fileId,googleSubject:token.googleSubject,exp:token.exp},config,'sheet');
+  const selected=seal({owner:owner.id,fileId:expectedId,googleSubject:token.googleSubject,exp:token.exp},config,'sheet');
   return json(200,{ok:true,mode},{'Set-Cookie':cookieHeader('__Host-cigaros-google-sheet',selected,Math.max(0,Math.floor((token.exp-Date.now())/1000)))});
  }catch{return json(503,{error:'Workbook selection could not be verified.'});}
 }
