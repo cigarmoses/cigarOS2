@@ -105,10 +105,10 @@
 .origin-map-close:focus-visible{outline:2px solid var(--origin-stroke);outline-offset:2px}
 .origin-anatomy{
  top:max(7px,env(safe-area-inset-top));width:calc(100% - 14px);
- padding:10px clamp(10px,4vw,23px) 16px;
+ padding:39px clamp(10px,4vw,23px) 16px;
 }
 .origin-anatomy-name{
- margin:0 45px 7px;min-height:37px;display:block;line-height:37px;text-align:center;
+ margin:0 12px clamp(13px,6vw,27px);min-height:37px;display:block;line-height:37px;text-align:center;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
  font-size:clamp(17px,5vw,25px);font-weight:650;letter-spacing:-.45px;
 }
@@ -116,9 +116,10 @@
 .origin-anatomy-controls{grid-template-columns:41.5fr 17.5fr 41fr}
 .origin-anatomy-controls button{
  justify-content:center;gap:0;padding:0;border-radius:7px;
- font-size:clamp(12px,3.6vw,17px);text-shadow:0 1px 3px #0b1928,0 0 5px #0b1928;
+ font-size:clamp(11px,3.2vw,15px);text-transform:uppercase;text-shadow:0 1px 3px #0b1928,0 0 5px #0b1928;
 }
+.origin-anatomy-controls button[aria-pressed="true"]{font-size:clamp(13px,3.8vw,18px);color:#e9fdff}
 .origin-anatomy-controls button[aria-disabled="true"]{opacity:.65;cursor:default}
 @media(max-height:480px){
- .origin-anatomy{left:max(7px,env(safe-area-inset-left));width:min(440px,calc(100% - 14px))}
+ .origin-anatomy{left:max(7px,env(safe-area-inset-left));width:min(440px,calc(100% - 14px));padding-top:8px}.origin-anatomy-name{margin:0 45px 5px}
 }

@@ -72,8 +72,9 @@ function updateAnatomy(d,role){
  const name=document.querySelector("#cdCard .cd-name")?.textContent?.trim()||"";
  const brand=document.querySelector("#cdCard .cd-brand")?.textContent?.trim()||"";
  const fullName=brand&&name&&name.toLowerCase()!==brand.toLowerCase()&&!name.toLowerCase().startsWith(brand.toLowerCase()+" ")?brand+" "+name:name||brand||"Cigar";
- heading.textContent=fullName;
- heading.title=fullName;
+ const title=fullName.replace(/^COHIBA(?=\s|$)/,"Cohiba");
+ heading.textContent=title;
+ heading.title=title;
  fitAnatomyName(heading);
  anatomyActive=role;
  panel.dataset.active=role;
