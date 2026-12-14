@@ -45,7 +45,6 @@ function sdk(){
 
 const anatomyOutline="<svg class=\"origin-anatomy-outline\" viewBox=\"0 0 1000 139\" aria-hidden=\"true\"><g data-outline-role=\"Wrapper\"><path class=\"origin-anatomy-outline-edge\" d=\"M457 5H115C50 5 4 31 4 69S27 133 109 133H374Z\"/><path class=\"origin-anatomy-outline-core\" d=\"M457 5H115C50 5 4 31 4 69S27 133 109 133H374Z\"/></g><g data-outline-role=\"Binder\"><path class=\"origin-anatomy-outline-edge\" d=\"M457 5H655L526 133H374Z\"/><path class=\"origin-anatomy-outline-core\" d=\"M457 5H655L526 133H374Z\"/></g><g data-outline-role=\"Filler\"><path class=\"origin-anatomy-outline-edge\" d=\"M655 5H977Q992 5 993 22L996 104Q996 133 980 133H526Z\"/><path class=\"origin-anatomy-outline-core\" d=\"M655 5H977Q992 5 993 22L996 104Q996 133 980 133H526Z\"/></g></svg>";
 const anatomyRoles=["Wrapper","Binder","Filler"];
-const anatomyArrow='<svg class="origin-anatomy-arrow" viewBox="0 0 12 24" aria-hidden="true"><path d="M6 1v20m-4-4 4 5 4-5"/></svg>';
 let anatomyActive="", anatomyFields={};
 function cutawayRole(x,y){
  const wrapperEdge=46-9*y;
@@ -53,20 +52,29 @@ function cutawayRole(x,y){
  return x<wrapperEdge?"Wrapper":x<fillerEdge?"Binder":"Filler";
 }
 function setupAnatomy(d){
- const buttons=d.querySelectorAll("[data-anatomy-role]");
+ const controls=d.querySelector(".origin-anatomy-controls");
  const art=d.querySelector(".origin-anatomy-art");
- buttons.forEach(b=>b.onclick=e=>{
+ controls.onclick=e=>{
+  const b=e.target.closest('[data-anatomy-role]');
+  if(!b)return;
   const rect=art.getBoundingClientRect();
   const inArt=e.detail>0&&rect.width>0&&rect.height>0&&e.clientY>=rect.top&&e.clientY<=rect.bottom;
   const role=inArt?cutawayRole(100*(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height):b.dataset.anatomyRole;
   const data=anatomyFields[role];
   if(data?.targets.length&&role!==anatomyActive)open(data.value,role,data.targets);
- });
+ };
 }
 function updateAnatomy(d,role){
  const panel=d.querySelector(".origin-anatomy");
  panel.hidden=!anatomyRoles.includes(role);
  if(panel.hidden)return;
+ const heading=panel.querySelector(".origin-anatomy-name");
+ const name=document.querySelector("#cdCard .cd-name")?.textContent?.trim()||"";
+ const brand=document.querySelector("#cdCard .cd-brand")?.textContent?.trim()||"";
+ const fullName=brand&&name&&name.toLowerCase()!==brand.toLowerCase()&&!name.toLowerCase().startsWith(brand.toLowerCase()+" ")?brand+" "+name:name||brand||"Cigar";
+ heading.textContent=fullName;
+ heading.title=fullName;
+ fitAnatomyName(heading);
  anatomyActive=role;
  panel.dataset.active=role;
  anatomyFields={};
@@ -78,22 +86,31 @@ function updateAnatomy(d,role){
  });
  panel.querySelectorAll("[data-anatomy-role]").forEach(b=>{
   const name=b.dataset.anatomyRole;
-  b.disabled=!anatomyFields[name]?.targets.length;
+  const unavailable=!anatomyFields[name]?.targets.length;
+  b.setAttribute("aria-disabled",String(unavailable));
   b.setAttribute("aria-pressed",String(name===role));
-  b.title=b.disabled?"Origin not listed for this part":"Show "+name.toLowerCase()+" origin";
+  b.title=unavailable?"Origin not listed for this part":"Show "+name.toLowerCase()+" origin";
  });
 
 }
 
+function fitAnatomyName(heading){
+ heading.style.removeProperty("font-size");
+ const natural=parseFloat(getComputedStyle(heading).fontSize);
+ if(heading.clientWidth>0&&heading.scrollWidth>heading.clientWidth){
+   heading.style.fontSize=Math.max(14,Math.floor(natural*heading.clientWidth/heading.scrollWidth))+"px";
+ }
+}
 function getDialog(){
  if(dialog)return dialog;
  dialog=document.createElement("dialog");dialog.id="origin-map-dialog";dialog.setAttribute("aria-label","Tobacco Origin");
- dialog.innerHTML='<div id="origin-map-canvas"></div><div class="origin-map-header"><button class="origin-map-close" type="button" aria-label="Close map">×</button></div><div class="origin-map-status" role="status">Loading terrain…</div><section class="origin-anatomy" aria-label="Interactive cigar cutaway" hidden><div class="origin-anatomy-cutaway" role="group" aria-label="Show tobacco origin by layer"><div class="origin-anatomy-art"><img src="/pos/cigars/origin-cutaway-v6.webp" width="1000" height="139" alt="" draggable="false" decoding="async"><i aria-hidden="true"></i>'+anatomyOutline+'</div><div class="origin-anatomy-controls">'+anatomyRoles.map(role=>'<button type="button" data-anatomy-role="'+role+'"><span>'+role+'</span>'+anatomyArrow+'</button>').join('')+'</div></div></section>';
+ dialog.innerHTML='<div id="origin-map-canvas"></div><div class="origin-map-header"><button class="origin-map-close" type="button" aria-label="Back" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 19.5L8 12l7.5-7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="origin-map-status" role="status">Loading terrain…</div><section class="origin-anatomy" aria-label="Interactive cigar cutaway" hidden><h2 class="origin-anatomy-name"></h2><div class="origin-anatomy-cutaway" role="group" aria-label="Show tobacco origin by layer"><div class="origin-anatomy-art"><img src="/pos/cigars/origin-cutaway-v6.webp" width="1000" height="139" alt="" draggable="false" decoding="async"><i aria-hidden="true"></i>'+anatomyOutline+'</div><div class="origin-anatomy-controls">'+anatomyRoles.map(role=>'<button type="button" data-anatomy-role="'+role+'"><span>'+role+'</span></button>').join('')+'</div></div></section>';
  dialog.style.setProperty("--origin-tint",originTint);
  dialog.style.setProperty("--origin-opacity",originOpacity);
  dialog.style.setProperty("--origin-stroke",originStroke);
  dialog.style.setProperty("--origin-stroke-edge",originStrokeEdge);
  document.body.append(dialog);setupAnatomy(dialog);dialog.querySelector(".origin-map-close").onclick=()=>dialog.close();
+ window.addEventListener("resize",()=>{const heading=dialog.querySelector(".origin-anatomy-name");if(dialog.open&&heading.clientWidth)fitAnatomyName(heading);});
  dialog.addEventListener("close",()=>{selectionToken++;});
  return dialog;
 }
