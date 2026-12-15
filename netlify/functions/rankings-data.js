@@ -1,4 +1,4 @@
-import {authorized,reply} from './lib/viewer-auth.js';
+import {reply} from './lib/viewer-auth.js';
 import {parseCSV,mapRows,recoverPublicationRanks} from './lib/catalog.js';
 const SOURCE=new URL('/.netlify/functions/public-catalog',process.env.URL || 'https://cigaros2.netlify.app').href;
 // Deliberate allowlist: no inventory, costs, margin, favorites, UPC, or private notes.
@@ -21,7 +21,6 @@ export async function catalog(){
 }
 export async function handleRequest(event){
  if(event.httpMethod!=='GET')return reply(405,{error:'Use GET'},{Allow:'GET'});
- if(!authorized(event))return reply(401,{error:'Enter the viewer password to continue.'});
  try{return reply(200,{rows:await catalog()});}catch{return reply(502,{error:'Rankings could not be loaded. Please try again.'});}
 }
 
