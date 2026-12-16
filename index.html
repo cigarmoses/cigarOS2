@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
+  <script>
+    // Netlify recovery emails may return to the site root. Keep the one-time
+    // token in the fragment and process it only on the Owner HUB page.
+    if (new URLSearchParams(location.hash.slice(1)).has('recovery_token')) {
+      location.replace('/owner/hub/' + location.hash);
+    }
+  </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>CigarOS</title>
