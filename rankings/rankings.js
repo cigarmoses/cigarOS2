@@ -54,14 +54,18 @@ function horizontalPhoto(url){
  },{once:true});img.addEventListener('error',()=>frame.remove(),{once:true});img.src=url;frame.append(img);return frame;
 }
 function card(item){
- const r=item.record,root=el('details','card'),s=el('summary'),copy=el('div','copy');
+ const award=item.awards[0],current=award?.publisherId==='ca'&&award.year===2026;
+ const r=current?award?.record||item.record:item.record,root=el('details','card'),s=el('summary'),copy=el('div','copy');
  const awards=item.awards.map(a=>`${!publisher?pubs.find(p=>p.id===a.publisherId)?.name+' · ':''}${a.rankLabel} · ${a.year}`).join('  /  ');s.append(el('div','award',awards));
  const photo=imageURL(r.cigar_img||'');if(r.cigar_img&&photo)s.append(horizontalPhoto(photo));
  copy.append(el('div','brand',(isCuban(r)?'🇨🇺 ':'')+text(r.brand)),el('div','name',[r.line,r.cigar].filter(Boolean).join(' ')));
  const chevron=el('span','chevron','⌄');chevron.setAttribute('aria-hidden','true');copy.append(chevron);s.append(copy);root.append(s);
  const detail=el('div','details'),specs=el('div','specs');
  const groups=[['measurements',[['ring','Ring'],['length','Length'],['vitola','Vitola']]],['profile',[['wrapper_shade','Wrapper shade'],['strength','Strength']]],['tobaccos',[['wrapper','Wrapper'],['binder','Binder'],['filler','Filler']]],['origin-shape',[['origin','Rolled in (origin)'],['shape','Shape']]],['extras',[['box_pressed','Box-pressed'],['msrp','MSRP']]]];
- for(const [name,fields] of groups){const dl=el('dl','spec-group');dl.dataset.row=name;for(const [key,label] of fields){if(!text(r[key]))continue;const wrap=el('div','spec-pill');wrap.dataset.spec=key;wrap.append(el('dt','',label),el('dd','',r[key]));dl.append(wrap);}if(dl.children.length)specs.append(dl);}detail.append(specs);
+ for(const [name,fields] of groups){const dl=el('dl','spec-group');dl.dataset.row=name;for(const [key,label] of fields){if(!text(r[key]))continue;const wrap=el('div','spec-pill');wrap.dataset.spec=key;wrap.append(el('dt','',label),el('dd','',r[key]));dl.append(wrap);}if(dl.children.length)specs.append(dl);}if(current&&/^\d{2,3}$/.test(text(r.cigar_aficionado_top_25_rating))){
+  const rating=el('p','notes','Cigar Aficionado rating: '+r.cigar_aficionado_top_25_rating);detail.append(rating);
+ }
+ detail.append(specs);
  const notes=r.cigar_journal_tasting_notes||r.excerpt;if(notes)detail.append(el('p','notes',notes));const source=sourceURL(item.awards[0]?.sourceUrl);if(source){const a=el('a','source','View original ranking ↗');a.href=source;a.target='_blank';a.rel='noopener noreferrer';detail.append(a);}root.append(detail);return root;
 }
 function updateYears(value=''){const own=lists.filter(l=>l.kind==='annual'&&(!$('search').value.trim()&&publisher?l.publisherId===publisher:true));const years=[...new Set(own.map(l=>l.year))].sort((a,b)=>b-a);$('year').replaceChildren(new Option('All years',''),new Option('No. 1s','winners'),...years.map(y=>new Option(String(y),String(y))));$('year').value=[...$('year').options].some(o=>o.value===value)?value:'';}
@@ -74,7 +78,7 @@ function render(){const searching=!!$('search').value.trim(),active=searching||!
  const view=searchAPI.rankResults(matches,pubs,publisher||'all');let results=view.results;
  for(const b of $('publicationFilters').children){const id=b.dataset.publication,count=view.counts?.[id]||0;b.querySelector('strong').textContent=count;b.setAttribute('aria-pressed',String((publisher||'all')===id));b.setAttribute('aria-label',`${b.querySelector('span').textContent}: ${count} cigars`);}
  if($('year').value==='winners')results.sort((a,b)=>b.bestYear-a.bestYear);
- $('summary').textContent=`${results.length} ranked ${results.length===1?'cigar':'cigars'}${searching?' · '+(publisher?pubs.find(p=>p.id===publisher).name:'All publications'):''}`;$('results').replaceChildren(...results.slice(0,shown).map(card));if(!results.length)$('results').append(el('p','','No cigars match these filters.'));$('more').hidden=results.length<=shown;
+ $('summary').textContent=`${results.length} ranked ${results.length===1?'cigar':'cigars'}${publisher==='ca'&&$('year').value==='2026'&&!searching&&$('cubans').checked&&results.length<25?' announced so far':''}${searching?' · '+(publisher?pubs.find(p=>p.id===publisher).name:'All publications'):''}`;$('results').replaceChildren(...results.slice(0,shown).map(card));if(!results.length)$('results').append(el('p','','No cigars match these filters.'));$('more').hidden=results.length<=shown;
 }
 function choose(id,{restore=false}={}){const u=new URL(location.href);publisher=pubs.some(p=>p.id===id)?id:null;shown=30;
  if(restore){$('search').value=u.searchParams.get('q')||'';$('cubans').checked=u.searchParams.get('cubans')!=='0';}
