@@ -5,7 +5,7 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// private-catalog-cutover/staged/node_modules/gotrue-js/lib/index.js
+// node_modules/gotrue-js/lib/index.js
 var HTTPError = class extends Error {
   constructor(response) {
     super(response.statusText);
@@ -450,7 +450,7 @@ if (typeof window !== "undefined") {
   window.GoTrue = GoTrue;
 }
 
-// private-catalog-cutover/staged/node_modules/@netlify/identity/dist/main.js
+// node_modules/@netlify/identity/dist/main.js
 var __require2 = /* @__PURE__ */ ((x) => typeof __require !== "undefined" ? __require : typeof Proxy !== "undefined" ? new Proxy(x, {
   get: (a, b) => (typeof __require !== "undefined" ? __require : a)[b]
 }) : x)(function(x) {
@@ -1041,6 +1041,27 @@ var getUser = async () => {
   const claims = identityContext?.user ?? null;
   return claims ? claimsToUser(claims) : null;
 };
+var resolveCurrentUser = async () => {
+  const client = getClient();
+  let currentUser2 = client.currentUser();
+  if (!currentUser2 && isBrowser2()) {
+    try {
+      await hydrateSession();
+    } catch {
+    }
+    currentUser2 = client.currentUser();
+  }
+  if (!currentUser2) throw new AuthError("No user is currently logged in");
+  return currentUser2;
+};
+var requestPasswordRecovery = async (email) => {
+  const client = getClient();
+  try {
+    await client.requestPasswordRecovery(email);
+  } catch (error) {
+    throw AuthError.from(error);
+  }
+};
 var acceptInvite = async (token, password) => {
   const client = getClient();
   try {
@@ -1053,8 +1074,19 @@ var acceptInvite = async (token, password) => {
     throw AuthError.from(error);
   }
 };
+var updateUser = async (updates) => {
+  const currentUser2 = await resolveCurrentUser();
+  try {
+    const updatedUser = await currentUser2.update(updates);
+    const user = toUser(updatedUser);
+    emitAuthEvent(AUTH_EVENTS.USER_UPDATED, user);
+    return user;
+  } catch (error) {
+    throw AuthError.from(error);
+  }
+};
 
-// private-catalog-cutover/release/owner/hub/owner-hub.source.mjs
+// owner/hub/owner-hub.source.mjs
 var $ = (id) => document.getElementById(id);
 var status = (msg) => {
   $("status").textContent = msg;
@@ -1069,6 +1101,12 @@ function display(user) {
 async function initialize() {
   try {
     const result = await handleAuthCallback();
+    if (result?.type === "recovery") {
+      $("login").hidden = true;
+      $("recovery").hidden = false;
+      status("Create a new Owner HUB password.");
+      return;
+    }
     if (result?.type === "invite" && result.token) {
       invitation = result.token;
       $("login").hidden = true;
@@ -1078,7 +1116,15 @@ async function initialize() {
     const current = new URL(location.href);
     for (const name of ["code", "state", "iss"]) current.searchParams.delete(name);
     if (current.href !== location.href) history.replaceState(null, "", current);
-    display(await getUser());
+    const account = await getUser();
+    display(account);
+    const connected = current.searchParams.get("google");
+    if (account && connected === "saved") status("Google access saved. Choose Sync public catalog when ready.");
+    if (account && connected === "session") status("Google connected for this session, but lasting access was not saved.");
+    if (connected) {
+      current.searchParams.delete("google");
+      history.replaceState(null, "", current);
+    }
   } catch {
     status("Sign-in could not be verified. Please sign in again.");
   }
@@ -1092,6 +1138,33 @@ $("login").addEventListener("submit", async (e) => {
     status("Signed in.");
   } catch {
     status("Sign-in failed. Check your email and password.");
+  }
+});
+$("forgot").addEventListener("click", async () => {
+  const email = $("email");
+  if (!email.reportValidity()) return;
+  $("forgot").disabled = true;
+  try {
+    await requestPasswordRecovery(email.value.trim());
+    status("If this email has an Owner HUB account, check its inbox for the reset link.");
+  } catch {
+    status("A reset link could not be requested. Wait a minute before trying again.");
+  } finally {
+    $("forgot").disabled = false;
+  }
+});
+$("recovery").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const field = $("resetPassword");
+  try {
+    await updateUser({ password: field.value });
+    field.value = "";
+    $("recovery").hidden = true;
+    $("login").hidden = false;
+    display(await getUser());
+    status("Password updated.");
+  } catch {
+    status("The password was not saved. Request a new reset link if this one expired.");
   }
 });
 $("invite").addEventListener("submit", async (e) => {

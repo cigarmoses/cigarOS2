@@ -1,4 +1,4 @@
-import {getUser,login,logout,handleAuthCallback,acceptInvite} from '@netlify/identity';
+import {getUser,login,logout,handleAuthCallback,acceptInvite,requestPasswordRecovery,updateUser} from '@netlify/identity';
 const $=id=>document.getElementById(id);
 const status=msg=>{$('status').textContent=msg};
 let invitation=null,pickerReady=null;
@@ -10,14 +10,32 @@ function display(user){
 async function initialize(){
  try{
   const result=await handleAuthCallback();
+  if(result?.type==='recovery'){$('login').hidden=true;$('recovery').hidden=false;status('Create a new Owner HUB password.');return}
   if(result?.type==='invite'&&result.token){invitation=result.token;$('login').hidden=true;$('invite').hidden=false;return}
   // OAuth codes are consumed by the server. Remove obsolete URL parameters without touching Identity invite hashes.
   const current=new URL(location.href);for(const name of ["code","state","iss"])current.searchParams.delete(name);if(current.href!==location.href)history.replaceState(null,"",current);
-  display(await getUser());
+  const account=await getUser();
+  display(account);
+  const connected=current.searchParams.get('google');
+  if(account&&connected==='saved')status('Google access saved. Choose Sync public catalog when ready.');
+  if(account&&connected==='session')status('Google connected for this session, but lasting access was not saved.');
+  if(connected){current.searchParams.delete('google');history.replaceState(null,'',current);}
  }catch{status('Sign-in could not be verified. Please sign in again.')}
 }
 $('login').addEventListener('submit',async e=>{
  e.preventDefault();try{await login($('email').value,$('password').value);$('password').value='';display(await getUser());status('Signed in.')}catch{status('Sign-in failed. Check your email and password.')}
+});
+$('forgot').addEventListener('click',async()=>{
+ const email=$('email');if(!email.reportValidity())return;
+ $('forgot').disabled=true;
+ try{await requestPasswordRecovery(email.value.trim());status('If this email has an Owner HUB account, check its inbox for the reset link.');}
+ catch{status('A reset link could not be requested. Wait a minute before trying again.');}
+ finally{$('forgot').disabled=false;}
+});
+$('recovery').addEventListener('submit',async e=>{
+ e.preventDefault();const field=$('resetPassword');
+ try{await updateUser({password:field.value});field.value='';$('recovery').hidden=true;$('login').hidden=false;display(await getUser());status('Password updated.');}
+ catch{status('The password was not saved. Request a new reset link if this one expired.');}
 });
 $('invite').addEventListener('submit',async e=>{
  e.preventDefault();if(!invitation)return;try{await acceptInvite(invitation,$('newpassword').value);invitation=null;$('newpassword').value='';display(await getUser());status('Invitation accepted.')}catch{status('Invitation could not be accepted.')}

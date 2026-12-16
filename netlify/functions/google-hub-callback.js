@@ -1,4 +1,6 @@
 import {getUser} from '@netlify/identity';
+import {getStore} from '@netlify/blobs';
+import {saveHubConnection,connectionStoreName} from './lib/google-hub-connection.mjs';
 import {OAuth2Client} from 'google-auth-library';
 import {oauthConfig,verifyFlow,readCookie,cookieHeader,seal,tokenScopeIsNarrow,mustMatchGoogleUser} from './lib/google-hub-oauth.mjs';
 const respond=(status,message)=>new Response(message,{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
@@ -17,9 +19,16 @@ export default async function(request){
   const verifier=new OAuth2Client(config.id),ticket=await verifier.verifyIdToken({idToken:token.id_token,audience:config.id});
   const googleSubject=mustMatchGoogleUser(ticket.getPayload(),owner.email,flow.nonce);
   const expires=Date.now()+Math.min(Number(token.expires_in)||3600,3600)*1000;
-  // Short-lived encrypted session only. Persisted refresh credentials are intentionally deferred until explicit storage configuration/review.
+  // Keep the interactive session short for Picker/barcode workflows. Only catalog sync uses the saved grant.
+  let remembered=false;
+  const master=process.env.CIGAROS_MASTER_SHEET_ID;
+  if(master&&token.refresh_token){
+   try{
+    remembered=await saveHubConnection(getStore({name:connectionStoreName,consistency:'strong'}),config,owner,master,googleSubject,token.refresh_token);
+   }catch{/* The interactive connection still works; never emit credentials or provider errors. */}
+  }
   const value=seal({owner:owner.id,googleSubject,access:token.access_token,exp:expires},config,'tokens');
-  const headers=new Headers({Location:'/owner/hub/','Cache-Control':'no-store','Referrer-Policy':'no-referrer'});
+  const headers=new Headers({Location:'/owner/hub/?google='+(remembered?'saved':'session'),'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});
   headers.append('Set-Cookie',cookieHeader('__Host-cigaros-google-flow','',0));
   headers.append('Set-Cookie',cookieHeader('__Host-cigaros-google-session',value,Math.floor((expires-Date.now())/1000)));
   return new Response(null,{status:303,headers});
