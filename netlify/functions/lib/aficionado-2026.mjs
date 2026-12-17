@@ -1,6 +1,33 @@
-// Scoped public projection of the nine announced awards from HUB, December 16.
+// Scoped public projection of the ten announced awards from HUB, December 17.
 // The approved catalog supersedes these fallback rows rank by rank after it syncs.
 export const awards2026 = [
+  {
+    "manufacturer_img": "/img/icons/manufacturers/myfather.svg",
+    "brand_img": "/img/icons/brands/laaromadecuba.svg",
+    "cigar_img": "/img/cigars/ca-top-25-2019/15.png",
+    "brand": "La Aroma de Cuba",
+    "cigar": "Mi Amor Churchill",
+    "vitola": "Churchill",
+    "shape": "Parejo",
+    "length": "7",
+    "ring": "50",
+    "wrapper_shade": "Colorado Maduro",
+    "strength": "Medium",
+    "wrapper": "Mexico (San Andrés)",
+    "binder": "Nicaragua",
+    "filler": "Nicaragua",
+    "origin": "Nicaragua",
+    "factory": "My Father Cigars S.A.",
+    "msrp": "10.50",
+    "box_pressed": "X",
+    "key": "la aroma de cuba|la aroma de cuba mi amor churchill|churchill",
+    "manufacturer": "My Father",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "1",
+    "cigar_aficionado_top_25_rating": "97",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/la-aroma-de-cuba-mi-amor-churchill-2026",
+    "excerpt": "Cigar Aficionado named the Mi Amor Churchill its 2026 Cigar of the Year. David Savona noted vanilla, chocolate, almond paste and toffee, with a nutty edge and a long finish."
+  },
   {
     "manufacturer_img": "/img/icons/manufacturers/habanossa.svg",
     "brand_img": "/img/icons/brands/cubanjuanlopez.svg",
