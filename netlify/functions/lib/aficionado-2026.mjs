@@ -1,4 +1,5 @@
-// Scoped public projection of the ten announced awards from HUB, December 17.
+// Scoped public projection of the 2026 Cigar Aficionado Top 25.
+// Ranks 11–25 use verified publisher facts and link to each original award.
 // The approved catalog supersedes these fallback rows rank by rank after it syncs.
 export const awards2026 = [
   {
@@ -268,6 +269,173 @@ export const awards2026 = [
     "cigar_aficionado_top_25_rank": "10",
     "cigar_aficionado_top_25_rating": "95",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/west-tampa-chef-rick-toro-2026"
+  },
+  {
+    "brand": "Ramon Allones",
+    "cigar": "by AJ Fernandez Churchill",
+    "cigar_img": "/img/cigars/ca-top-25-2018/25.png",
+    "vitola": "Churchill",
+    "key": "ramon allones|ramon allones by aj fernandez churchill|churchill",
+    "length": "7",
+    "ring": "50",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "11",
+    "cigar_aficionado_top_25_rating": "95",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/ramon-allones-by-aj-fernandez-churchill-2026"
+  },
+  {
+    "brand": "Aging Room",
+    "cigar": "Blue Amber Blue Celestar",
+    "length": "5",
+    "ring": "58",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "12",
+    "cigar_aficionado_top_25_rating": "95",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/aging-room-blue-amber-blue-celestar-2026"
+  },
+  {
+    "brand": "The Wise Man",
+    "cigar": "Maduro Lancero",
+    "vitola": "Lancero",
+    "length": "7",
+    "ring": "40",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "13",
+    "cigar_aficionado_top_25_rating": "95",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/the-wise-man-maduro-lancero-2026"
+  },
+  {
+    "brand": "Warped",
+    "cigar": "The Devil’s Hands Corona Especial",
+    "vitola": "Corona Especial",
+    "length": "6",
+    "ring": "44",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "14",
+    "cigar_aficionado_top_25_rating": "95",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/warped-the-devil-s-hands-corona-especial-2026"
+  },
+  {
+    "brand": "La Galera",
+    "cigar": "Maduro Presidente",
+    "vitola": "Presidente",
+    "length": "7.25",
+    "ring": "50",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "15",
+    "cigar_aficionado_top_25_rating": "95",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/la-galera-maduro-presidente-2026"
+  },
+  {
+    "brand": "H. Upmann",
+    "cigar": "Connossieur A",
+    "cuban": "X",
+    "origin": "Cuba",
+    "length": "5.5",
+    "ring": "52",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "16",
+    "cigar_aficionado_top_25_rating": "95",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/h-upmann-connossieur-a-2026"
+  },
+  {
+    "brand": "Black Label Trading Co.",
+    "cigar": "Deliverance Nocturne 2025 Toro",
+    "vitola": "Toro",
+    "length": "6",
+    "ring": "48",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "17",
+    "cigar_aficionado_top_25_rating": "94",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/black-label-trading-co-deliverance-nocturne-2025-toro-2026"
+  },
+  {
+    "brand": "El Pulpo",
+    "cigar": "The Squid",
+    "vitola": "Perfecto",
+    "length": "6.5",
+    "ring": "60",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "18",
+    "cigar_aficionado_top_25_rating": "94",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/el-pulpo-the-squid-2026"
+  },
+  {
+    "brand": "La Flor Dominicana",
+    "cigar": "Oro No. 5",
+    "length": "6",
+    "ring": "48",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "19",
+    "cigar_aficionado_top_25_rating": "94",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/la-flor-dominicana-oro-no-5-2026"
+  },
+  {
+    "brand": "Intemperance",
+    "cigar": "Volstead VO 1920 Fiorello La Guardia",
+    "vitola": "Toro",
+    "length": "6",
+    "ring": "54",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "20",
+    "cigar_aficionado_top_25_rating": "94",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/intemperance-volstead-vo-1920-fiorello-la-guardia-2026"
+  },
+  {
+    "brand": "The Edge",
+    "cigar": "Corojo Torpedo",
+    "vitola": "Torpedo",
+    "length": "6",
+    "ring": "52",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "21",
+    "cigar_aficionado_top_25_rating": "94",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/the-edge-corojo-torpedo-2026"
+  },
+  {
+    "brand": "1916 Tabacalera Eiroa",
+    "cigar": "Belicoso",
+    "vitola": "Belicoso",
+    "length": "6.5",
+    "ring": "50",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "22",
+    "cigar_aficionado_top_25_rating": "94",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/1916-tabacalera-eiroa-belicoso-2026"
+  },
+  {
+    "brand": "Tatuaje",
+    "cigar": "Havana VI Almirantes",
+    "vitola": "Churchill",
+    "length": "7",
+    "ring": "47",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "23",
+    "cigar_aficionado_top_25_rating": "94",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/tatuaje-havana-vi-almirantes-2026"
+  },
+  {
+    "brand": "Liga Privada",
+    "cigar": "T52 Corona Doble",
+    "vitola": "Double Corona",
+    "length": "7",
+    "ring": "54",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "24",
+    "cigar_aficionado_top_25_rating": "94",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/liga-privada-t52-corona-doble-2026"
+  },
+  {
+    "brand": "Bolivar",
+    "cigar": "New Gold Medal",
+    "cuban": "X",
+    "origin": "Cuba",
+    "length": "6.5",
+    "ring": "48",
+    "cigar_aficionado_top_25_year": "2026",
+    "cigar_aficionado_top_25_rank": "25",
+    "cigar_aficionado_top_25_rating": "94",
+    "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/bolivar-new-gold-medal-2026"
   }
 ];
 const ranksOf2026 = (row) => {
