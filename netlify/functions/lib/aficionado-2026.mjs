@@ -289,6 +289,7 @@ export const awards2026 = [
     "length": "5",
     "ring": "58",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/bluecelestar.png",
     "cigar_aficionado_top_25_rank": "12",
     "cigar_aficionado_top_25_rating": "95",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/aging-room-blue-amber-blue-celestar-2026"
@@ -322,6 +323,7 @@ export const awards2026 = [
     "length": "7.25",
     "ring": "50",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/15lagaleramaduropresidente.png",
     "cigar_aficionado_top_25_rank": "15",
     "cigar_aficionado_top_25_rating": "95",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/la-galera-maduro-presidente-2026"
@@ -334,6 +336,7 @@ export const awards2026 = [
     "length": "5.5",
     "ring": "52",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/connossieura.png",
     "cigar_aficionado_top_25_rank": "16",
     "cigar_aficionado_top_25_rating": "95",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/h-upmann-connossieur-a-2026"
@@ -356,6 +359,7 @@ export const awards2026 = [
     "length": "6.5",
     "ring": "60",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/elpulpothesquid.png",
     "cigar_aficionado_top_25_rank": "18",
     "cigar_aficionado_top_25_rating": "94",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/el-pulpo-the-squid-2026"
@@ -450,7 +454,23 @@ const ranksOf2026 = (row) => {
   return ranks.length===years.length&&years[i]==='2026'?[parse(raw)]:[];
  }).filter(Number.isInteger);
 };
+// Keep these owner-provided photos linked after a HUB refresh, only on an exact edition match.
+const photoAliases={"12":["agingroomblueambercelestar","agingroombluecelestar"],"15":[],"16":["hupmannlcdhconnossieura","hupmannlcdhconnoisseura","hupmannconnoisseura"],"18":["artesanodeltobaccoelpulpothesquid"]};
+const photoIdentity=row=>[row.brand,row.line,row.cigar].filter(Boolean).join(' ').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
+const photoAwards=awards2026.filter(row=>Object.hasOwn(photoAliases,row.cigar_aficionado_top_25_rank));
 export function withAficionado2026(rows){
  const synced=new Set(rows.flatMap(ranksOf2026));
- return [...rows,...awards2026.filter(row=>!synced.has(Number(row.cigar_aficionado_top_25_rank)))];
+ const merged=rows.map(row=>{
+  if(!/^(?:\/?img\/cigars\/?)?$/i.test(String(row.cigar_img??'').trim()))return row;
+  const ranks=ranksOf2026(row);
+  if(!ranks.length)return row;
+  const identity=photoIdentity(row);
+  const exact=photoAwards.find(award=>{
+   const rank=award.cigar_aficionado_top_25_rank;
+   return ranks.includes(Number(rank))&&(!row.ring||Number(row.ring)===Number(award.ring))&&
+    (identity===photoIdentity(award)||photoAliases[rank].includes(identity));
+  });
+  return exact?{...row,cigar_img:exact.cigar_img}:row;
+ });
+ return [...merged,...awards2026.filter(row=>!synced.has(Number(row.cigar_aficionado_top_25_rank)))];
 }
