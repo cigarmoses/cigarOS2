@@ -370,6 +370,7 @@ export const awards2026 = [
     "length": "6",
     "ring": "48",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/lfdoro.png",
     "cigar_aficionado_top_25_rank": "19",
     "cigar_aficionado_top_25_rating": "94",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/la-flor-dominicana-oro-no-5-2026"
@@ -414,6 +415,7 @@ export const awards2026 = [
     "length": "7",
     "ring": "47",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/23.png",
     "cigar_aficionado_top_25_rank": "23",
     "cigar_aficionado_top_25_rating": "94",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/tatuaje-havana-vi-almirantes-2026"
@@ -425,6 +427,7 @@ export const awards2026 = [
     "length": "7",
     "ring": "54",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/24.png",
     "cigar_aficionado_top_25_rank": "24",
     "cigar_aficionado_top_25_rating": "94",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/liga-privada-t52-corona-doble-2026"
@@ -437,6 +440,7 @@ export const awards2026 = [
     "length": "6.5",
     "ring": "48",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/25.png",
     "cigar_aficionado_top_25_rank": "25",
     "cigar_aficionado_top_25_rating": "94",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/bolivar-new-gold-medal-2026"
@@ -455,12 +459,19 @@ const ranksOf2026 = (row) => {
  }).filter(Number.isInteger);
 };
 // Keep these owner-provided photos linked after a HUB refresh, only on an exact edition match.
-const photoAliases={"12":["agingroomblueambercelestar","agingroombluecelestar"],"15":[],"16":["hupmannlcdhconnossieura","hupmannlcdhconnoisseura","hupmannconnoisseura"],"18":["artesanodeltobaccoelpulpothesquid"]};
+const photoAliases={"12":["agingroomblueambercelestar","agingroombluecelestar"],"15":[],"16":["hupmannlcdhconnossieura","hupmannlcdhconnoisseura","hupmannconnoisseura"],"18":["artesanodeltobaccoelpulpothesquid"],"19":["laflordominicanaoronaturalno5"],"23":[],"24":["ligaprivadat52doublecorona"],"25":[]};
 const photoIdentity=row=>[row.brand,row.line,row.cigar].filter(Boolean).join(' ').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const photoAwards=awards2026.filter(row=>Object.hasOwn(photoAliases,row.cigar_aficionado_top_25_rank));
 export function withAficionado2026(rows){
- const synced=new Set(rows.flatMap(ranksOf2026));
+ const hasIdentity=row=>Boolean(String(row.brand||'').trim() && String(row.line||row.cigar||'').trim());
+ const synced=new Set(rows.filter(hasIdentity).flatMap(ranksOf2026));
  const merged=rows.map(row=>{
+  const placeholder=!hasIdentity(row);
+  if(placeholder && /^2026$/.test(String(row.cigar_aficionado_top_25_year||'').trim())){
+   const rest={...row};
+   for(const key of Object.keys(rest))if(key.startsWith('cigar_aficionado_top_25_'))delete rest[key];
+   return rest;
+  }
   if(!/^(?:\/?img\/cigars\/?)?$/i.test(String(row.cigar_img??'').trim()))return row;
   const ranks=ranksOf2026(row);
   if(!ranks.length)return row;
