@@ -267,6 +267,7 @@ export const awards2026 = [
     "ring_mm": "21",
     "key": "west tampa|west tampa chef rick toro|toro",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/westtampa/chefricktoro.png",
     "cigar_aficionado_top_25_rank": "10",
     "cigar_aficionado_top_25_rating": "95",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/west-tampa-chef-rick-toro-2026"
@@ -313,6 +314,7 @@ export const awards2026 = [
     "length": "6",
     "ring": "44",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/14.png",
     "cigar_aficionado_top_25_rank": "14",
     "cigar_aficionado_top_25_rating": "95",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/warped-the-devil-s-hands-corona-especial-2026"
@@ -349,6 +351,7 @@ export const awards2026 = [
     "length": "6",
     "ring": "48",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/17.png",
     "cigar_aficionado_top_25_rank": "17",
     "cigar_aficionado_top_25_rating": "94",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/black-label-trading-co-deliverance-nocturne-2025-toro-2026"
@@ -383,6 +386,7 @@ export const awards2026 = [
     "length": "6",
     "ring": "54",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/20.png",
     "cigar_aficionado_top_25_rank": "20",
     "cigar_aficionado_top_25_rating": "94",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/intemperance-volstead-vo-1920-fiorello-la-guardia-2026"
@@ -394,6 +398,7 @@ export const awards2026 = [
     "length": "6",
     "ring": "52",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/21.png",
     "cigar_aficionado_top_25_rank": "21",
     "cigar_aficionado_top_25_rating": "94",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/the-edge-corojo-torpedo-2026"
@@ -461,7 +466,7 @@ const ranksOf2026 = (row) => {
  }).filter(Number.isInteger);
 };
 // Keep these owner-provided photos linked after a HUB refresh, only on an exact edition match.
-const photoAliases={"4":[],"22":[],"12":["agingroomblueambercelestar","agingroombluecelestar"],"15":[],"16":["hupmannlcdhconnossieura","hupmannlcdhconnoisseura","hupmannconnoisseura"],"18":["artesanodeltobaccoelpulpothesquid"],"19":["laflordominicanaoronaturalno5"],"23":[],"24":["ligaprivadat52doublecorona"],"25":[]};
+const photoAliases={"10":["westtampatobaccochefricktoro","westtampatobaccocompanychefricktoro"],"14":[],"17":["blacklabeltradingcompanydeliverancenocturne2025toro","blacklabeltradingcodeliverancenocturnetoro"],"20":[],"21":["rockypateltheedgecorojotorpedo","rockypateledgecorojotorpedo"],"4":[],"22":[],"12":["agingroomblueambercelestar","agingroombluecelestar"],"15":[],"16":["hupmannlcdhconnossieura","hupmannlcdhconnoisseura","hupmannconnoisseura"],"18":["artesanodeltobaccoelpulpothesquid"],"19":["laflordominicanaoronaturalno5"],"23":[],"24":["ligaprivadat52doublecorona"],"25":[]};
 const photoIdentity=row=>[row.brand,row.line,row.cigar].filter(Boolean).join(' ').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const photoAwards=awards2026.filter(row=>Object.hasOwn(photoAliases,row.cigar_aficionado_top_25_rank));
 export function withAficionado2026(rows){
