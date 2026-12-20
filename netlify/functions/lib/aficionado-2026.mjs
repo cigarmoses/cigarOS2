@@ -107,6 +107,7 @@ export const awards2026 = [
     "key": "my father|my father la lealtad robusto|robusto",
     "manufacturer": "My Father Cigars",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/4.png",
     "cigar_aficionado_top_25_rank": "4",
     "cigar_aficionado_top_25_rating": "95",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/my-father-la-lealtad-robusto-2026"
@@ -404,6 +405,7 @@ export const awards2026 = [
     "length": "6.5",
     "ring": "50",
     "cigar_aficionado_top_25_year": "2026",
+    "cigar_img": "/img/cigars/ca-top-25-2026/22.png",
     "cigar_aficionado_top_25_rank": "22",
     "cigar_aficionado_top_25_rating": "94",
     "cigar_aficionado_top_25_link": "https://www.cigaraficionado.com/top25cigar/1916-tabacalera-eiroa-belicoso-2026"
@@ -459,7 +461,7 @@ const ranksOf2026 = (row) => {
  }).filter(Number.isInteger);
 };
 // Keep these owner-provided photos linked after a HUB refresh, only on an exact edition match.
-const photoAliases={"12":["agingroomblueambercelestar","agingroombluecelestar"],"15":[],"16":["hupmannlcdhconnossieura","hupmannlcdhconnoisseura","hupmannconnoisseura"],"18":["artesanodeltobaccoelpulpothesquid"],"19":["laflordominicanaoronaturalno5"],"23":[],"24":["ligaprivadat52doublecorona"],"25":[]};
+const photoAliases={"4":[],"22":[],"12":["agingroomblueambercelestar","agingroombluecelestar"],"15":[],"16":["hupmannlcdhconnossieura","hupmannlcdhconnoisseura","hupmannconnoisseura"],"18":["artesanodeltobaccoelpulpothesquid"],"19":["laflordominicanaoronaturalno5"],"23":[],"24":["ligaprivadat52doublecorona"],"25":[]};
 const photoIdentity=row=>[row.brand,row.line,row.cigar].filter(Boolean).join(' ').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const photoAwards=awards2026.filter(row=>Object.hasOwn(photoAliases,row.cigar_aficionado_top_25_rank));
 export function withAficionado2026(rows){
@@ -472,13 +474,17 @@ export function withAficionado2026(rows){
    for(const key of Object.keys(rest))if(key.startsWith('cigar_aficionado_top_25_'))delete rest[key];
    return rest;
   }
-  if(!/^(?:\/?img\/cigars\/?)?$/i.test(String(row.cigar_img??'').trim()))return row;
+  const existingPhoto=String(row.cigar_img??'').trim();
+  const missingPhoto=/^(?:\/?img\/cigars\/?)?$/i.test(existingPhoto);
+  // This former #4 path never had an asset. Preserve any other HUB-provided photo.
+  const brokenLealtadPhoto=existingPhoto==='/img/cigars/myfather/lalealtadrobusto.png';
+  if(!missingPhoto && !brokenLealtadPhoto)return row;
   const ranks=ranksOf2026(row);
   if(!ranks.length)return row;
   const identity=photoIdentity(row);
   const exact=photoAwards.find(award=>{
    const rank=award.cigar_aficionado_top_25_rank;
-   return ranks.includes(Number(rank))&&(!row.ring||Number(row.ring)===Number(award.ring))&&
+   return (missingPhoto || rank==='4')&&ranks.includes(Number(rank))&&(!row.ring||Number(row.ring)===Number(award.ring))&&
     (identity===photoIdentity(award)||photoAliases[rank].includes(identity));
   });
   return exact?{...row,cigar_img:exact.cigar_img}:row;
