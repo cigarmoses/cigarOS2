@@ -299,6 +299,7 @@ export const awards2026 = [
   {
     "brand": "The Wise Man",
     "cigar": "Maduro Lancero",
+    "cigar_img": "/img/cigars/ca-top-25-2026/13.png",
     "vitola": "Lancero",
     "length": "7",
     "ring": "40",
@@ -466,7 +467,7 @@ const ranksOf2026 = (row) => {
  }).filter(Number.isInteger);
 };
 // Keep these owner-provided photos linked after a HUB refresh, only on an exact edition match.
-const photoAliases={"10":["westtampatobaccochefricktoro","westtampatobaccocompanychefricktoro"],"14":[],"17":["blacklabeltradingcompanydeliverancenocturne2025toro","blacklabeltradingcodeliverancenocturnetoro"],"20":[],"21":["rockypateltheedgecorojotorpedo","rockypateledgecorojotorpedo"],"4":[],"22":[],"12":["agingroomblueambercelestar","agingroombluecelestar"],"15":[],"16":["hupmannlcdhconnossieura","hupmannlcdhconnoisseura","hupmannconnoisseura"],"18":["artesanodeltobaccoelpulpothesquid"],"19":["laflordominicanaoronaturalno5"],"23":[],"24":["ligaprivadat52doublecorona"],"25":[]};
+const photoAliases={"13":["foundationthewisemanmadurolancero","foundationcigarcompanythewisemanmadurolancero"],"10":["westtampatobaccochefricktoro","westtampatobaccocompanychefricktoro"],"14":[],"17":["blacklabeltradingcompanydeliverancenocturne2025toro","blacklabeltradingcodeliverancenocturnetoro"],"20":[],"21":["rockypateltheedgecorojotorpedo","rockypateledgecorojotorpedo"],"4":[],"22":[],"12":["agingroomblueambercelestar","agingroombluecelestar"],"15":[],"16":["hupmannlcdhconnossieura","hupmannlcdhconnoisseura","hupmannconnoisseura"],"18":["artesanodeltobaccoelpulpothesquid"],"19":["laflordominicanaoronaturalno5"],"23":[],"24":["ligaprivadat52doublecorona"],"25":[]};
 const photoIdentity=row=>[row.brand,row.line,row.cigar].filter(Boolean).join(' ').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const photoAwards=awards2026.filter(row=>Object.hasOwn(photoAliases,row.cigar_aficionado_top_25_rank));
 export function withAficionado2026(rows){
