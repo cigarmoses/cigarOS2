@@ -4740,6 +4740,36 @@ window.CigarosPublicationLogos={"ca":"data:image/svg+xml;base64,PD94bWwgdmVyc2lv
         }
       }
 
+      // Use Media Rankings for the 2026 CA list so both views use the same approved photos.
+      // This never adds fallback rows to the POS catalog or personal Favorites storage.
+      const CA_2026_LIST = "pub:ca:2026";
+      async function fetchAficionado2026(){
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        try {
+          const response = await fetch("/.netlify/functions/rankings-data", {signal:controller.signal});
+          if(!response.ok) return [];
+          const {rows} = await response.json();
+          return Array.isArray(rows) ? rows.filter(row =>
+            /\b2026\b/.test(String(row?.cigar_aficionado_top_25_year || "")) &&
+            String(row?.brand || "").trim() && String(row?.cigar || row?.line || "").trim()) : [];
+        } catch { return []; }
+        finally { clearTimeout(timer); }
+      }
+      function mergeAficionado2026(base, publicRows, catalogRows){
+        if(!publicRows.length) return base;
+        const publicList=publicationAPI.build(publicRows).lists.find(list=>list.id===CA_2026_LIST);
+        if(!publicList?.complete) return base;
+        const catalogKeys=new Set(catalogRows.map(row=>row.key).filter(Boolean));
+        const entries=publicList.entries.map(entry=>{
+          const record=entry.record;
+          return {...entry,record:{...record,__publicationOnly:!record.key || !catalogKeys.has(record.key)}};
+        });
+        const current=base.lists.some(list=>list.id===CA_2026_LIST);
+        const list={...publicList,entries};
+        return {...base,lists:current ? base.lists.map(old=>old.id===CA_2026_LIST ? list : old) : [...base.lists,list]};
+      }
+
       let pendingCatalog = null;
       let publicationCatalogFailed = false;
       function fetchFavoriteCatalog(){
@@ -4750,6 +4780,7 @@ window.CigarosPublicationLogos={"ca":"data:image/svg+xml;base64,PD94bWwgdmVyc2lv
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 45000);
           try{
+            const sharedAwards = fetchAficionado2026();
             const res = await fetch(SHEET_CSV_URL, {cache:"no-store", signal:controller.signal});
             if(!res.ok) throw new Error(`CSV fetch failed: ${res.status}`);
             const csv = parseCSV(await res.text());
@@ -4759,7 +4790,7 @@ window.CigarosPublicationLogos={"ca":"data:image/svg+xml;base64,PD94bWwgdmVyc2lv
             }
             // Snapshot retains formatted rank text; no secondary master-sheet request.
             state.records = rows;
-            rebuildPublicationLists(rows);
+            rebuildPublicationLists(rows, await sharedAwards);
             state.catalogLoaded = true;
             return null;
           }catch(error){ publicationCatalogFailed=true;window.CigarosPublicationSwitcher?.refresh?.({loading:false,error:true});return error; }
@@ -4779,9 +4810,9 @@ window.CigarosPublicationLogos={"ca":"data:image/svg+xml;base64,PD94bWwgdmVyc2lv
       }
       const personalReorderHelp=$("#favoritesReorderHelp").textContent;
 
-      function rebuildPublicationLists(rows){
+      function rebuildPublicationLists(rows, sharedAwards=[]){
         if(!publicationAPI) return;
-        publicationCatalog=publicationAPI.build(rows);
+        publicationCatalog=mergeAficionado2026(publicationAPI.build(rows),sharedAwards,rows);
         publicationCatalogFailed=false;
         syncLists();
         window.CigarosPublicationSwitcher?.refresh?.({lists:publicationCatalog.lists,searchRecords:rows,loading:false,error:false});
