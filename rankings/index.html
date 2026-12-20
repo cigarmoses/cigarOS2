@@ -7,7 +7,7 @@
 <meta name="referrer" content="same-origin">
 <title>Media Rankings • CigarOS</title>
 <link rel="stylesheet" href="/css/type.css">
-<link rel="stylesheet" href="/rankings/rankings.css?v=20261220-shared">
+<link rel="stylesheet" href="/rankings/rankings.css?v=20261220-color">
 <link rel="stylesheet" href="/rankings/publication-layout.css?v=1">
 <script src="/rankings/theme.js?v=1"></script>
 <script src="/rankings/publication-lists.js" defer></script>
@@ -18,10 +18,15 @@
 <body class="publication-mode rankings-page">
 <header class="favorites-topbar rankings-topbar">
 <button id="back" type="button" aria-label="Back to publications" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Lists</span></button>
-<span class="publication-top-label">Rankings</span>
-<button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false">
-<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14.6A9 9 0 0 1 9.4 3.2a9 9 0 1 0 11.4 11.4Z"/></svg>
+<button id="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false">
+<span class="track" aria-hidden="true"></span>
+<span class="knob" aria-hidden="true">
+<svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+<circle cx="12" cy="12" r="4.25" fill="currentColor"/>
+<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.75v2.5M12 18.75v2.5M21.25 12h-2.5M5.25 12h-2.5M18.54 5.46l-1.77 1.77M7.23 16.77l-1.77 1.77M18.54 18.54l-1.77-1.77M7.23 7.23 5.46 5.46"/></g>
+</svg>
+<img class="icon-moon" src="/uxui/moon.svg" alt="">
+</span>
 </button>
 </header>
 <main class="favorites-main">
