@@ -132,7 +132,11 @@ function render(){
  $('back').hidden=!active;$('landing-title').hidden=active;$('searchBar').hidden=!!cfg&&!searching;
  const cleanWinner=!!cfg&&winners&&!searching&&['ca','cj'].includes(cfg.id);
  document.body.classList.toggle('publication-clean-header',cleanWinner);
- $('summary').hidden=cleanWinner||(!!list&&cfg.id==='consensus');
+ const annual=list?.kind==='annual';
+ document.body.classList.toggle('annual-ranking',annual);
+ document.body.classList.toggle('publication-no-summary',annual);
+ $('summary').classList.toggle('sr-only',annual);
+ $('summary').hidden=cleanWinner||(!annual&&!!list&&cfg.id==='consensus');
  $('publicationHeading').classList.toggle('sr-only',cleanWinner);
  $('publicationLogo').hidden=!cfg;$('publicationLogo').parentElement.hidden=!cfg&&!cleanWinner;
  if(cfg){$('publicationLogo').src=window.CigarosPublicationLogos[cfg.id]||cfg.logo;$('publicationLogo').alt=cfg.name;$('publicationLogo').dataset.publication=cfg.id;}
@@ -140,9 +144,11 @@ function render(){
  if(!$('yearPicker').querySelector('svg')){const icon=chevron();icon.setAttribute('aria-hidden','true');$('yearPicker').prepend(icon);}
  if($('yearPicker').parentElement!==host)host.append($('yearPicker'));
  $('yearPicker').classList.toggle('logo-picker',cleanWinner);
- $('publicationName').textContent=list?.title||(winners?'No. 1s':year===allValue?(cfg?'All years':'Search results'):year);
+ if(annual){
+  $('publicationName').replaceChildren(el('span','','Top 25 of'),document.createTextNode(' '),el('span','',list.year));
+ }else $('publicationName').textContent=list?.title||(winners?'No. 1s':year===allValue?(cfg?'All years':'Search results'):year);
  $('publicationDescription').textContent=list?.description||'';
- $('publicationDescription').hidden=!list?.description;
+ $('publicationDescription').hidden=annual||!list?.description;
  if(!active){$('results').replaceChildren();$('summary').textContent='';return;}
  let results;
  if(list){results=list.entries.map(a=>({record:a.record,awards:[a]}));}
