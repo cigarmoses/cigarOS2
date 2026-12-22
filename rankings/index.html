@@ -7,17 +7,17 @@
 <meta name="referrer" content="same-origin">
 <title>Media Rankings • CigarOS</title>
 <link rel="stylesheet" href="/css/type.css">
-<link rel="stylesheet" href="/rankings/rankings.css?v=20261221-navy">
+<link rel="stylesheet" href="/rankings/rankings.css?v=20261222-grouped">
 <link rel="stylesheet" href="/rankings/publication-layout.css?v=1">
 <script src="/rankings/theme.js?v=1"></script>
 <script src="/rankings/publication-lists.js" defer></script>
 <script src="/rankings/publication-search.js" defer></script>
 <script src="/rankings/logos.js" defer></script>
-<script src="/rankings/rankings.js?v=20261221-clean" defer></script>
+<script src="/rankings/rankings.js?v=20261222-grouped" defer></script>
 </head>
 <body class="publication-mode rankings-page">
 <header class="favorites-topbar rankings-topbar">
-<button id="back" type="button" aria-label="Back to publications" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Lists</span></button>
+<button id="back" type="button" aria-label="Back to Cigar Social"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span id="backLabel" hidden>Lists</span></button>
 <button id="theme-toggle" type="button" aria-label="Toggle theme" aria-pressed="false">
 <span class="track" aria-hidden="true"></span>
 <span class="knob" aria-hidden="true">
@@ -45,7 +45,7 @@
 <div class="ranking-selection" id="selectionHost"><h1 class="publication-heading" id="publicationHeading">
 <span class="publication-title-picker"><span class="publication-title" id="publicationName"></span><span class="publication-picker-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></span>
 </h1>
-<div class="year-picker" id="yearPicker"><label class="sr-only" for="year">Choose a rankings list</label><select id="year"></select></div></div>
+<div class="year-picker" id="yearPicker"><label class="sr-only" for="year">Choose a rankings list</label><span id="searchYearLabel" aria-hidden="true"></span><select id="year"></select></div></div>
 <p class="publication-description" id="publicationDescription"></p>
 </header>
 <p id="summary" class="summary" role="status"></p>

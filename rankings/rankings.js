@@ -69,15 +69,16 @@ function route(push=false){
  }
  if(u.href!==location.href)history[push?'pushState':'replaceState'](null,'',u.pathname+u.search+u.hash);
 }
-function card(item,{winners=false,searching=false}={}){
+function card(item,{winners=false,searching=false,grouped=false}={}){
  const a=item.awards[0],r=a.record||item.record;
  const root=el('details','publication-row'),summary=el('summary','publication-card-link publication-card-summary'),meta=el('div','publication-meta');
  const showOne=winners||a.rank===1||!searching||item.awards.length<2;
+ if(grouped){root.classList.add('search-award-row');meta.append(el('span','search-award-year',String(a.year)+(a.isTie?' · Tie':'')));}
  const rank=winners?String(a.year):a.rankLabel.replace(/^#/,'No. ');
- if(showOne){
+ if(!grouped&&showOne){
   meta.append(el('span','publication-year',rank));
   if(!winners)meta.append(el('span','publication-rank',a.year));
- }else{
+ }else if(!grouped){
   meta.append(el('span','publication-rank',item.awards.map(x=>x.rankLabel+' · '+x.year).join(' / ')));
  }
  summary.append(meta);
@@ -85,7 +86,8 @@ function card(item,{winners=false,searching=false}={}){
  const photo=photoPath&&imageURL(photoPath);
  if(photo)summary.append(horizontalPhoto(photo,r));
  else{const holder=el('div','favorite-photo-link');holder.append(el('span','publication-placeholder','Photo unavailable'));summary.append(holder);}
- const title=el('h2','publication-name'),brand=text(r.brand),full=text(r.__publishedName||r.cigar||r.line||'Unknown cigar');
+ const cleanName=value=>grouped?text(value).replace(/🏆/gu,'').replace(/\s{2,}/g,' ').trim():text(value);
+ const title=el(grouped?'h4':'h2','publication-name'),brand=cleanName(r.brand),full=cleanName(r.__publishedName||r.cigar||r.line||'Unknown cigar');
  const words=brand?full.split(/\s+/):[];
  const norm=v=>v.normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
  let product=full;
@@ -120,6 +122,44 @@ function card(item,{winners=false,searching=false}={}){
  if(source){const link=el('a','publication-source','View original ranking ↗');link.href=source;link.target='_blank';link.rel='noopener noreferrer';panel.append(link);}
  root.append(panel);return root;
 }
+function groupAwards(items){
+ const order=new Map(pubs.map((p,i)=>[p.id,i]));
+ const seen=new Set(),rows=[];
+ for(const item of items)for(const award of item.awards){
+  const key=String(item.id)+'|'+award.publisherId+'|'+award.year+'|'+award.rank;
+  if(seen.has(key))continue;seen.add(key);
+  rows.push({record:award.record||item.record,awards:[award],id:item.id});
+ }
+ const name=item=>text(item.record.__publishedName||item.record.cigar||item.record.brand);
+ return rows.sort((a,b)=>a.awards[0].rank-b.awards[0].rank||
+  (order.get(a.awards[0].publisherId)??99)-(order.get(b.awards[0].publisherId)??99)||
+  b.awards[0].year-a.awards[0].year||name(a).localeCompare(name(b),'en',{numeric:true,sensitivity:'base'})||
+  String(a.id).localeCompare(String(b.id)));
+}
+function ordinal(rank){
+ const n=Number(rank);return n+([11,12,13].includes(n%100)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
+}
+function renderGroupedAwards(rows){
+ let rankSection=null,outletSection=null,rank=null,outlet=null;
+ const fragment=document.createDocumentFragment();
+ for(const item of rows){
+  const a=item.awards[0];
+  if(rank!==a.rank){
+   rank=a.rank;outlet=null;rankSection=el('section','search-rank-section');
+   rankSection.append(el('h2','search-rank-title',ordinal(rank)+' place'));
+   fragment.append(rankSection);
+  }
+  if(outlet!==a.publisherId){
+   outlet=a.publisherId;outletSection=el('section','search-outlet-section');
+   const label=pubs.find(p=>p.id===outlet)?.name||outlet;
+   outletSection.append(el('h3','search-outlet-title',outlet==='consensus'?'Halfwheel':label));
+   const group=el('div','search-outlet-rows');outletSection.append(group);
+   rankSection.append(outletSection);
+  }
+  outletSection.lastElementChild.append(card(item,{grouped:true,searching:true}));
+ }
+ return fragment;
+}
 function updateYears(value){
  const years=[...new Set(lists.filter(l=>l.kind==='annual'&&(!publisher||l.publisherId===publisher)).map(l=>l.year))].sort((a,b)=>b-a);
  $('year').replaceChildren(new Option('All years',allValue),new Option('No. 1s','winners'),...years.map(y=>new Option(String(y),String(y))));
@@ -129,7 +169,9 @@ function render(){
  const searching=!!$('search').value.trim(),active=searching||!!publisher,year=$('year').value,winners=year==='winners',cfg=pub();
  const list=!searching&&cfg&&year!==allValue?lists.find(l=>l.id==='pub:'+publisher+':'+year):null;
  $('publications').hidden=active;$('publicationFilters').hidden=!searching;$('browse').hidden=!active;
- $('back').hidden=!active;$('landing-title').hidden=active;$('searchBar').hidden=!!cfg&&!searching;
+ $('back').setAttribute('aria-label',active?'Back to publications':'Back to Cigar Social');$('backLabel').hidden=!active;
+ $('landing-title').hidden=active;$('searchBar').hidden=!!cfg&&!searching;
+ document.body.classList.toggle('rankings-search-mode',searching);
  const cleanWinner=!!cfg&&winners&&!searching&&['ca','cj'].includes(cfg.id);
  document.body.classList.toggle('publication-clean-header',cleanWinner);
  const annual=list?.kind==='annual';
@@ -138,7 +180,7 @@ function render(){
  $('summary').classList.toggle('sr-only',annual);
  $('summary').hidden=cleanWinner||(!annual&&!!list&&cfg.id==='consensus');
  $('publicationHeading').classList.toggle('sr-only',cleanWinner);
- $('publicationLogo').hidden=!cfg;$('publicationLogo').parentElement.hidden=!cfg&&!cleanWinner;
+ $('publicationLogo').hidden=!cfg||searching;$('publicationLogo').parentElement.hidden=searching||(!cfg&&!cleanWinner);
  if(cfg){$('publicationLogo').src=window.CigarosPublicationLogos[cfg.id]||cfg.logo;$('publicationLogo').alt=cfg.name;$('publicationLogo').dataset.publication=cfg.id;}
  const logoBar=$('publicationLogo').parentElement,host=cleanWinner?logoBar:$('selectionHost');
  if(!$('yearPicker').querySelector('svg')){const icon=chevron();icon.setAttribute('aria-hidden','true');$('yearPicker').prepend(icon);}
@@ -146,7 +188,8 @@ function render(){
  $('yearPicker').classList.toggle('logo-picker',cleanWinner);
  if(annual){
   $('publicationName').replaceChildren(el('span','','Top 25 of'),document.createTextNode(' '),el('span','',list.year));
- }else $('publicationName').textContent=list?.title||(winners?'No. 1s':year===allValue?(cfg?'All years':'Search results'):year);
+ }else $('publicationName').textContent=searching?'Search results':list?.title||(winners?'No. 1s':year===allValue?(cfg?'All years':'Search results'):year);
+ $('searchYearLabel').textContent=year===allValue?'All years':winners?'No. 1s':year;
  $('publicationDescription').textContent=list?.description||'';
  $('publicationDescription').hidden=annual||!list?.description;
  if(!active){$('results').replaceChildren();$('summary').textContent='';return;}
@@ -158,6 +201,14 @@ function render(){
   const view=searchAPI.rankResults(matches,pubs,publisher||'all');results=view.results;
   for(const b of $('publicationFilters').children){const id=b.dataset.publication,count=view.counts?.[id]||0;b.querySelector('strong').textContent=count;b.setAttribute('aria-pressed',String((publisher||'all')===id));}
   if(winners)results.sort((a,b)=>b.bestYear-a.bestYear);
+ }
+ if(searching){
+  const rows=groupAwards(results);
+  $('summary').textContent=results.length+' cigar'+(results.length===1?'':'s')+' · '+rows.length+' ranking'+(rows.length===1?'':'s');
+  $('results').replaceChildren(renderGroupedAwards(rows.slice(0,shown)));
+  if(!rows.length)$('results').append(el('p','search-empty','No cigars match these filters.'));
+  $('more').hidden=rows.length<=shown;
+  return;
  }
  const type=cfg?.id==='consensus'?'blend':'cigar';
  $('summary').textContent=results.length+' '+type+(results.length===1?'':'s')+(list?.year?' · '+list.year:'');
@@ -189,12 +240,13 @@ for(const p of pubs){
  img.src=window.CigarosPublicationLogos[p.id]||p.logo;img.alt=p.name;img.dataset.publication=p.id;
  b.append(img,el('span','arrow','›'));b.onclick=()=>choose(p.id);$('publications').append(b);
 }
-$('back').onclick=()=>{$('search').value='';choose(null);};
+$('back').onclick=()=>{if(publisher||$('search').value.trim()){$('search').value='';choose(null);}else{location.assign('https://cigarsocial.allstarcigars.com/');}};
 $('retry').onclick=load;
 $('year').addEventListener('change',()=>{shown=30;route(true);render();});
 $('search').addEventListener('input',()=>{shown=30;if(!$('search').value.trim())publisher=null;updateYears($('search').value.trim()?$('year').value:'');route();render();});
-for(const [id,label] of [['all','All cigars'],...pubs.map(p=>[p.id,p.id==='consensus'?'Halfwheel':p.name])]){
+for(const [id,label] of [['all','All'],...pubs.map(p=>[p.id,p.id==='consensus'?'Halfwheel':p.id==='ca'?'Aficionado':'Journal'])]){
  const b=el('button','publication-filter');b.type='button';b.dataset.publication=id;b.append(el('span','',label),el('strong','','0'));
+ b.setAttribute('aria-label',id==='all'?'All publications':pubs.find(p=>p.id===id)?.name||label);
  b.onclick=()=>choose(id==='all'?null:id,{keepYear:true});$('publicationFilters').append(b);
 }
 $('more').onclick=()=>{shown+=30;render();};
