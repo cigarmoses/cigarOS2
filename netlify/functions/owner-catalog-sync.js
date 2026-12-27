@@ -2,8 +2,7 @@ import {getUser} from '@netlify/identity';
 import {getStore} from '@netlify/blobs';
 import {getHubAccess,connectionStoreName} from './lib/google-hub-connection.mjs';
 import {oauthConfig,readCookie,unseal} from './lib/google-hub-oauth.mjs';
-import {planProjection,sheetColumn,buildProjection} from './lib/public-catalog.mjs';
-import {resolveMasterHubTab} from './lib/master-hub-tab.mjs';
+import {catalogStoreName,syncApprovedCatalog} from './lib/catalog-sync-job.mjs';
 const headers={'X-CigarOS-Hub-Sync':'stable-tab-v1','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Type':'application/json','Referrer-Policy':'no-referrer'};
 const respond=(status,body)=>new Response(JSON.stringify(body),{status,headers});
 export default async function(request){
@@ -25,35 +24,8 @@ export default async function(request){
   const sessionAccess=token?.owner===owner.id&&token.googleSubject&&token.access;
   const access=sessionAccess||await getHubAccess(getStore({name:connectionStoreName,consistency:'strong'}),config,owner,id);
   if(!access)return respond(401,{ok:false,error:'Connect Google once to save access to the master HUB.'});
-  const spreadsheetUrl='https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(id);
-  const get=async url=>{
-   const r=await fetch(url,{headers:{Authorization:'Bearer '+access},signal:AbortSignal.timeout(20000)});
-   if(r.status===401)throw Error('master-session');
-   if(r.status===403||r.status===404)throw Error('master-access');
-   if(!r.ok)throw Error('master-read');
-   return await r.json();
-  };
-  stage='approved-tab';
-  const metadata=await get(spreadsheetUrl+'?fields='+encodeURIComponent('sheets(properties(sheetId,title,hidden))'));
-  const tab=resolveMasterHubTab(metadata,process.env.CIGAROS_MASTER_TAB_ID);
-  const prefix="'"+tab.replaceAll("'","''")+"'!";
-  const base=spreadsheetUrl+'/values';
-  stage='catalog-headers';
-  const sheetHeaders=(await get(base+'/'+encodeURIComponent(prefix+'1:1')+'?valueRenderOption=FORMATTED_VALUE')).values?.[0]||[];
-  const plan=planProjection(sheetHeaders);
-  const q=new URLSearchParams({valueRenderOption:'FORMATTED_VALUE',majorDimension:'ROWS'});
-  for(const range of plan.runs)q.append('ranges',prefix+sheetColumn(range.start)+'2:'+sheetColumn(range.end));
-  stage='catalog-read';
-  const content=await get(base+':batchGet?'+q);
-  stage='catalog-validate';
-  const projection=buildProjection(plan,(content.valueRanges||[]).map(r=>r.values||[]));
-  // Store only the projection. The original private workbook never enters storage.
-  stage='catalog-store';
-  const store=getStore({name:'cigaros-public-catalog-v1',consistency:'strong'});
-  await store.set('approved.csv',projection.csv,{metadata:{rows:projection.rows,updatedAt:new Date().toISOString()}});
-  const readback=await store.get('approved.csv',{type:'text'});
-  if(readback!==projection.csv)throw Error('Readback failed.');
-  return respond(200,{ok:true,rows:projection.rows});
+  const result=await syncApprovedCatalog({access,id,tabId:process.env.CIGAROS_MASTER_TAB_ID,store:getStore({name:catalogStoreName,consistency:'strong'}),stage:s=>{stage=s;}});
+  return respond(200,{ok:true,rows:result.rows,changed:result.changed});
  }catch(e){
   console.warn('Owner catalog sync stage:',stage);
   if(e?.message==='master-session')return respond(401,{ok:false,error:'Google rejected this session. Reconnect Google before retrying.'});

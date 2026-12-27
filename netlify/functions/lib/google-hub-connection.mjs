@@ -17,8 +17,19 @@ export async function saveHubConnection(store,config,owner,workbook,subject,refr
 }
 
 export async function getHubAccess(store,config,owner,workbook,{request=fetch,now=Date.now()}={}){
- const credential=unseal(await store.get(keyOf(owner),{type:'text'}),config,purpose,now);
- if(!credential||credential.owner!==owner.id||credential.email!==emailOf(owner)||credential.workbook!==workbook||!usable(credential.subject)||!usable(credential.refresh))return null;
+ return refreshHubAccess(store,config,owner.id,workbook,emailOf(owner),{request,now});
+}
+
+// Scheduled jobs are bound to the configured owner and exact approved workbook.
+// The encrypted record was created only after Google confirmed the owner identity.
+// No request parameter or browser session is accepted by this path.
+export async function getScheduledHubAccess(store,config,ownerId,workbook,{request=fetch,now=Date.now()}={}){
+ if(!usable(ownerId)||!usable(workbook))return null;
+ return refreshHubAccess(store,config,ownerId,workbook,null,{request,now});
+}
+async function refreshHubAccess(store,config,ownerId,workbook,requiredEmail,{request,now}){
+ const credential=unseal(await store.get(keyOf({id:ownerId}),{type:'text'}),config,purpose,now);
+ if(!credential||credential.owner!==ownerId||!usable(credential.email)||(requiredEmail!==null&&credential.email!==requiredEmail)||credential.workbook!==workbook||!usable(credential.subject)||!usable(credential.refresh))return null;
  const response=await request('https://oauth2.googleapis.com/token',{
   method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:AbortSignal.timeout(10000),
   body:new URLSearchParams({client_id:config.id,client_secret:config.secret,refresh_token:credential.refresh,grant_type:'refresh_token'})
